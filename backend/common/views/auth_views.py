@@ -786,3 +786,86 @@ class MagicLinkVerifyCodeView(APIView):
                 "name": default_org.name,
             }
         return Response(response_data, status=status.HTTP_200_OK)
+
+
+class PasswordLoginView(APIView):
+    """
+    Email + password login. Returns JWT tokens with the same shape as the
+    magic-link flow. Unlike magic-link, this never creates a user: the account
+    must already exist, be active, and have a usable password set
+    (see the `set_password` management command).
+    """
+
+    permission_classes = []
+    authentication_classes = []
+
+    @extend_schema(
+        tags=["auth"],
+        request=serializer.PasswordLoginSerializer,
+        responses={
+            200: inline_serializer(
+                name="PasswordLoginResponse",
+                fields={
+                    "access_token": serializers.CharField(),
+                    "refresh_token": serializers.CharField(),
+                    "user": serializers.DictField(),
+                },
+            )
+        },
+    )
+    def post(self, request):
+        from common.audit_log import audit_log
+
+        serializer_obj = serializer.PasswordLoginSerializer(data=request.data)
+        if not serializer_obj.is_valid():
+            return Response(
+                {"error": "Invalid request"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        email = serializer_obj.validated_data["email"].lower()
+        password = serializer_obj.validated_data["password"]
+
+        # Generic error so we don't leak which emails exist.
+        invalid = Response(
+            {"error": "Invalid email or password"},
+            status=status.HTTP_401_UNAUTHORIZED,
+        )
+
+        try:
+            user = User.objects.get(email=email)
+        except User.DoesNotExist:
+            return invalid
+
+        if not user.is_active or not user.check_password(password):
+            return invalid
+
+        user.last_login = timezone.now()
+        user.save(update_fields=["last_login"])
+
+        profiles = Profile.objects.filter(user=user, is_active=True)
+        default_org = None
+        profile = None
+        if profiles.exists():
+            profile = profiles.first()
+            default_org = profile.org
+
+        if default_org:
+            token = OrgAwareRefreshToken.for_user_and_org(user, default_org, profile)
+        else:
+            token = OrgAwareRefreshToken.for_user_and_org(user, None)
+
+        audit_log.login_success(user, default_org, request)
+
+        user_serializer = serializer.UserDetailSerializer(user)
+        response_data = {
+            "access_token": str(token.access_token),
+            "refresh_token": str(token),
+            "user": user_serializer.data,
+        }
+        if default_org:
+            response_data["current_org"] = {
+                "id": str(default_org.id),
+                "name": default_org.name,
+            }
+        return Response(response_data, status=status.HTTP_200_OK)

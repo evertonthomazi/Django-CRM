@@ -110,6 +110,7 @@ class RequireOrgContext:
         "/api/auth/refresh-token/",
         "/api/auth/me/",
         "/api/auth/switch-org/",
+        "/api/auth/login/",
         "/api/auth/google/",
         "/api/auth/magic-link/request/",
         "/api/auth/magic-link/verify/",
