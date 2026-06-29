@@ -11,6 +11,7 @@
   import { PageHeader } from '$lib/components/layout';
   import { Download, CheckCircle, XCircle, Clock, Loader2, ArrowLeft, ChevronDown, ChevronRight, AlertTriangle } from '@lucide/svelte';
   import { formatRelativeDate } from '$lib/utils/formatting.js';
+  import * as m from '$lib/paraglide/messages';
 
   /** @type {{ data: any, form: any }} */
   let { data, form } = $props();
@@ -30,12 +31,12 @@
   let importHistory = $derived(polledHistory ?? serverHistory);
 
   const OBJECT_TYPES = [
-    { value: 'Account', label: 'Accounts', description: 'Companies and organizations', depends: [] },
-    { value: 'Contact', label: 'Contacts', description: 'People associated with accounts', depends: ['Account'] },
-    { value: 'Opportunity', label: 'Opportunities', description: 'Sales deals and pipeline', depends: ['Account'] },
-    { value: 'Product2', label: 'Products', description: 'Product catalog', depends: [] },
-    { value: 'Order', label: 'Orders', description: 'Sales orders', depends: ['Account'] },
-    { value: 'Quote', label: 'Quotes', description: 'Price quotes and estimates', depends: ['Account', 'Contact'] }
+    { value: 'Account', label: m.setb_sfi_obj_accounts(), description: m.setb_sfi_obj_accounts_desc(), depends: [] },
+    { value: 'Contact', label: m.setb_sfi_obj_contacts(), description: m.setb_sfi_obj_contacts_desc(), depends: ['Account'] },
+    { value: 'Opportunity', label: m.setb_sfi_obj_opportunities(), description: m.setb_sfi_obj_opportunities_desc(), depends: ['Account'] },
+    { value: 'Product2', label: m.setb_sfi_obj_products(), description: m.setb_sfi_obj_products_desc(), depends: [] },
+    { value: 'Order', label: m.setb_sfi_obj_orders(), description: m.setb_sfi_obj_orders_desc(), depends: ['Account'] },
+    { value: 'Quote', label: m.setb_sfi_obj_quotes(), description: m.setb_sfi_obj_quotes_desc(), depends: ['Account', 'Contact'] }
   ];
 
   /** @type {Set<string>} */
@@ -72,7 +73,7 @@
 
   $effect(() => {
     if (form?.importError) toast.error(form.importError);
-    if (form?.importCancelled) toast.success('Import cancelled');
+    if (form?.importCancelled) toast.success(m.setb_sfi_toast_cancelled());
   });
 
   // ── Polling ──────────────────────────────────────────────────────────
@@ -166,14 +167,14 @@
 </script>
 
 <svelte:head>
-  <title>Salesforce Import - BottleCRM</title>
+  <title>{m.setb_sfi_page_title()}</title>
 </svelte:head>
 
-<PageHeader title="Import from Salesforce" subtitle="Select data to import">
+<PageHeader title={m.setb_sfi_header_title()} subtitle={m.setb_sfi_header_subtitle()}>
   {#snippet actions()}
     <Button variant="outline" href="/settings/salesforce" class="gap-2">
       <ArrowLeft class="size-4" />
-      Back to Connection
+      {m.setb_sfi_back_to_connection()}
     </Button>
   {/snippet}
 </PageHeader>
@@ -187,10 +188,10 @@
           <Loader2 class="size-5 animate-spin text-blue-600 dark:text-blue-400" />
           <div>
             <h3 class="text-[16px] font-medium leading-[1.3] text-[color:var(--text-primary)]">
-              Import In Progress
+              {m.setb_sfi_in_progress_title()}
             </h3>
             <p class="text-[12px] text-[color:var(--text-muted)]">
-              Your Salesforce data is being imported...
+              {m.setb_sfi_in_progress_desc()}
             </p>
           </div>
         </div>
@@ -198,7 +199,7 @@
         <div class="space-y-4">
           <div>
             <div class="mb-2 flex items-center justify-between text-sm">
-              <span class="text-muted-foreground">Overall Progress</span>
+              <span class="text-muted-foreground">{m.setb_sfi_overall_progress()}</span>
               <span class="text-foreground font-medium">{overallProgress}%</span>
             </div>
             <Progress.Root value={overallProgress} max={100} class="h-2" />
@@ -239,9 +240,9 @@
                       <Progress.Root value={pct} max={100} class="h-1" />
                     </div>
                     <div class="mt-1 flex gap-4 text-xs">
-                      <span class="text-emerald-600 dark:text-emerald-400">{imported} imported</span>
-                      <span class="text-amber-600 dark:text-amber-400">{skipped} skipped</span>
-                      <span class="text-red-600 dark:text-red-400">{errors} errors</span>
+                      <span class="text-emerald-600 dark:text-emerald-400">{m.setb_sfi_count_imported({ count: imported })}</span>
+                      <span class="text-amber-600 dark:text-amber-400">{m.setb_sfi_count_skipped({ count: skipped })}</span>
+                      <span class="text-red-600 dark:text-red-400">{m.setb_sfi_count_errors({ count: errors })}</span>
                     </div>
                   {/if}
                 </div>
@@ -261,9 +262,9 @@
             <input type="hidden" name="job_id" value={activeJob.id} />
             <Button type="submit" variant="outline" disabled={isCancelling} class="text-destructive hover:bg-destructive/10 gap-2">
               <XCircle class="size-4" />
-              {isCancelling ? 'Cancelling...' : 'Cancel Import'}
+              {isCancelling ? m.setb_sfi_cancelling() : m.setb_sfi_cancel_import()}
             </Button>
-            <span class="text-muted-foreground ml-2 text-xs">Already-imported data will be kept.</span>
+            <span class="text-muted-foreground ml-2 text-xs">{m.setb_sfi_kept_note()}</span>
           </form>
         </div>
     </SectionCard>
@@ -283,26 +284,26 @@
           {/if}
           <div>
             <h3 class="text-[16px] font-medium leading-[1.3] text-[color:var(--text-primary)]">
-              Import {activeJob.status === 'COMPLETED' ? 'Completed' : activeJob.status === 'CANCELLED' ? 'Cancelled' : 'Failed'}
+              {activeJob.status === 'COMPLETED' ? m.setb_sfi_result_completed() : activeJob.status === 'CANCELLED' ? m.setb_sfi_result_cancelled() : m.setb_sfi_result_failed()}
             </h3>
             <p class="text-[12px] text-[color:var(--text-muted)]">
               {#if activeJob.status === 'COMPLETED'}
-                Your Salesforce data has been imported successfully.
+                {m.setb_sfi_result_completed_desc()}
               {:else if activeJob.status === 'CANCELLED'}
-                The import was cancelled. Already-imported data has been kept.
+                {m.setb_sfi_result_cancelled_desc()}
               {:else}
-                The import encountered errors. Check the details below.
+                {m.setb_sfi_result_failed_desc()}
               {/if}
             </p>
           </div>
         </div>
       {/snippet}
         <div class="flex items-center justify-between text-sm">
-          <span class="text-foreground font-medium">Total</span>
+          <span class="text-foreground font-medium">{m.setb_sfi_total()}</span>
           <div class="flex gap-4 text-xs">
-            <span class="text-emerald-600 dark:text-emerald-400">{activeJob.imported_count || 0} imported</span>
-            <span class="text-amber-600 dark:text-amber-400">{activeJob.skipped_count || 0} skipped</span>
-            <span class="text-red-600 dark:text-red-400">{activeJob.error_count || 0} errors</span>
+            <span class="text-emerald-600 dark:text-emerald-400">{m.setb_sfi_count_imported({ count: activeJob.imported_count || 0 })}</span>
+            <span class="text-amber-600 dark:text-amber-400">{m.setb_sfi_count_skipped({ count: activeJob.skipped_count || 0 })}</span>
+            <span class="text-red-600 dark:text-red-400">{m.setb_sfi_count_errors({ count: activeJob.error_count || 0 })}</span>
           </div>
         </div>
     </SectionCard>
@@ -314,10 +315,10 @@
       {#snippet title()}
         <div class="flex min-w-0 flex-col gap-0.5">
           <h3 class="truncate text-[16px] font-medium leading-[1.3] text-[color:var(--text-primary)]">
-            Select Data to Import
+            {m.setb_sfi_select_data_title()}
           </h3>
           <p class="text-[12px] text-[color:var(--text-muted)]">
-            Choose which Salesforce objects you want to import. Dependencies will be resolved automatically.
+            {m.setb_sfi_select_data_desc()}
           </p>
         </div>
       {/snippet}
@@ -341,7 +342,7 @@
                 <div class="text-foreground text-sm font-medium">{objType.label}</div>
                 <div class="text-muted-foreground text-xs">{objType.description}</div>
                 {#if objType.depends.length > 0}
-                  <div class="text-muted-foreground/70 mt-1 text-xs">Depends on: {objType.depends.join(', ')}</div>
+                  <div class="text-muted-foreground/70 mt-1 text-xs">{m.setb_sfi_depends_on()} {objType.depends.join(', ')}</div>
                 {/if}
               </div>
             </button>
@@ -350,7 +351,7 @@
 
         <div class="mt-6 flex items-center justify-between">
           <p class="text-muted-foreground text-sm">
-            {selectedTypes.size} object{selectedTypes.size !== 1 ? 's' : ''} selected
+            {selectedTypes.size === 1 ? m.setb_sfi_objects_selected_one({ count: selectedTypes.size }) : m.setb_sfi_objects_selected_other({ count: selectedTypes.size })}
           </p>
           <form method="POST" action="?/startImport" use:enhance={() => {
             isStarting = true;
@@ -359,7 +360,7 @@
               if (result.type === 'success' && result.data?.jobId) {
                 polledJob = null;
                 polledHistory = null;
-                toast.success('Import started');
+                toast.success(m.setb_sfi_toast_started());
                 await goto(`?job=${result.data.jobId}`, { invalidateAll: true });
               } else {
                 await update();
@@ -370,7 +371,7 @@
             <Button type="submit" disabled={selectedTypes.size === 0 || isStarting}
               class="gap-2 border-0 bg-[var(--color-primary-default)] text-white hover:bg-[var(--color-primary-dark)]">
               <Download class="size-4" />
-              {isStarting ? 'Starting...' : 'Start Import'}
+              {isStarting ? m.setb_sfi_starting() : m.setb_sfi_start_import()}
             </Button>
           </form>
         </div>
@@ -382,20 +383,20 @@
     <SectionCard padded={false} class="overflow-hidden">
       <div class="px-5 pt-4 pb-3">
         <h3 class="text-[16px] font-medium leading-[1.3] text-[color:var(--text-primary)]">
-          Import History
+          {m.setb_sfi_history_title()}
         </h3>
-        <p class="text-[12px] text-[color:var(--text-muted)]">Click a row to see details</p>
+        <p class="text-[12px] text-[color:var(--text-muted)]">{m.setb_sfi_history_subtitle()}</p>
       </div>
         <Table.Root>
           <Table.Header>
             <Table.Row>
               <Table.Head class="w-8"></Table.Head>
-              <Table.Head>Date</Table.Head>
-              <Table.Head>Status</Table.Head>
-              <Table.Head>Objects</Table.Head>
-              <Table.Head class="text-right">Imported</Table.Head>
-              <Table.Head class="text-right">Skipped</Table.Head>
-              <Table.Head class="text-right">Errors</Table.Head>
+              <Table.Head>{m.setb_sfi_th_date()}</Table.Head>
+              <Table.Head>{m.setb_sfi_th_status()}</Table.Head>
+              <Table.Head>{m.setb_sfi_th_objects()}</Table.Head>
+              <Table.Head class="text-right">{m.setb_sfi_th_imported()}</Table.Head>
+              <Table.Head class="text-right">{m.setb_sfi_th_skipped()}</Table.Head>
+              <Table.Head class="text-right">{m.setb_sfi_th_errors()}</Table.Head>
             </Table.Row>
           </Table.Header>
           <Table.Body>
@@ -410,11 +411,11 @@
                   {/if}
                 </Table.Cell>
                 <Table.Cell class="text-muted-foreground text-sm">
-                  {job.created_at ? formatRelativeDate(job.created_at) : 'Unknown'}
+                  {job.created_at ? formatRelativeDate(job.created_at) : m.setb_sfi_unknown()}
                 </Table.Cell>
                 <Table.Cell><Badge class={getStatusBadgeClass(job.status)}>{job.status}</Badge></Table.Cell>
                 <Table.Cell class="text-muted-foreground max-w-[200px] truncate text-sm">
-                  {(job.object_types || []).join(', ') || 'None'}
+                  {(job.object_types || []).join(', ') || m.setb_sfi_none()}
                 </Table.Cell>
                 <Table.Cell class="text-right text-sm text-emerald-600 dark:text-emerald-400">{job.imported_count || 0}</Table.Cell>
                 <Table.Cell class="text-right text-sm text-amber-600 dark:text-amber-400">{job.skipped_count || 0}</Table.Cell>
@@ -431,7 +432,7 @@
                         <div>
                           <h4 class="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-red-600 dark:text-red-400">
                             <AlertTriangle class="size-3.5" />
-                            {errors.length} {errors.length === 1 ? 'Error' : 'Errors'}
+                            {errors.length === 1 ? m.setb_sfi_errors_count_one({ count: errors.length }) : m.setb_sfi_errors_count_other({ count: errors.length })}
                           </h4>
                           <div class="max-h-60 space-y-1 overflow-y-auto">
                             {#each errors as err}
@@ -453,7 +454,7 @@
                       {#if skips.length > 0}
                         <div>
                           <h4 class="mb-2 text-xs font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400">
-                            {skips.length} {skips.length === 1 ? 'Record' : 'Records'} Skipped
+                            {skips.length === 1 ? m.setb_sfi_records_skipped_one({ count: skips.length }) : m.setb_sfi_records_skipped_other({ count: skips.length })}
                           </h4>
                           <div class="max-h-40 space-y-1 overflow-y-auto">
                             {#each skips as skip}
@@ -475,7 +476,7 @@
                       {#if errors.length === 0 && skips.length === 0}
                         <div class="flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400">
                           <CheckCircle class="size-4" />
-                          All records imported successfully.
+                          {m.setb_sfi_all_imported()}
                         </div>
                       {/if}
                     </div>

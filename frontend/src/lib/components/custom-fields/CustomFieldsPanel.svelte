@@ -6,6 +6,7 @@
   import { Button } from '$lib/components/ui/button/index.js';
   import { Input } from '$lib/components/ui/input/index.js';
   import { Label } from '$lib/components/ui/label/index.js';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @typedef {Object} CustomFieldDef
@@ -34,7 +35,7 @@
     definitions,
     values = {},
     formAction = '?/updateCustomFields',
-    title = 'Details',
+    title = m.uib_details(),
     extraFields = /** @type {Record<string, string>} */ ({})
   } = $props();
 
@@ -80,8 +81,8 @@
 
   {#if isEmpty}
     <p class="text-sm text-[var(--text-secondary)]">
-      No custom fields configured for {target.toLowerCase()}.
-      <a class="underline" href="/settings/custom-fields?target={target}">Manage</a>
+      {m.uib_no_custom_fields({ target: target.toLowerCase() })}
+      <a class="underline" href="/settings/custom-fields?target={target}">{m.uib_manage()}</a>
     </p>
   {:else}
     <form
@@ -93,10 +94,10 @@
           await update();
           saving = false;
           if (result.type === 'success') {
-            toast.success(`${title} saved`);
+            toast.success(m.uib_title_saved({ title }));
             await invalidateAll();
           } else if (result.type === 'failure') {
-            toast.error(String(result.data?.error || 'Failed to save'));
+            toast.error(String(result.data?.error || m.uib_failed_to_save()));
           }
         };
       }}
@@ -166,7 +167,7 @@
                 bind:value={draft[defn.key]}
                 class="w-full rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] px-3 py-2 text-sm focus:ring-2 focus:ring-[var(--color-primary-default)]"
               >
-                <option value="">— None —</option>
+                <option value="">{m.uib_none_option()}</option>
                 {#each defn.options || [] as opt (opt.value)}
                   <option value={opt.value}>{opt.label}</option>
                 {/each}
@@ -188,7 +189,7 @@
           {:else}
             <Check class="h-3.5 w-3.5" />
           {/if}
-          Save
+          {m.uib_save()}
         </Button>
       </div>
     </form>

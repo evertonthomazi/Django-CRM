@@ -10,6 +10,7 @@
   } from '@lucide/svelte';
   import { Button } from '$lib/components/ui/button/index.js';
   import LinkParentDialog from './LinkParentDialog.svelte';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * Tier 3 parent/child: shows the descendant tree (or "this is a child of X"
@@ -57,7 +58,7 @@
       tree = await res.json();
     } catch (err) {
       console.error(err);
-      toast.error('Failed to load ticket tree');
+      toast.error(m.tktc_tree_load_failed());
     } finally {
       loading = false;
     }
@@ -65,7 +66,7 @@
 
   async function unlinkParent() {
     if (!parentSummary) return;
-    if (!window.confirm('Unlink this ticket from its parent?')) return;
+    if (!window.confirm(m.tktc_unlink_parent_confirm())) return;
     unlinking = true;
     try {
       const res = await fetch(`/api/cases/${ticketId}/link/`, {
@@ -75,10 +76,10 @@
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        toast.error(body?.error || 'Failed to unlink');
+        toast.error(body?.error || m.tktc_unlink_failed());
         return;
       }
-      toast.success('Parent unlinked');
+      toast.success(m.tktc_parent_unlinked());
       onLinkChange?.();
     } finally {
       unlinking = false;
@@ -87,7 +88,7 @@
 
   /** @param {{ id: string, name: string }} parent */
   function onLinked(parent) {
-    toast.success(`Linked under "${parent.name}"`);
+    toast.success(m.tktc_linked_under({ name: parent.name }));
     onLinkChange?.();
   }
 
@@ -104,10 +105,10 @@
   <div class="mb-3 flex items-center justify-between">
     <h3 class="flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)]">
       <Network class="h-4 w-4" />
-      Ticket tree
+      {m.tktc_tree_heading()}
       {#if isProblem}
         <span class="inline-flex items-center gap-1 rounded bg-purple-100 px-1.5 py-0.5 text-[10px] font-semibold text-purple-700">
-          <Asterisk class="h-2.5 w-2.5" /> PROBLEM
+          <Asterisk class="h-2.5 w-2.5" /> {m.tktc_problem_badge()}
         </span>
       {/if}
     </h3>
@@ -122,7 +123,7 @@
           onclick={unlinkParent}
         >
           <Unlink class="h-3.5 w-3.5" />
-          Unlink parent
+          {m.tktc_unlink_parent()}
         </Button>
       {:else}
         <Button
@@ -133,7 +134,7 @@
           onclick={() => (linkOpen = true)}
         >
           <LinkIcon class="h-3.5 w-3.5" />
-          Link parent
+          {m.tktc_link_parent()}
         </Button>
       {/if}
     </div>
@@ -141,12 +142,11 @@
 
   {#if !hasGraph}
     <p class="text-xs text-[var(--text-secondary)]">
-      This ticket is standalone. Link it under a parent to coordinate related
-      tickets together.
+      {m.tktc_tree_standalone()}
     </p>
   {:else if loading}
     <div class="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-      <Loader2 class="h-3.5 w-3.5 animate-spin" /> Loading tree…
+      <Loader2 class="h-3.5 w-3.5 animate-spin" /> {m.tktc_tree_loading()}
     </div>
   {:else if tree}
     <ul class="space-y-1 text-sm">
@@ -186,7 +186,7 @@
         class="text-[11px] italic text-[var(--text-secondary)]"
         style="padding-left: {(depth + 1) * 16 + 8}px"
       >
-        Tree truncated at this depth.
+        {m.tktc_tree_truncated()}
       </p>
     {/if}
   </li>

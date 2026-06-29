@@ -7,6 +7,7 @@
   import { Button } from '$lib/components/ui/button/index.js';
   import { Label } from '$lib/components/ui/label/index.js';
   import * as Dialog from '$lib/components/ui/dialog/index.js';
+  import * as m from '$lib/paraglide/messages';
 
   /** @type {{ data: any, form: any }} */
   let { data, form } = $props();
@@ -18,9 +19,9 @@
   const teams = $derived(data.teams || []);
 
   const ACTION_LABELS = {
-    notify: 'Notify',
-    reassign: 'Reassign',
-    notify_and_reassign: 'Notify & reassign'
+    notify: m.setb_esc_action_notify(),
+    reassign: m.setb_esc_action_reassign(),
+    notify_and_reassign: m.setb_esc_action_notify_reassign()
   };
 
   const policiesByPriority = $derived(
@@ -52,7 +53,7 @@
 
   $effect(() => {
     if (form?.success) {
-      toast.success('Escalation policy saved');
+      toast.success(m.setb_esc_toast_saved());
       dialogOpen = false;
       invalidateAll();
     } else if (form?.error) {
@@ -64,12 +65,12 @@
 </script>
 
 <svelte:head>
-  <title>Escalation Policies - Settings - BottleCRM</title>
+  <title>{m.setb_esc_page_title()}</title>
 </svelte:head>
 
 <PageHeader
-  title="Escalation"
-  subtitle="When a ticket breaches its first-response or resolution SLA, the configured policy fires once per cooldown window"
+  title={m.setb_esc_header_title()}
+  subtitle={m.setb_esc_header_subtitle()}
 />
 
 <div class="flex-1 p-4 md:p-6 lg:p-8">
@@ -80,9 +81,7 @@
       <div class="flex gap-2">
         <AlertTriangle class="h-4 w-4 flex-shrink-0" />
         <div>
-          The escalation scanner runs every 5 minutes via Celery beat. A ticket is
-          escalated at most once every 60 minutes and at most 3 times total.
-          Tickets without a configured policy for their priority are skipped.
+          {m.setb_esc_info_banner()}
         </div>
       </div>
     </section>
@@ -93,19 +92,17 @@
       <header class="flex items-center justify-between border-b border-[var(--border-default)] p-4">
         <div>
           <h2 class="text-base font-medium text-[var(--text-primary)]">
-            Policies by priority
+            {m.setb_esc_policies_by_priority()}
           </h2>
           <p class="text-sm text-[var(--text-secondary)]">
-            One policy per priority. Each policy chooses what happens on a
-            first-response breach and a resolution breach independently.
+            {m.setb_esc_policies_by_priority_desc()}
           </p>
         </div>
       </header>
 
       {#if policies.length === 0 && missingPriorities.length === priorities.length}
         <div class="p-6 text-center text-sm text-[var(--text-secondary)]">
-          No policies configured yet. Add one for each priority you want to
-          escalate.
+          {m.setb_esc_empty()}
         </div>
       {/if}
 
@@ -132,20 +129,20 @@
                 value={policy.is_active === false ? 'false' : 'true'}
               />
               {#if policy.is_active === false}
-                <span class="text-xs text-[var(--text-secondary)]">(Inactive)</span>
+                <span class="text-xs text-[var(--text-secondary)]">{m.setb_esc_inactive()}</span>
               {/if}
             </div>
             <div class="flex items-center gap-1">
               <Button type="submit" size="sm" class="gap-1">
                 <Save class="h-3.5 w-3.5" />
-                Save
+                {m.setb_save()}
               </Button>
             </div>
           </div>
 
           <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div class="space-y-1.5">
-              <Label class="text-xs">First-response breach</Label>
+              <Label class="text-xs">{m.setb_esc_first_response_breach()}</Label>
               <select
                 name="first_response_action"
                 value={policy.first_response_action}
@@ -160,7 +157,7 @@
                 value={policy.first_response_target?.id || ''}
                 class="w-full rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] px-3 py-2 text-sm"
               >
-                <option value="">— Target user —</option>
+                <option value="">{m.setb_esc_opt_target_user()}</option>
                 {#each profiles as p (p.id)}
                   <option value={p.id}>{p.name}</option>
                 {/each}
@@ -168,7 +165,7 @@
             </div>
 
             <div class="space-y-1.5">
-              <Label class="text-xs">Resolution breach</Label>
+              <Label class="text-xs">{m.setb_esc_resolution_breach()}</Label>
               <select
                 name="resolution_action"
                 value={policy.resolution_action}
@@ -183,7 +180,7 @@
                 value={policy.resolution_target?.id || ''}
                 class="w-full rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] px-3 py-2 text-sm"
               >
-                <option value="">— Target user —</option>
+                <option value="">{m.setb_esc_opt_target_user()}</option>
                 {#each profiles as p (p.id)}
                   <option value={p.id}>{p.name}</option>
                 {/each}
@@ -191,13 +188,13 @@
             </div>
 
             <div class="space-y-1.5 md:col-span-2">
-              <Label class="text-xs">CC team (optional)</Label>
+              <Label class="text-xs">{m.setb_esc_cc_team()}</Label>
               <select
                 name="notify_team_id"
                 value={policy.notify_team?.id || ''}
                 class="w-full rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] px-3 py-2 text-sm"
               >
-                <option value="">— None —</option>
+                <option value="">{m.setb_esc_opt_none()}</option>
                 {#each teams as t (t.id)}
                   <option value={t.id}>{t.name}</option>
                 {/each}
@@ -209,7 +206,7 @@
 
       {#if missingPriorities.length > 0}
         <div class="border-t border-[var(--border-default)] p-4">
-          <p class="mb-2 text-xs text-[var(--text-secondary)]">Missing policies:</p>
+          <p class="mb-2 text-xs text-[var(--text-secondary)]">{m.setb_esc_missing_policies()}</p>
           <div class="flex flex-wrap gap-2">
             {#each missingPriorities as priority (priority)}
               <Button
@@ -229,7 +226,7 @@
 
     {#if policies.length > 0}
       <section class="rounded-lg border border-[var(--border-default)] bg-[var(--surface-default)] p-4">
-        <h3 class="mb-3 text-sm font-medium text-[var(--text-primary)]">Delete a policy</h3>
+        <h3 class="mb-3 text-sm font-medium text-[var(--text-primary)]">{m.setb_esc_delete_a_policy()}</h3>
         <div class="flex flex-wrap gap-2">
           {#each policies as policy (policy.id)}
             <form method="POST" action="?/delete" use:enhance class="inline">
@@ -254,9 +251,9 @@
 <Dialog.Root bind:open={dialogOpen}>
   <Dialog.Content class="sm:max-w-md">
     <Dialog.Header>
-      <Dialog.Title>New escalation policy</Dialog.Title>
+      <Dialog.Title>{m.setb_esc_dialog_title()}</Dialog.Title>
       <Dialog.Description>
-        Add an escalation policy for {dialogPriority} tickets.
+        {m.setb_esc_dialog_desc({ priority: dialogPriority })}
       </Dialog.Description>
     </Dialog.Header>
 
@@ -274,7 +271,7 @@
       <input type="hidden" name="is_active" value="true" />
 
       <div class="space-y-1.5">
-        <Label class="text-xs">First-response action</Label>
+        <Label class="text-xs">{m.setb_esc_first_response_action()}</Label>
         <select
           name="first_response_action"
           bind:value={dialogFirstAction}
@@ -289,7 +286,7 @@
           bind:value={dialogFirstTargetId}
           class="w-full rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] px-3 py-2 text-sm"
         >
-          <option value="">— Target user —</option>
+          <option value="">{m.setb_esc_opt_target_user()}</option>
           {#each profiles as p (p.id)}
             <option value={p.id}>{p.name}</option>
           {/each}
@@ -297,7 +294,7 @@
       </div>
 
       <div class="space-y-1.5">
-        <Label class="text-xs">Resolution action</Label>
+        <Label class="text-xs">{m.setb_esc_resolution_action()}</Label>
         <select
           name="resolution_action"
           bind:value={dialogResolutionAction}
@@ -312,7 +309,7 @@
           bind:value={dialogResolutionTargetId}
           class="w-full rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] px-3 py-2 text-sm"
         >
-          <option value="">— Target user —</option>
+          <option value="">{m.setb_esc_opt_target_user()}</option>
           {#each profiles as p (p.id)}
             <option value={p.id}>{p.name}</option>
           {/each}
@@ -320,13 +317,13 @@
       </div>
 
       <div class="space-y-1.5">
-        <Label class="text-xs">CC team (optional)</Label>
+        <Label class="text-xs">{m.setb_esc_cc_team()}</Label>
         <select
           name="notify_team_id"
           bind:value={dialogNotifyTeamId}
           class="w-full rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] px-3 py-2 text-sm"
         >
-          <option value="">— None —</option>
+          <option value="">{m.setb_esc_opt_none()}</option>
           {#each teams as t (t.id)}
             <option value={t.id}>{t.name}</option>
           {/each}
@@ -335,9 +332,9 @@
 
       <Dialog.Footer>
         <Button type="button" variant="outline" onclick={() => (dialogOpen = false)}>
-          Cancel
+          {m.setb_cancel()}
         </Button>
-        <Button type="submit">Create</Button>
+        <Button type="submit">{m.setb_create()}</Button>
       </Dialog.Footer>
     </form>
   </Dialog.Content>

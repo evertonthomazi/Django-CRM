@@ -3,6 +3,7 @@
   import { cn } from '$lib/utils.js';
   import * as Popover from '$lib/components/ui/popover/index.js';
   import { getTagColorClass } from '$lib/constants/colors.js';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @typedef {{
@@ -25,7 +26,7 @@
   let {
     tags = [],
     value = $bindable([]),
-    placeholder = 'Filter by tags...',
+    placeholder = m.uic_tagfilter_placeholder(),
     label: _label = '',
     class: className,
     onchange
@@ -41,7 +42,9 @@
       const tag = tags.find((t) => t.id === selectedIds[0]);
       return tag?.name || selectedIds[0];
     }
-    return `${selectedIds.length} tags`;
+    return selectedIds.length === 1
+      ? m.uic_tagfilter_count_one({ count: selectedIds.length })
+      : m.uic_tagfilter_count_other({ count: selectedIds.length });
   });
 
   /**
@@ -125,7 +128,7 @@
                 }
               }}
               class="-mr-1 ml-0.5 flex size-3.5 shrink-0 items-center justify-center rounded-sm hover:bg-[color:var(--violet)]/15"
-              aria-label="Clear filter"
+              aria-label={m.uic_tagfilter_clear_filter()}
             >
               <X class="size-3" />
             </span>
@@ -144,8 +147,8 @@
       {#if tags.length === 0}
         <div class="flex flex-col items-center justify-center py-6 text-center">
           <Tag class="text-muted-foreground/30 mb-2 h-8 w-8" />
-          <p class="text-muted-foreground text-sm font-medium">No tags available</p>
-          <p class="text-muted-foreground/60 mt-1 text-xs">Create tags to organize your leads</p>
+          <p class="text-muted-foreground text-sm font-medium">{m.uic_tagfilter_empty()}</p>
+          <p class="text-muted-foreground/60 mt-1 text-xs">{m.uic_tagfilter_empty_hint()}</p>
         </div>
       {:else}
         <!-- Header with selected count -->
@@ -157,14 +160,16 @@
             )}
           >
             <span class="text-primary text-xs font-medium">
-              {selectedIds.length} tag{selectedIds.length > 1 ? 's' : ''} selected
+              {selectedIds.length === 1
+                ? m.uic_tagfilter_selected_one({ count: selectedIds.length })
+                : m.uic_tagfilter_selected_other({ count: selectedIds.length })}
             </span>
             <button
               type="button"
               onclick={clearAll}
               class="text-primary/70 hover:text-primary text-xs font-medium transition-colors"
             >
-              Clear all
+              {m.uic_tagfilter_clear_all()}
             </button>
           </div>
         {/if}

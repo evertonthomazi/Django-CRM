@@ -4,6 +4,7 @@
   import { toast } from 'svelte-sonner';
   import { ShieldCheck, Loader2, X, Check, Ban } from '@lucide/svelte';
   import { Button } from '$lib/components/ui/button/index.js';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * Tier 3 approvals: pane on the ticket detail page.
@@ -89,10 +90,10 @@
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        toast.error(body?.error || body?.errors || 'Approval request failed');
+        toast.error(body?.error || body?.errors || m.tktc_approval_request_failed());
         return;
       }
-      toast.success('Approval requested');
+      toast.success(m.tktc_approval_requested());
       note = '';
       await load();
       await invalidateAll();
@@ -112,10 +113,10 @@
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        toast.error(body?.error || 'Approve failed');
+        toast.error(body?.error || m.tktc_approve_failed());
         return;
       }
-      toast.success('Approved');
+      toast.success(m.tktc_approved());
       await load();
       await invalidateAll();
     } finally {
@@ -126,7 +127,7 @@
   /** @param {string} id */
   async function reject(id) {
     if (!rejectReason.trim()) {
-      toast.error('Reason is required.');
+      toast.error(m.tktc_reason_required());
       return;
     }
     pending = true;
@@ -138,10 +139,10 @@
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        toast.error(body?.error || 'Reject failed');
+        toast.error(body?.error || m.tktc_reject_failed());
         return;
       }
-      toast.success('Rejected');
+      toast.success(m.tktc_rejected());
       rejectReason = '';
       rejectingId = null;
       await load();
@@ -152,7 +153,7 @@
 
   /** @param {string} id */
   async function cancel(id) {
-    if (!window.confirm('Cancel this approval request?')) return;
+    if (!window.confirm(m.tktc_cancel_request_confirm())) return;
     pending = true;
     try {
       const res = await fetch(`/api/cases/approvals/${id}/cancel/`, {
@@ -160,10 +161,10 @@
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        toast.error(body?.error || 'Cancel failed');
+        toast.error(body?.error || m.tktc_cancel_failed());
         return;
       }
-      toast.success('Cancelled');
+      toast.success(m.tktc_cancelled());
       await load();
     } finally {
       pending = false;
@@ -192,23 +193,23 @@
 >
   <header class="mb-2 flex items-center gap-2">
     <ShieldCheck class="h-4 w-4 text-[var(--text-secondary)]" />
-    <h3 class="font-medium">Approvals</h3>
+    <h3 class="font-medium">{m.tktc_approvals()}</h3>
     {#if loading}
       <Loader2 class="ml-auto h-3.5 w-3.5 animate-spin text-[var(--text-secondary)]" />
     {/if}
   </header>
 
   {#if loading}
-    <p class="text-xs text-[var(--text-secondary)]">Checking…</p>
+    <p class="text-xs text-[var(--text-secondary)]">{m.tktc_checking()}</p>
   {:else if !latest}
     <div class="space-y-2">
       <p class="text-xs text-[var(--text-secondary)]">
-        No approval has been requested for this ticket yet.
+        {m.tktc_no_approval_yet()}
       </p>
       <textarea
         bind:value={note}
         rows="2"
-        placeholder="Optional note for the approver"
+        placeholder={m.tktc_approver_note_placeholder()}
         class="w-full rounded border border-[var(--border-default)] bg-[var(--surface-default)] p-2 text-xs"
       ></textarea>
       <Button
@@ -218,14 +219,14 @@
         onclick={requestApproval}
       >
         {#if pending}<Loader2 class="mr-1 h-3.5 w-3.5 animate-spin" />{/if}
-        Request approval to close
+        {m.tktc_request_approval_to_close()}
       </Button>
     </div>
   {:else}
     <div class="space-y-2">
       <div class="flex items-center justify-between">
         <span class="text-xs text-[var(--text-secondary)]">
-          {latest.rule_summary?.name || 'Rule'}
+          {latest.rule_summary?.name || m.tktc_rule()}
         </span>
         <span
           class={`rounded px-2 py-0.5 text-[10px] font-medium uppercase ${badgeClass(latest.state)}`}
@@ -235,7 +236,7 @@
       </div>
 
       <p class="text-xs text-[var(--text-secondary)]">
-        Requested by {latest.requested_by?.email || 'unknown'}
+        {m.tktc_requested_by({ who: latest.requested_by?.email || m.tktc_unknown() })}
         {#if latest.note}
           — <span class="italic">"{latest.note}"</span>
         {/if}
@@ -243,7 +244,7 @@
 
       {#if latest.state === 'rejected' && latest.reason}
         <p class="rounded bg-red-50 p-2 text-xs text-red-900 dark:bg-red-900/30 dark:text-red-200">
-          <strong>Rejected:</strong> {latest.reason}
+          <strong>{m.tktc_rejected_label()}</strong> {latest.reason}
         </p>
       {/if}
 
@@ -255,7 +256,7 @@
             onclick={() => approve(latest.id)}
           >
             <Check class="mr-1 h-3.5 w-3.5" />
-            Approve
+            {m.tktc_approve()}
           </Button>
           <Button
             size="sm"
@@ -264,7 +265,7 @@
             onclick={() => (rejectingId = rejectingId === latest.id ? null : latest.id)}
           >
             <X class="mr-1 h-3.5 w-3.5" />
-            Reject
+            {m.tktc_reject()}
           </Button>
           {#if currentProfileId && latest.requested_by?.id === currentProfileId}
             <Button
@@ -274,7 +275,7 @@
               onclick={() => cancel(latest.id)}
             >
               <Ban class="mr-1 h-3.5 w-3.5" />
-              Cancel my request
+              {m.tktc_cancel_my_request()}
             </Button>
           {:else if isAdmin}
             <Button
@@ -284,7 +285,7 @@
               onclick={() => cancel(latest.id)}
             >
               <Ban class="mr-1 h-3.5 w-3.5" />
-              Cancel (admin)
+              {m.tktc_cancel_admin()}
             </Button>
           {/if}
         </div>
@@ -293,7 +294,7 @@
           <textarea
             bind:value={rejectReason}
             rows="2"
-            placeholder="Reason for rejection (required)"
+            placeholder={m.tktc_rejection_reason_placeholder()}
             class="w-full rounded border border-[var(--border-default)] bg-[var(--surface-default)] p-2 text-xs"
           ></textarea>
           <Button
@@ -302,7 +303,7 @@
             disabled={pending || !rejectReason.trim()}
             onclick={() => reject(latest.id)}
           >
-            Confirm rejection
+            {m.tktc_confirm_rejection()}
           </Button>
         {/if}
       {/if}
@@ -310,12 +311,12 @@
       {#if canRerequest}
         <div class="mt-2 space-y-2 border-t border-[var(--border-default)] pt-2">
           <p class="text-xs text-[var(--text-secondary)]">
-            Send a new approval request for this ticket.
+            {m.tktc_send_new_approval()}
           </p>
           <textarea
             bind:value={note}
             rows="2"
-            placeholder="Optional note for the approver"
+            placeholder={m.tktc_approver_note_placeholder()}
             class="w-full rounded border border-[var(--border-default)] bg-[var(--surface-default)] p-2 text-xs"
           ></textarea>
           <Button
@@ -325,7 +326,7 @@
             onclick={requestApproval}
           >
             {#if pending}<Loader2 class="mr-1 h-3.5 w-3.5 animate-spin" />{/if}
-            Request approval again
+            {m.tktc_request_approval_again()}
           </Button>
         </div>
       {/if}
@@ -333,7 +334,7 @@
       {#if approvals.length > 1}
         <details class="pt-1 text-xs">
           <summary class="cursor-pointer text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
-            Earlier requests ({approvals.length - 1})
+            {m.tktc_earlier_requests({ n: approvals.length - 1 })}
           </summary>
           <ul class="mt-1 space-y-1">
             {#each approvals.slice(1) as a (a.id)}
@@ -342,7 +343,7 @@
                   {a.state}
                 </span>
                 <span class="text-[var(--text-secondary)]">
-                  {a.rule_summary?.name || 'Rule'} ·
+                  {a.rule_summary?.name || m.tktc_rule()} ·
                   {new Date(a.created_at).toLocaleDateString()}
                 </span>
               </li>

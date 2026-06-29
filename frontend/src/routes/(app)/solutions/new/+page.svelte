@@ -1,4 +1,5 @@
 <script>
+  import * as m from '$lib/paraglide/messages';
   import { goto } from '$app/navigation';
   import { enhance } from '$app/forms';
   import { toast } from 'svelte-sonner';
@@ -17,10 +18,10 @@
     return async ({ result, update }) => {
       submitting = false;
       if (result.type === 'redirect') {
-        toast.success('Solution created');
+        toast.success(m.sol_toast_created());
         await update();
       } else if (result.type === 'failure') {
-        toast.error(/** @type {any} */ (result.data)?.error || 'Failed to create');
+        toast.error(/** @type {any} */ (result.data)?.error || m.sol_toast_create_failed());
         await update({ reset: false });
       }
     };
@@ -28,55 +29,55 @@
 </script>
 
 <svelte:head>
-  <title>New Solution - BottleCRM</title>
+  <title>{m.sol_new_page_title()}</title>
 </svelte:head>
 
 <PageHeader
-  title="New solution"
-  breadcrumb={[{ label: 'Knowledge Base', href: '/solutions' }, { label: 'New solution' }]}
+  title={m.sol_new_solution()}
+  breadcrumb={[{ label: m.sol_kb_title(), href: '/solutions' }, { label: m.sol_new_solution() }]}
 />
 
 <div class="mx-auto flex max-w-2xl flex-col gap-4 p-4">
   <form method="POST" use:enhance={handleSubmit} class="flex flex-col gap-4 rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] p-4">
     <label class="flex flex-col gap-1 text-sm">
-      <span class="font-medium">Title <span class="text-red-600">*</span></span>
+      <span class="font-medium">{m.sol_title()} <span class="text-red-600">*</span></span>
       <input
         type="text"
         name="title"
         required
         maxlength="255"
-        placeholder="e.g. How to reset a customer's MFA"
+        placeholder={m.sol_title_placeholder()}
         value={form?.title ?? ''}
         class="rounded border border-[var(--border-default)] bg-[var(--surface-default)] px-2 py-1.5 text-sm"
       />
     </label>
 
     <label class="flex flex-col gap-1 text-sm">
-      <span class="font-medium">Description</span>
+      <span class="font-medium">{m.sol_description()}</span>
       <textarea
         name="description"
         rows="10"
-        placeholder="Steps, root cause, workaround..."
+        placeholder={m.sol_description_placeholder()}
         class="resize-y rounded border border-[var(--border-default)] bg-[var(--surface-default)] p-2 text-sm font-mono"
       >{form?.description ?? ''}</textarea>
       <span class="text-xs text-[var(--text-secondary)]">
-        Markdown is fine — agents will see this when linking to a ticket.
+        {m.sol_description_help()}
       </span>
     </label>
 
     <label class="flex flex-col gap-1 text-sm">
-      <span class="font-medium">Status</span>
+      <span class="font-medium">{m.sol_status()}</span>
       <select
         name="status"
         value={form?.status ?? 'draft'}
         class="rounded border border-[var(--border-default)] bg-[var(--surface-default)] px-2 py-1.5 text-sm"
       >
-        <option value="draft">Draft</option>
-        <option value="reviewed">Reviewed</option>
-        <option value="approved">Approved</option>
+        <option value="draft">{m.sol_status_draft()}</option>
+        <option value="reviewed">{m.sol_status_reviewed()}</option>
+        <option value="approved">{m.sol_status_approved()}</option>
       </select>
       <span class="text-xs text-[var(--text-secondary)]">
-        Only "Approved" articles can be published. You can change this later.
+        {m.sol_status_help()}
       </span>
     </label>
 
@@ -87,10 +88,10 @@
     {/if}
 
     <div class="flex items-center justify-end gap-2">
-      <Button type="button" variant="ghost" onclick={() => goto('/solutions')}>Cancel</Button>
+      <Button type="button" variant="ghost" onclick={() => goto('/solutions')}>{m.sol_cancel()}</Button>
       <Button type="submit" disabled={submitting}>
         {#if submitting}<Loader2 class="mr-1 h-3.5 w-3.5 animate-spin" />{/if}
-        Create solution
+        {m.sol_create_solution()}
       </Button>
     </div>
   </form>

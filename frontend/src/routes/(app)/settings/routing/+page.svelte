@@ -8,6 +8,7 @@
   import { Input } from '$lib/components/ui/input/index.js';
   import { Label } from '$lib/components/ui/label/index.js';
   import * as Dialog from '$lib/components/ui/dialog/index.js';
+  import * as m from '$lib/paraglide/messages';
 
   /** @type {{ data: any, form: any }} */
   let { data, form } = $props();
@@ -115,12 +116,12 @@
       });
       const json = await resp.json();
       if (!resp.ok) {
-        toast.error(json?.errors || 'Test failed');
+        toast.error(json?.errors || m.setb_rt_toast_test_failed());
       } else {
         testResult = json;
       }
     } catch (e) {
-      toast.error('Test failed');
+      toast.error(m.setb_rt_toast_test_failed());
     } finally {
       testRunning = false;
     }
@@ -128,7 +129,7 @@
 
   $effect(() => {
     if (form?.success) {
-      toast.success('Routing rule saved');
+      toast.success(m.setb_rt_toast_saved());
       dialogOpen = false;
       resetDialog();
       invalidateAll();
@@ -140,17 +141,17 @@
 </script>
 
 <svelte:head>
-  <title>Routing Rules - Settings - BottleCRM</title>
+  <title>{m.setb_rt_page_title()}</title>
 </svelte:head>
 
 <PageHeader
-  title="Auto-Routing"
-  subtitle="Rules evaluated on each new ticket (lower priority order runs first)"
+  title={m.setb_rt_header_title()}
+  subtitle={m.setb_rt_header_subtitle()}
 >
   {#snippet actions()}
     <Button onclick={openCreate} class="gap-2">
       <Plus class="h-4 w-4" />
-      New rule
+      {m.setb_rt_new_rule()}
     </Button>
   {/snippet}
 </PageHeader>
@@ -162,13 +163,11 @@
     >
       <div class="mb-3 flex items-center gap-2 text-sm text-[var(--text-secondary)]">
         <ArrowDownAZ class="h-4 w-4" />
-        Rules run from top to bottom; the first matching rule with
-        <code class="text-xs">stop_processing</code> ends evaluation.
+        {m.setb_rt_intro_1()}<code class="text-xs">stop_processing</code>{m.setb_rt_intro_2()}
       </div>
       {#if rules.length === 0}
         <p class="text-sm text-[var(--text-secondary)]">
-          No routing rules yet. New tickets stay unassigned until an admin picks
-          someone, or until you add a rule here.
+          {m.setb_rt_empty()}
         </p>
       {:else}
         <ul class="divide-y divide-[var(--border-default)]">
@@ -180,14 +179,14 @@
                     {rule.name}
                   </span>
                   <span class="text-xs text-[var(--text-secondary)]">
-                    order {rule.priority_order}
+                    {m.setb_rt_order_label({ order: rule.priority_order })}
                   </span>
                   <span
                     class="rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide {rule.is_active
                       ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-200'
                       : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'}"
                   >
-                    {rule.is_active ? 'Active' : 'Disabled'}
+                    {rule.is_active ? m.setb_rt_active() : m.setb_rt_disabled()}
                   </span>
                   <span
                     class="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-blue-700 dark:bg-blue-900/40 dark:text-blue-200"
@@ -203,17 +202,17 @@
                   </ul>
                 {:else}
                   <p class="text-xs italic text-[var(--text-secondary)]">
-                    No conditions — matches every new ticket
+                    {m.setb_rt_no_conditions()}
                   </p>
                 {/if}
                 {#if rule.strategy === 'by_team' && rule.target_team}
                   <p class="text-xs text-[var(--text-secondary)]">
-                    → team: {rule.target_team.name}
+                    {m.setb_rt_arrow_team()} {rule.target_team.name}
                   </p>
                 {:else if rule.target_assignees?.length}
                   <p class="text-xs text-[var(--text-secondary)]">
                     → {rule.target_assignees
-                      .map((/** @type {any} */ p) => p.user_details?.email || p.email || 'agent')
+                      .map((/** @type {any} */ p) => p.user_details?.email || p.email || m.setb_rt_agent_fallback())
                       .join(', ')}
                   </p>
                 {/if}
@@ -230,10 +229,10 @@
                   class="gap-1.5"
                 >
                   <Play class="h-3 w-3" />
-                  Test
+                  {m.setb_rt_test()}
                 </Button>
                 <Button type="button" size="sm" variant="outline" onclick={() => openEdit(rule)}>
-                  Edit
+                  {m.setb_edit()}
                 </Button>
                 <form method="POST" action="?/delete" use:enhance>
                   <input type="hidden" name="id" value={rule.id} />
@@ -253,24 +252,22 @@
         class="rounded-lg border border-[var(--border-default)] bg-[var(--surface-default)] p-4"
       >
         <h3 class="mb-2 text-sm font-semibold text-[var(--text-primary)]">
-          Test rule against a ticket
+          {m.setb_rt_test_panel_title()}
         </h3>
         <p class="mb-3 text-xs text-[var(--text-secondary)]">
-          Paste a ticket UUID and click Run. The engine evaluates ALL active rules
-          in order; the result tells you which rule (if any) would have
-          assigned this ticket.
+          {m.setb_rt_test_panel_desc()}
         </p>
         <div class="flex flex-wrap items-end gap-2">
           <div class="min-w-[280px] flex-1">
-            <Label for="test-case-id">Ticket ID</Label>
+            <Label for="test-case-id">{m.setb_rt_ticket_id()}</Label>
             <Input id="test-case-id" bind:value={testTicketId} placeholder="UUID" />
           </div>
           <Button type="button" onclick={runTest} disabled={testRunning} class="gap-1.5">
             <Play class="h-3 w-3" />
-            Run
+            {m.setb_rt_run()}
           </Button>
           <Button type="button" variant="ghost" onclick={() => (testRuleId = null)}>
-            Close
+            {m.setb_rt_close()}
           </Button>
         </div>
         {#if testResult}
@@ -279,29 +276,29 @@
           >
             {#if testResult.matched}
               <p class="font-medium text-emerald-700 dark:text-emerald-300">
-                Matched rule: {testResult.rule_name}
+                {m.setb_rt_matched_rule()} {testResult.rule_name}
               </p>
               <p class="mt-1 text-xs text-[var(--text-secondary)]">
-                Strategy: {testResult.strategy}
+                {m.setb_rt_strategy_label()} {testResult.strategy}
               </p>
               {#if testResult.would_assign_profile_ids?.length}
                 <p class="text-xs text-[var(--text-secondary)]">
-                  Would assign profile(s): {testResult.would_assign_profile_ids.join(', ')}
+                  {m.setb_rt_would_assign_profiles()} {testResult.would_assign_profile_ids.join(', ')}
                 </p>
               {/if}
               {#if testResult.would_assign_team_id}
                 <p class="text-xs text-[var(--text-secondary)]">
-                  Would assign team: {testResult.would_assign_team_id}
+                  {m.setb_rt_would_assign_team()} {testResult.would_assign_team_id}
                 </p>
               {/if}
               {#if testResult.reason}
                 <p class="text-xs text-amber-700 dark:text-amber-300">
-                  Reason: {testResult.reason}
+                  {m.setb_rt_reason()} {testResult.reason}
                 </p>
               {/if}
             {:else}
               <p class="text-[var(--text-secondary)]">
-                No rule matched this ticket.
+                {m.setb_rt_no_match()}
               </p>
             {/if}
           </div>
@@ -314,10 +311,9 @@
 <Dialog.Root bind:open={dialogOpen}>
   <Dialog.Content class="max-w-2xl">
     <Dialog.Header>
-      <Dialog.Title>{editId ? 'Edit routing rule' : 'New routing rule'}</Dialog.Title>
+      <Dialog.Title>{editId ? m.setb_rt_dialog_edit_title() : m.setb_rt_dialog_new_title()}</Dialog.Title>
       <Dialog.Description>
-        Conditions are AND-ed; create multiple rules for OR. Lower priority
-        order runs first.
+        {m.setb_rt_dialog_desc()}
       </Dialog.Description>
     </Dialog.Header>
 
@@ -334,11 +330,11 @@
 
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <Label for="rule-name">Name</Label>
+          <Label for="rule-name">{m.setb_name()}</Label>
           <Input id="rule-name" name="name" bind:value={dName} required />
         </div>
         <div>
-          <Label for="rule-order">Priority order</Label>
+          <Label for="rule-order">{m.setb_rt_priority_order()}</Label>
           <Input
             id="rule-order"
             type="number"
@@ -350,9 +346,9 @@
       </div>
 
       <div>
-        <Label>Conditions</Label>
+        <Label>{m.setb_rt_conditions()}</Label>
         <p class="mb-2 text-xs text-[var(--text-secondary)]">
-          All conditions must match (AND). Leave empty to match every new ticket.
+          {m.setb_rt_conditions_help()}
         </p>
         <ul class="space-y-2">
           {#each dConditions as cond, idx (idx)}
@@ -375,7 +371,7 @@
               </select>
               <Input
                 bind:value={cond.value}
-                placeholder="value"
+                placeholder={m.setb_rt_value_placeholder()}
                 class="max-w-[220px]"
               />
               <Button
@@ -392,12 +388,12 @@
         </ul>
         <Button type="button" size="sm" variant="outline" onclick={addCondition} class="mt-2 gap-1">
           <Plus class="h-3 w-3" />
-          Add condition
+          {m.setb_rt_add_condition()}
         </Button>
       </div>
 
       <div>
-        <Label for="rule-strategy">Strategy</Label>
+        <Label for="rule-strategy">{m.setb_rt_strategy()}</Label>
         <select
           id="rule-strategy"
           bind:value={dStrategy}
@@ -411,14 +407,14 @@
 
       {#if dStrategy === 'by_team'}
         <div>
-          <Label for="rule-team">Target team</Label>
+          <Label for="rule-team">{m.setb_rt_target_team()}</Label>
           <select
             id="rule-team"
             bind:value={dTeam}
             class="w-full rounded border border-[var(--border-default)] bg-[var(--surface-default)] px-2 py-2 text-sm"
             required
           >
-            <option value="">Choose team…</option>
+            <option value="">{m.setb_rt_choose_team()}</option>
             {#each teams as t (t.id)}
               <option value={t.id}>{t.name}</option>
             {/each}
@@ -426,13 +422,13 @@
         </div>
       {:else}
         <div>
-          <Label>Target assignees</Label>
+          <Label>{m.setb_rt_target_assignees()}</Label>
           <p class="mb-2 text-xs text-[var(--text-secondary)]">
             {dStrategy === 'direct'
-              ? 'First selected agent is assigned.'
+              ? m.setb_rt_strategy_direct_help()
               : dStrategy === 'round_robin'
-                ? 'Agents take turns in order of selection.'
-                : 'Agent with the fewest open tickets is picked.'}
+                ? m.setb_rt_strategy_round_robin_help()
+                : m.setb_rt_strategy_least_busy_help()}
           </p>
           <ul class="grid grid-cols-1 gap-1 sm:grid-cols-2">
             {#each profiles as p (p.id)}
@@ -459,7 +455,7 @@
             bind:checked={dActive}
             class="h-4 w-4 rounded border-[var(--border-default)]"
           />
-          Active
+          {m.setb_rt_active()}
         </label>
         <label class="flex items-center gap-2 text-sm">
           <input
@@ -467,13 +463,13 @@
             bind:checked={dStopProcessing}
             class="h-4 w-4 rounded border-[var(--border-default)]"
           />
-          Stop processing if this rule matches
+          {m.setb_rt_stop_processing()}
         </label>
       </div>
 
       {#if mailboxes.length > 0 && dConditions.some((c) => c.field === 'mailbox_id')}
         <p class="text-xs text-[var(--text-secondary)]">
-          Mailbox IDs available: {mailboxes
+          {m.setb_rt_mailbox_ids()} {mailboxes
             .map((/** @type {any} */ m) => `${m.address} → ${m.id}`)
             .join(' • ')}
         </p>
@@ -481,11 +477,11 @@
 
       <Dialog.Footer>
         <Button type="button" variant="ghost" onclick={() => (dialogOpen = false)}>
-          Cancel
+          {m.setb_cancel()}
         </Button>
         <Button type="submit" class="gap-1.5">
           <Save class="h-4 w-4" />
-          Save
+          {m.setb_save()}
         </Button>
       </Dialog.Footer>
     </form>

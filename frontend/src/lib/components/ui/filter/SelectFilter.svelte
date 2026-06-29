@@ -2,6 +2,7 @@
   import { ChevronDown, Check, X } from '@lucide/svelte';
   import { cn } from '$lib/utils.js';
   import * as Popover from '$lib/components/ui/popover/index.js';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @typedef {{
@@ -27,9 +28,9 @@
     options = [],
     value = $bindable(''),
     multiple = false,
-    placeholder = 'Select...',
+    placeholder = m.uib_select_placeholder(),
     label: _label = '',
-    allLabel = 'All',
+    allLabel = m.uib_all(),
     class: className,
     onchange
   } = $props();
@@ -47,7 +48,7 @@
         const opt = options.find((o) => o.value === selectedValues[0]);
         return opt?.label || selectedValues[0];
       }
-      return `${selectedValues.length} selected`;
+      return m.uib_n_selected({ count: selectedValues.length });
     } else {
       if (!value || value === 'ALL') return allLabel;
       const opt = options.find((o) => o.value === value);
@@ -117,7 +118,7 @@
                 }
               }}
               class="-mr-1 ml-0.5 flex size-3.5 shrink-0 items-center justify-center rounded-sm hover:bg-[color:var(--violet)]/15"
-              aria-label="Clear filter"
+              aria-label={m.uib_clear_filter()}
             >
               <X class="size-3" />
             </span>

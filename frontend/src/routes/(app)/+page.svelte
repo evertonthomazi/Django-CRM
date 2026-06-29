@@ -13,8 +13,10 @@
   } from '$lib/components/dashboard';
   import { formatCurrency } from '$lib/utils/formatting.js';
   import { orgSettings } from '$lib/stores/org.js';
+  import * as m from '$lib/paraglide/messages';
+  import { getLocale } from '$lib/paraglide/runtime';
 
-  const today = new Date().toLocaleDateString('en-US', {
+  const today = new Date().toLocaleDateString(getLocale() === 'pt-br' ? 'pt-BR' : 'en-US', {
     weekday: 'long',
     month: 'long',
     day: 'numeric'
@@ -36,19 +38,19 @@
   const otherCurrencyCount = $derived(revenueMetrics.other_currency_count || 0);
   const currencyNote = $derived(
     otherCurrencyCount > 0
-      ? `${orgCurrency} only (${otherCurrencyCount} in other currencies)`
-      : `${orgCurrency} only`
+      ? m.dash_currency_only_other({ orgCurrency, n: otherCurrencyCount })
+      : m.dash_currency_only({ orgCurrency })
   );
 
 </script>
 
 <svelte:head>
-  <title>Dashboard - BottleCRM</title>
+  <title>{m.dash_page_title()}</title>
 </svelte:head>
 
 <div class="min-h-screen">
   <div class="px-7 pt-6 md:px-8">
-    <p class="label-tiny">Today · {today}</p>
+    <p class="label-tiny">{m.dash_today()} · {today}</p>
   </div>
 
   <div class="space-y-8 p-6 md:p-8">
@@ -63,7 +65,7 @@
         </div>
         <div>
           <p class="text-sm font-medium text-[var(--color-negative-default)]">
-            Error loading dashboard
+            {m.dash_error_loading()}
           </p>
           <p class="text-xs text-[var(--color-negative-default)]/80">{data.error}</p>
         </div>
@@ -92,7 +94,7 @@
             </div>
             <div>
               <h2 class="text-base font-semibold tracking-tight text-[var(--text-primary)]">
-                Sales Pipeline
+                {m.dash_sales_pipeline()}
               </h2>
               <p class="text-xs text-[var(--text-tertiary)]">{currencyNote}</p>
             </div>
@@ -104,7 +106,7 @@
       <!-- Revenue Metrics Grid - 4 columns with hover effects -->
       <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <KPICard
-          label="Pipeline Value"
+          label={m.dash_pipeline_value()}
           value={formatCurrency(revenueMetrics.pipeline_value || 0, orgCurrency, true)}
           subtitle={currencyNote}
           accentColor="orange"
@@ -114,7 +116,7 @@
           {/snippet}
         </KPICard>
         <KPICard
-          label="Weighted Pipeline"
+          label={m.dash_weighted_pipeline()}
           value={formatCurrency(revenueMetrics.weighted_pipeline || 0, orgCurrency, true)}
           subtitle={currencyNote}
           accentColor="violet"
@@ -124,7 +126,7 @@
           {/snippet}
         </KPICard>
         <KPICard
-          label="Won This Month"
+          label={m.dash_won_this_month()}
           value={formatCurrency(revenueMetrics.won_this_month || 0, orgCurrency, true)}
           subtitle={currencyNote}
           accentColor="emerald"
@@ -134,7 +136,7 @@
           {/snippet}
         </KPICard>
         <KPICard
-          label="Conversion Rate"
+          label={m.dash_conversion_rate()}
           value="{revenueMetrics.conversion_rate || 0}%"
           accentColor="amber"
         >

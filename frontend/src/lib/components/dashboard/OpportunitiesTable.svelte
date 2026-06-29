@@ -4,6 +4,7 @@
   import { Progress } from '$lib/components/ui/progress/index.js';
   import { Sparkles, ChevronRight, Calendar } from '@lucide/svelte';
   import { formatCurrency } from '$lib/utils/formatting.js';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @typedef {Object} Opportunity
@@ -113,7 +114,7 @@
         <Sparkles class="size-4 text-[var(--color-success-default)]" />
       </div>
       <h3 class="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
-        My Opportunities
+        {m.dash_my_opportunities()}
       </h3>
     </div>
     <Button variant="ghost" size="sm" href="/opportunities" class="gap-1 text-xs font-medium">
@@ -131,8 +132,8 @@
         >
           <Sparkles class="size-6 text-[var(--text-tertiary)]" />
         </div>
-        <p class="text-sm font-medium text-[var(--text-secondary)]">No open opportunities</p>
-        <p class="text-xs text-[var(--text-tertiary)]">Create one to start tracking</p>
+        <p class="text-sm font-medium text-[var(--text-secondary)]">{m.dash_no_open_opportunities()}</p>
+        <p class="text-xs text-[var(--text-tertiary)]">{m.dash_create_one_tracking()}</p>
       </div>
     {:else}
       <div class="divide-y divide-[var(--border-default)]/30">

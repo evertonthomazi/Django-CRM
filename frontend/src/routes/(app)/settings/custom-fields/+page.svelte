@@ -9,6 +9,7 @@
   import * as Dialog from '$lib/components/ui/dialog/index.js';
   import { Input } from '$lib/components/ui/input/index.js';
   import { Label } from '$lib/components/ui/label/index.js';
+  import * as m from '$lib/paraglide/messages';
 
   /** @type {{ data: any, form: any }} */
   let { data, form } = $props();
@@ -18,12 +19,12 @@
   const definitions = $derived(data.definitions || []);
 
   const FIELD_TYPES = [
-    { value: 'text', label: 'Text' },
-    { value: 'textarea', label: 'Textarea' },
-    { value: 'number', label: 'Number' },
-    { value: 'dropdown', label: 'Dropdown' },
-    { value: 'date', label: 'Date' },
-    { value: 'checkbox', label: 'Checkbox' }
+    { value: 'text', label: m.set_cf_type_text() },
+    { value: 'textarea', label: m.set_cf_type_textarea() },
+    { value: 'number', label: m.set_cf_type_number() },
+    { value: 'dropdown', label: m.set_cf_type_dropdown() },
+    { value: 'date', label: m.set_cf_type_date() },
+    { value: 'checkbox', label: m.set_cf_type_checkbox() }
   ];
 
   let dialogOpen = $state(false);
@@ -91,7 +92,7 @@
 
   $effect(() => {
     if (form?.success) {
-      toast.success(editing ? 'Custom field updated' : 'Custom field saved');
+      toast.success(editing ? m.set_cf_toast_updated() : m.set_cf_toast_saved());
       closeDialog();
       invalidateAll();
     } else if (form?.error) {
@@ -108,17 +109,17 @@
 </script>
 
 <svelte:head>
-  <title>Custom Fields - Settings - BottleCRM</title>
+  <title>{m.set_cf_page_title()}</title>
 </svelte:head>
 
 <PageHeader
-  title="Custom Fields"
-  subtitle="Per-org schema extensions for tickets, leads, contacts, accounts, opportunities, tasks, invoices, estimates, and recurring invoices"
+  title={m.set_cf_title()}
+  subtitle={m.set_cf_subtitle()}
 >
   {#snippet actions()}
     <Button onclick={openCreate} class="gap-2">
       <Plus class="h-4 w-4" />
-      New field
+      {m.set_cf_new_field()}
     </Button>
   {/snippet}
 </PageHeader>
@@ -130,7 +131,7 @@
     >
       <div class="flex flex-wrap items-center gap-2">
         <Sliders class="h-4 w-4 text-[var(--text-secondary)]" />
-        <span class="text-sm text-[var(--text-secondary)]">Entity:</span>
+        <span class="text-sm text-[var(--text-secondary)]">{m.set_cf_entity()}</span>
         {#each targets as t (t.value)}
           {@const isCurrent = t.value === target}
           <button
@@ -144,7 +145,7 @@
                 : 'border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]',
               !t.enabled && 'cursor-not-allowed opacity-50'
             ]}
-            title={t.enabled ? '' : 'Coming soon — entity needs a custom_fields column first'}
+            title={t.enabled ? '' : m.set_cf_entity_disabled_title()}
           >
             {t.label}
           </button>
@@ -157,17 +158,16 @@
     >
       <header class="border-b border-[var(--border-default)] p-4">
         <h2 class="text-base font-medium text-[var(--text-primary)]">
-          {target} fields
+          {m.set_cf_section_title({ target })}
         </h2>
         <p class="text-sm text-[var(--text-secondary)]">
-          Active fields render on the {target.toLowerCase()} detail form. Inactive
-          fields stay archived but their values remain readable on existing records.
+          {m.set_cf_section_desc({ target: target.toLowerCase() })}
         </p>
       </header>
 
       {#if definitions.length === 0}
         <div class="p-6 text-center text-sm text-[var(--text-secondary)]">
-          No custom fields yet. Click <strong>New field</strong> to define one.
+          {m.set_cf_empty_before()} <strong>{m.set_cf_new_field()}</strong> {m.set_cf_empty_after()}
         </div>
       {:else}
         <ul class="divide-y divide-[var(--border-default)]">
@@ -186,18 +186,18 @@
                   </span>
                   {#if defn.is_required}
                     <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
-                      Required
+                      {m.set_cf_required_badge()}
                     </span>
                   {/if}
                   {#if !defn.is_active}
                     <span class="rounded-full bg-slate-200 px-2 py-0.5 text-xs text-slate-700 dark:bg-slate-700 dark:text-slate-200">
-                      Inactive
+                      {m.set_cf_inactive_badge()}
                     </span>
                   {/if}
                 </div>
                 {#if defn.field_type === 'dropdown' && defn.options?.length}
                   <p class="mt-1 text-xs text-[var(--text-secondary)]">
-                    {defn.options.length} options:
+                    {m.set_cf_options_count({ count: defn.options.length })}:
                     {defn.options.map((/** @type {any} */ o) => o.label).join(', ')}
                   </p>
                 {/if}
@@ -253,11 +253,11 @@
 <Dialog.Root bind:open={dialogOpen}>
   <Dialog.Content class="sm:max-w-lg">
     <Dialog.Header>
-      <Dialog.Title>{editing ? 'Edit field' : 'New field'}</Dialog.Title>
+      <Dialog.Title>{editing ? m.set_cf_edit_field() : m.set_cf_new_field()}</Dialog.Title>
       <Dialog.Description>
         {editing
-          ? 'Key, target entity, and type are immutable; create a new field if you need to change shape.'
-          : 'Define a custom field for ' + target + '.'}
+          ? m.set_cf_dialog_desc_edit()
+          : m.set_cf_dialog_desc_create({ target })}
       </Dialog.Description>
     </Dialog.Header>
 
@@ -277,7 +277,7 @@
       <input type="hidden" name="target_model" value={target} />
 
       <div class="space-y-1.5">
-        <Label for="label">Label *</Label>
+        <Label for="label">{m.set_cf_label_label()}</Label>
         <Input
           id="label"
           name="label"
@@ -290,7 +290,7 @@
       </div>
 
       <div class="space-y-1.5">
-        <Label for="key">Key *</Label>
+        <Label for="key">{m.set_cf_key_label()}</Label>
         <Input
           id="key"
           name="key"
@@ -300,13 +300,12 @@
           placeholder="severity"
         />
         <p class="text-xs text-[var(--text-secondary)]">
-          Lowercase slug (a-z, 0-9, _). Stored as the JSON key on the entity.
-          Immutable once saved.
+          {m.set_cf_key_help()}
         </p>
       </div>
 
       <div class="space-y-1.5">
-        <Label for="field_type">Type *</Label>
+        <Label for="field_type">{m.set_cf_type_label()}</Label>
         <select
           id="field_type"
           name="field_type"
@@ -322,7 +321,7 @@
 
       {#if formFieldType === 'dropdown'}
         <div class="space-y-1.5">
-          <Label for="options">Dropdown options (JSON)</Label>
+          <Label for="options">{m.set_cf_options_label()}</Label>
           <textarea
             id="options"
             name="options"
@@ -335,7 +334,7 @@
             class="w-full rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] px-3 py-2 font-mono text-xs focus:ring-2 focus:ring-[var(--color-primary-default)]"
           ></textarea>
           <p class="text-xs text-[var(--text-secondary)]">
-            JSON array of {'{ value, label }'} objects. Values must be unique.
+            {m.set_cf_options_help_before()} {'{ value, label }'} {m.set_cf_options_help_after()}
           </p>
         </div>
       {/if}
@@ -343,7 +342,7 @@
       <div class="grid grid-cols-2 gap-3">
         <label class="flex items-center gap-2 text-sm">
           <input type="checkbox" bind:checked={formIsRequired} />
-          Required
+          {m.set_cf_required_checkbox()}
         </label>
         <input
           type="hidden"
@@ -353,7 +352,7 @@
 
         <label class="flex items-center gap-2 text-sm">
           <input type="checkbox" bind:checked={formIsFilterable} />
-          Filterable
+          {m.set_cf_filterable_checkbox()}
         </label>
         <input
           type="hidden"
@@ -362,7 +361,7 @@
         />
 
         <div class="space-y-1.5">
-          <Label for="display_order" class="text-xs">Display order</Label>
+          <Label for="display_order" class="text-xs">{m.set_cf_display_order()}</Label>
           <Input
             id="display_order"
             name="display_order"
@@ -374,7 +373,7 @@
 
         <label class="flex items-center gap-2 text-sm">
           <input type="checkbox" bind:checked={formIsActive} />
-          Active
+          {m.set_cf_active_checkbox()}
         </label>
         <input
           type="hidden"
@@ -386,11 +385,11 @@
       <Dialog.Footer>
         <Button type="button" variant="outline" onclick={closeDialog} class="gap-1">
           <X class="h-4 w-4" />
-          Cancel
+          {m.set_cf_cancel()}
         </Button>
         <Button type="submit" class="gap-1">
           <Check class="h-4 w-4" />
-          {editing ? 'Save changes' : 'Create field'}
+          {editing ? m.set_cf_save_changes() : m.set_cf_create_field()}
         </Button>
       </Dialog.Footer>
     </form>

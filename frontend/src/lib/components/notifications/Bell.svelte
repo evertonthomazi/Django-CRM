@@ -4,6 +4,7 @@
   import { Button } from '$lib/components/ui/button/index.js';
   import { notifications } from '$lib/stores/notifications.svelte.js';
   import NotificationPanel from './NotificationPanel.svelte';
+  import * as m from '$lib/paraglide/messages';
 
   let open = $state(false);
 
@@ -31,8 +32,8 @@
         size="icon"
         class="relative h-9 w-9 rounded-full"
         aria-label={notifications.unread_count > 0
-          ? `Notifications (${notifications.unread_count} unread)`
-          : 'Notifications'}
+          ? m.uib_notifications_unread_aria({ count: notifications.unread_count })
+          : m.uib_notifications()}
       >
         <BellIcon class="h-5 w-5" />
         {#if notifications.unread_count > 0}

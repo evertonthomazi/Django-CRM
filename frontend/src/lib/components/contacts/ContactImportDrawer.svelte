@@ -12,6 +12,7 @@
   } from '@lucide/svelte';
   import { Button } from '$lib/components/ui/button/index.js';
   import * as Dialog from '$lib/components/ui/dialog/index.js';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * Two-step CSV import flow: upload → preview → confirm.
@@ -161,7 +162,7 @@
       const res = await fetch('?/importPreview', { method: 'POST', body: fd });
       const result = /** @type {any} */ (deserialize(await res.text()));
       if (result.type === 'failure') {
-        formError = String(result.data?.importError || 'Preview failed');
+        formError = String(result.data?.importError || m.contacts_import_preview_failed());
         return;
       }
       if (result.type === 'success' && result.data?.importPreview) {
@@ -172,10 +173,10 @@
         }
         step = 'preview';
       } else {
-        formError = 'Unexpected response from server';
+        formError = m.contacts_import_unexpected_response();
       }
     } catch (err) {
-      formError = err instanceof Error ? err.message : 'Preview failed';
+      formError = err instanceof Error ? err.message : m.contacts_import_preview_failed();
     } finally {
       busy = false;
     }
@@ -191,7 +192,7 @@
       const res = await fetch('?/importCommit', { method: 'POST', body: fd });
       const result = /** @type {any} */ (deserialize(await res.text()));
       if (result.type === 'failure') {
-        formError = String(result.data?.importError || 'Import failed');
+        formError = String(result.data?.importError || m.contacts_import_failed());
         const errs = result.data?.importErrors;
         if (Array.isArray(errs) && errs.length) {
           commitErrors = errs;
@@ -203,10 +204,14 @@
         step = 'done';
         await invalidateAll();
         const n = commitResult?.created ?? 0;
-        toast.success(`Imported ${n} contact${n === 1 ? '' : 's'}`);
+        toast.success(
+          n === 1
+            ? m.contacts_import_toast_one({ n })
+            : m.contacts_import_toast_many({ n })
+        );
       }
     } catch (err) {
-      formError = err instanceof Error ? err.message : 'Import failed';
+      formError = err instanceof Error ? err.message : m.contacts_import_failed();
     } finally {
       busy = false;
     }
@@ -218,11 +223,10 @@
     <Dialog.Header>
       <Dialog.Title class="flex items-center gap-2">
         <Upload class="h-4 w-4" />
-        Import contacts from CSV
+        {m.contacts_import_title()}
       </Dialog.Title>
       <Dialog.Description>
-        Upload a CSV of contacts. We'll validate every row — including duplicates
-        by email, phone, and name — before writing anything.
+        {m.contacts_import_description()}
       </Dialog.Description>
     </Dialog.Header>
 
@@ -245,11 +249,11 @@
               {#if file}
                 <p class="truncate text-sm font-medium">{file.name}</p>
                 <p class="text-xs text-[var(--text-secondary)]">
-                  {(file.size / 1024).toFixed(1)} KB · click to replace or drop another file
+                  {m.contacts_import_file_meta({ size: (file.size / 1024).toFixed(1) })}
                 </p>
               {:else}
-                <p class="text-sm font-medium">Drop a CSV file here, or click to choose</p>
-                <p class="text-xs text-[var(--text-secondary)]">.csv only, up to 5 MB</p>
+                <p class="text-sm font-medium">{m.contacts_import_drop_hint()}</p>
+                <p class="text-xs text-[var(--text-secondary)]">{m.contacts_import_drop_constraint()}</p>
               {/if}
             </div>
           </div>
@@ -264,26 +268,22 @@
         />
 
         <div class="rounded-lg border border-[var(--border-default)] bg-[var(--surface-muted)] p-3 text-xs">
-          <p class="font-medium">CSV format</p>
+          <p class="font-medium">{m.contacts_import_csv_format()}</p>
           <p class="mt-1 text-[var(--text-secondary)]">
-            Required headers: <code class="rounded bg-[var(--surface-default)] px-1">first_name</code>,
+            {m.contacts_import_required_headers()}
+            <code class="rounded bg-[var(--surface-default)] px-1">first_name</code>,
             <code class="rounded bg-[var(--surface-default)] px-1">last_name</code>.
-            Optional: email, phone, organization, title, department, do_not_call (yes/no),
-            linkedin_url, address_line, city, state, postcode, country (2-letter code),
-            description, account_name, assigned_emails, team_names, tags
-            (semicolon-separated for the last three).
+            {m.contacts_import_optional_headers()}
           </p>
           <p class="mt-1 text-[var(--text-secondary)]">
-            Duplicates: rows with a previously-used email or phone (in your org or earlier in
-            the file) are flagged. Two people with the same name are allowed only if at least
-            one has an email or phone to tell them apart.
+            {m.contacts_import_duplicates_note()}
           </p>
           <button
             type="button"
             class="mt-2 inline-flex items-center gap-1 text-[var(--color-primary-default)] hover:underline"
             onclick={downloadTemplate}
           >
-            <Download class="h-3.5 w-3.5" />Download CSV template
+            <Download class="h-3.5 w-3.5" />{m.contacts_import_download_template()}
           </button>
         </div>
 
@@ -297,11 +297,11 @@
 
       <Dialog.Footer>
         <Button type="button" variant="outline" onclick={() => (open = false)}>
-          Cancel
+          {m.contacts_cancel()}
         </Button>
         <Button type="button" disabled={!file || busy} onclick={submitPreview}>
           {#if busy}<Loader2 class="mr-1 h-3.5 w-3.5 animate-spin" />{/if}
-          Preview
+          {m.contacts_import_preview()}
         </Button>
       </Dialog.Footer>
     {:else if step === 'preview' && preview}
@@ -309,14 +309,14 @@
       <div class="space-y-4">
         <div class="flex flex-wrap items-center gap-2">
           <span class="inline-flex items-center gap-1 rounded-full bg-[var(--surface-muted)] px-3 py-1 text-xs font-medium">
-            Total: {preview.summary.total}
+            {m.contacts_import_total({ n: preview.summary.total })}
           </span>
           <span class="inline-flex items-center gap-1 rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-800">
-            <CheckCircle2 class="h-3.5 w-3.5" />Valid: {preview.summary.valid}
+            <CheckCircle2 class="h-3.5 w-3.5" />{m.contacts_import_valid({ n: preview.summary.valid })}
           </span>
           {#if preview.summary.invalid > 0}
             <span class="inline-flex items-center gap-1 rounded-full bg-red-50 px-3 py-1 text-xs font-medium text-red-800">
-              <AlertCircle class="h-3.5 w-3.5" />Invalid: {preview.summary.invalid}
+              <AlertCircle class="h-3.5 w-3.5" />{m.contacts_import_invalid({ n: preview.summary.invalid })}
             </span>
           {/if}
         </div>
@@ -327,10 +327,10 @@
               <thead class="sticky top-0 bg-[var(--surface-muted)]">
                 <tr>
                   <th class="px-2 py-1 text-left font-medium">#</th>
-                  <th class="px-2 py-1 text-left font-medium">Name</th>
-                  <th class="px-2 py-1 text-left font-medium">Email</th>
-                  <th class="px-2 py-1 text-left font-medium">Phone</th>
-                  <th class="px-2 py-1 text-left font-medium">Company</th>
+                  <th class="px-2 py-1 text-left font-medium">{m.contacts_col_name()}</th>
+                  <th class="px-2 py-1 text-left font-medium">{m.contacts_col_email()}</th>
+                  <th class="px-2 py-1 text-left font-medium">{m.contacts_col_phone()}</th>
+                  <th class="px-2 py-1 text-left font-medium">{m.contacts_col_company()}</th>
                 </tr>
               </thead>
               <tbody>
@@ -355,7 +355,7 @@
             </table>
             {#if preview.valid.length > 20}
               <div class="border-t border-[var(--border-default)] bg-[var(--surface-muted)] px-2 py-1 text-center text-[10px] text-[var(--text-secondary)]">
-                Showing first 20 of {preview.valid.length} valid rows
+                {m.contacts_import_showing_first({ total: preview.valid.length })}
               </div>
             {/if}
           </div>
@@ -365,23 +365,25 @@
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <p class="text-sm font-medium text-red-800">
-                {preview.errors.length} error{preview.errors.length === 1 ? '' : 's'} — fix the CSV before importing
+                {preview.errors.length === 1
+                  ? m.contacts_import_errors_one({ n: preview.errors.length })
+                  : m.contacts_import_errors_many({ n: preview.errors.length })}
               </p>
               <button
                 type="button"
                 class="inline-flex items-center gap-1 text-xs text-[var(--color-primary-default)] hover:underline"
                 onclick={() => downloadErrorsList(preview?.errors ?? [])}
               >
-                <Download class="h-3 w-3" />Download errors
+                <Download class="h-3 w-3" />{m.contacts_import_download_errors()}
               </button>
             </div>
             <div class="max-h-40 overflow-auto rounded-md border border-red-200 bg-red-50">
               <table class="w-full text-xs">
                 <thead class="sticky top-0 bg-red-100">
                   <tr>
-                    <th class="px-2 py-1 text-left font-medium">Row</th>
-                    <th class="px-2 py-1 text-left font-medium">Field</th>
-                    <th class="px-2 py-1 text-left font-medium">Problem</th>
+                    <th class="px-2 py-1 text-left font-medium">{m.contacts_import_th_row()}</th>
+                    <th class="px-2 py-1 text-left font-medium">{m.contacts_import_th_field()}</th>
+                    <th class="px-2 py-1 text-left font-medium">{m.contacts_import_th_problem()}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -402,23 +404,25 @@
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <p class="text-sm font-medium text-red-800">
-                Server rejected {commitErrors.length} row{commitErrors.length === 1 ? '' : 's'} during import — the file may have changed since preview
+                {commitErrors.length === 1
+                  ? m.contacts_import_server_rejected_one({ n: commitErrors.length })
+                  : m.contacts_import_server_rejected_many({ n: commitErrors.length })}
               </p>
               <button
                 type="button"
                 class="inline-flex items-center gap-1 text-xs text-[var(--color-primary-default)] hover:underline"
                 onclick={() => downloadErrorsList(commitErrors)}
               >
-                <Download class="h-3 w-3" />Download errors
+                <Download class="h-3 w-3" />{m.contacts_import_download_errors()}
               </button>
             </div>
             <div class="max-h-40 overflow-auto rounded-md border border-red-200 bg-red-50">
               <table class="w-full text-xs">
                 <thead class="sticky top-0 bg-red-100">
                   <tr>
-                    <th class="px-2 py-1 text-left font-medium">Row</th>
-                    <th class="px-2 py-1 text-left font-medium">Field</th>
-                    <th class="px-2 py-1 text-left font-medium">Problem</th>
+                    <th class="px-2 py-1 text-left font-medium">{m.contacts_import_th_row()}</th>
+                    <th class="px-2 py-1 text-left font-medium">{m.contacts_import_th_field()}</th>
+                    <th class="px-2 py-1 text-left font-medium">{m.contacts_import_th_problem()}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -445,7 +449,7 @@
 
       <Dialog.Footer>
         <Button type="button" variant="outline" onclick={() => reset()}>
-          Back
+          {m.contacts_import_back()}
         </Button>
         <Button
           type="button"
@@ -453,7 +457,9 @@
           onclick={submitCommit}
         >
           {#if busy}<Loader2 class="mr-1 h-3.5 w-3.5 animate-spin" />{/if}
-          Import {preview.summary.valid} contact{preview.summary.valid === 1 ? '' : 's'}
+          {preview.summary.valid === 1
+            ? m.contacts_import_btn_one({ n: preview.summary.valid })
+            : m.contacts_import_btn_many({ n: preview.summary.valid })}
         </Button>
       </Dialog.Footer>
     {:else if step === 'done' && commitResult}
@@ -462,16 +468,18 @@
           <CheckCircle2 class="h-6 w-6 text-green-700" />
           <div>
             <p class="text-sm font-medium text-green-900">
-              Imported {commitResult.created} contact{commitResult.created === 1 ? '' : 's'}
+              {commitResult.created === 1
+                ? m.contacts_import_done_one({ n: commitResult.created })
+                : m.contacts_import_done_many({ n: commitResult.created })}
             </p>
             <p class="text-xs text-green-800">
-              The contacts list has been refreshed.
+              {m.contacts_import_done_refreshed()}
             </p>
           </div>
         </div>
       </div>
       <Dialog.Footer>
-        <Button type="button" onclick={() => (open = false)}>Close</Button>
+        <Button type="button" onclick={() => (open = false)}>{m.contacts_import_close()}</Button>
       </Dialog.Footer>
     {/if}
   </Dialog.Content>

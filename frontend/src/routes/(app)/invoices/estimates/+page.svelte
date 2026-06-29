@@ -15,6 +15,7 @@
   import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
   import { formatCurrency, formatDate } from '$lib/utils/formatting.js';
   import CustomFieldsPanel from '$lib/components/custom-fields/CustomFieldsPanel.svelte';
+  import * as m from '$lib/paraglide/messages';
 
   /** @type {{ data: import('./$types').PageData }} */
   let { data } = $props();
@@ -23,36 +24,36 @@
   const ESTIMATE_STATUSES = [
     {
       value: 'Draft',
-      label: 'Draft',
+      label: m.inv_est_status_draft(),
       color: 'bg-[var(--surface-sunken)] text-[var(--text-secondary)]'
     },
     {
       value: 'Sent',
-      label: 'Sent',
+      label: m.inv_est_status_sent(),
       color:
         'bg-[var(--stage-contacted-bg)] text-[var(--stage-contacted)] dark:bg-[var(--stage-contacted)]/15'
     },
     {
       value: 'Viewed',
-      label: 'Viewed',
+      label: m.inv_est_status_viewed(),
       color:
         'bg-[var(--stage-qualified-bg)] text-[var(--stage-qualified)] dark:bg-[var(--stage-qualified)]/15'
     },
     {
       value: 'Accepted',
-      label: 'Accepted',
+      label: m.inv_est_status_accepted(),
       color:
         'bg-[var(--color-success-light)] text-[var(--color-success-default)] dark:bg-[var(--color-success-default)]/15'
     },
     {
       value: 'Declined',
-      label: 'Declined',
+      label: m.inv_est_status_declined(),
       color:
         'bg-[var(--color-negative-light)] text-[var(--color-negative-default)] dark:bg-[var(--color-negative-default)]/15'
     },
     {
       value: 'Expired',
-      label: 'Expired',
+      label: m.inv_est_status_expired(),
       color:
         'bg-[var(--color-primary-light)] text-[var(--color-primary-default)] dark:bg-[var(--color-primary-default)]/15'
     }
@@ -67,7 +68,7 @@
   const columns = [
     {
       key: 'estimateNumber',
-      label: 'Estimate #',
+      label: m.inv_est_col_estimate_number(),
       type: 'text',
       width: 'w-32',
       editable: false,
@@ -75,7 +76,7 @@
     },
     {
       key: 'clientName',
-      label: 'Client',
+      label: m.inv_est_col_client(),
       type: 'text',
       width: 'w-40',
       editable: false,
@@ -83,7 +84,7 @@
     },
     {
       key: 'title',
-      label: 'Title',
+      label: m.inv_est_col_title(),
       type: 'text',
       width: 'w-44',
       canHide: true,
@@ -91,7 +92,7 @@
     },
     {
       key: 'account',
-      label: 'Account',
+      label: m.inv_est_col_account(),
       type: 'relation',
       width: 'w-36',
       relationIcon: 'building',
@@ -100,7 +101,7 @@
     },
     {
       key: 'status',
-      label: 'Status',
+      label: m.inv_est_col_status(),
       type: 'select',
       width: 'w-28',
       options: ESTIMATE_STATUSES,
@@ -109,7 +110,7 @@
     },
     {
       key: 'issueDate',
-      label: 'Issue Date',
+      label: m.inv_est_col_issue_date(),
       type: 'date',
       width: 'w-28',
       canHide: true,
@@ -117,7 +118,7 @@
     },
     {
       key: 'expiryDate',
-      label: 'Valid Until',
+      label: m.inv_est_col_valid_until(),
       type: 'date',
       width: 'w-28',
       canHide: true,
@@ -125,7 +126,7 @@
     },
     {
       key: 'totalAmount',
-      label: 'Total',
+      label: m.inv_est_col_total(),
       type: 'number',
       width: 'w-28',
       canHide: false,
@@ -133,7 +134,7 @@
     },
     {
       key: 'owner',
-      label: 'Owner',
+      label: m.inv_est_col_owner(),
       type: 'relation',
       width: 'w-32',
       relationIcon: 'user',
@@ -145,54 +146,54 @@
   // Drawer field definitions
   const drawerFields = [
     // Core Info Section
-    { key: 'estimateNumber', label: 'Estimate #', type: 'readonly', section: 'core' },
-    { key: 'title', label: 'Title', type: 'text', section: 'core' },
+    { key: 'estimateNumber', label: m.inv_est_field_estimate_number(), type: 'readonly', section: 'core' },
+    { key: 'title', label: m.inv_est_field_title(), type: 'text', section: 'core' },
     {
       key: 'status',
-      label: 'Status',
+      label: m.inv_est_field_status(),
       type: 'select',
       section: 'core',
       options: ESTIMATE_STATUSES
     },
     // Client Section
-    { key: 'clientName', label: 'Client Name', type: 'text', section: 'client', required: true },
-    { key: 'clientEmail', label: 'Client Email', type: 'email', section: 'client' },
-    { key: 'clientPhone', label: 'Client Phone', type: 'text', section: 'client' },
+    { key: 'clientName', label: m.inv_est_field_client_name(), type: 'text', section: 'client', required: true },
+    { key: 'clientEmail', label: m.inv_est_field_client_email(), type: 'email', section: 'client' },
+    { key: 'clientPhone', label: m.inv_est_field_client_phone(), type: 'text', section: 'client' },
     // Dates Section
-    { key: 'issueDate', label: 'Issue Date', type: 'date', section: 'dates' },
-    { key: 'expiryDate', label: 'Valid Until', type: 'date', section: 'dates' },
+    { key: 'issueDate', label: m.inv_est_field_issue_date(), type: 'date', section: 'dates' },
+    { key: 'expiryDate', label: m.inv_est_field_valid_until(), type: 'date', section: 'dates' },
     // Amounts Section (readonly in drawer - calculated from line items)
     {
       key: 'subtotal',
-      label: 'Subtotal',
+      label: m.inv_est_field_subtotal(),
       type: 'readonly',
       section: 'amounts',
       getValue: (row) => formatCurrency(Number(row.subtotal), row.currency)
     },
     {
       key: 'discountAmount',
-      label: 'Discount',
+      label: m.inv_est_field_discount(),
       type: 'readonly',
       section: 'amounts',
       getValue: (row) => formatCurrency(Number(row.discountAmount), row.currency)
     },
     {
       key: 'taxAmount',
-      label: 'Tax',
+      label: m.inv_est_field_tax(),
       type: 'readonly',
       section: 'amounts',
       getValue: (row) => formatCurrency(Number(row.taxAmount), row.currency)
     },
     {
       key: 'totalAmount',
-      label: 'Total',
+      label: m.inv_est_field_total(),
       type: 'readonly',
       section: 'amounts',
       getValue: (row) => formatCurrency(Number(row.totalAmount), row.currency)
     },
     // Notes Section
-    { key: 'notes', label: 'Notes', type: 'textarea', section: 'notes' },
-    { key: 'terms', label: 'Terms & Conditions', type: 'textarea', section: 'notes' }
+    { key: 'notes', label: m.inv_est_field_notes(), type: 'textarea', section: 'notes' },
+    { key: 'terms', label: m.inv_est_field_terms(), type: 'textarea', section: 'notes' }
   ];
 
   // Default visible columns
@@ -207,11 +208,11 @@
 
   // Status chip filter definitions
   const STATUS_CHIPS = [
-    { key: 'ALL', label: 'All' },
-    { key: 'OPEN', label: 'Open', statuses: ['Draft', 'Sent', 'Viewed'] },
-    { key: 'ACCEPTED', label: 'Accepted', statuses: ['Accepted'] },
-    { key: 'DECLINED', label: 'Declined', statuses: ['Declined'] },
-    { key: 'EXPIRED', label: 'Expired', statuses: ['Expired'] }
+    { key: 'ALL', label: m.inv_est_chip_all() },
+    { key: 'OPEN', label: m.inv_est_chip_open(), statuses: ['Draft', 'Sent', 'Viewed'] },
+    { key: 'ACCEPTED', label: m.inv_est_chip_accepted(), statuses: ['Accepted'] },
+    { key: 'DECLINED', label: m.inv_est_chip_declined(), statuses: ['Declined'] },
+    { key: 'EXPIRED', label: m.inv_est_chip_expired(), statuses: ['Expired'] }
   ];
 
   // State
@@ -369,7 +370,7 @@
     selectedEstimate = null;
     drawerMode = 'create';
     drawerFormData = {
-      estimateNumber: 'Auto-generated',
+      estimateNumber: m.inv_est_auto_generated(),
       title: '',
       status: 'Draft',
       clientName: '',
@@ -528,7 +529,7 @@
   async function handleDelete() {
     if (!selectedEstimate) return;
 
-    if (!confirm('Are you sure you want to delete this estimate?')) return;
+    if (!confirm(m.inv_est_confirm_delete())) return;
 
     formState.estimateId = selectedEstimate.id;
     await tick();
@@ -548,7 +549,7 @@
   async function handleConvert() {
     if (!selectedEstimate) return;
 
-    if (!confirm('Convert this estimate to an invoice?')) return;
+    if (!confirm(m.inv_est_confirm_convert())) return;
 
     formState.estimateId = selectedEstimate.id;
     await tick();
@@ -640,11 +641,11 @@
   use:enhance={() => {
     return async ({ result }) => {
       if (result.type === 'success') {
-        toast.success('Estimate created');
+        toast.success(m.inv_est_toast_created());
         closeDrawer();
         invalidateAll();
       } else if (result.type === 'failure') {
-        toast.error(/** @type {string} */ (result.data?.error) || 'Failed to create estimate');
+        toast.error(/** @type {string} */ (result.data?.error) || m.inv_est_toast_create_failed());
       }
     };
   }}
@@ -681,11 +682,11 @@
   use:enhance={() => {
     return async ({ result }) => {
       if (result.type === 'success') {
-        toast.success('Estimate updated');
+        toast.success(m.inv_est_toast_updated());
         closeDrawer();
         invalidateAll();
       } else if (result.type === 'failure') {
-        toast.error(/** @type {string} */ (result.data?.error) || 'Failed to update estimate');
+        toast.error(/** @type {string} */ (result.data?.error) || m.inv_est_toast_update_failed());
       }
     };
   }}
@@ -723,11 +724,11 @@
   use:enhance={() => {
     return async ({ result }) => {
       if (result.type === 'success') {
-        toast.success('Estimate deleted');
+        toast.success(m.inv_est_toast_deleted());
         closeDrawer();
         invalidateAll();
       } else if (result.type === 'failure') {
-        toast.error(/** @type {string} */ (result.data?.error) || 'Failed to delete estimate');
+        toast.error(/** @type {string} */ (result.data?.error) || m.inv_est_toast_delete_failed());
       }
     };
   }}
@@ -743,10 +744,10 @@
   use:enhance={() => {
     return async ({ result }) => {
       if (result.type === 'success') {
-        toast.success('Estimate sent');
+        toast.success(m.inv_est_toast_sent());
         invalidateAll();
       } else if (result.type === 'failure') {
-        toast.error(/** @type {string} */ (result.data?.error) || 'Failed to send estimate');
+        toast.error(/** @type {string} */ (result.data?.error) || m.inv_est_toast_send_failed());
       }
     };
   }}
@@ -762,7 +763,7 @@
   use:enhance={() => {
     return async ({ result }) => {
       if (result.type === 'success') {
-        toast.success('Estimate converted to invoice');
+        toast.success(m.inv_est_toast_converted());
         closeDrawer();
         invalidateAll();
         // Optionally navigate to the new invoice
@@ -770,7 +771,7 @@
           goto(`/invoices?selected=${result.data.invoiceId}`);
         }
       } else if (result.type === 'failure') {
-        toast.error(/** @type {string} */ (result.data?.error) || 'Failed to convert estimate');
+        toast.error(/** @type {string} */ (result.data?.error) || m.inv_est_toast_convert_failed());
       }
     };
   }}
@@ -786,10 +787,10 @@
   use:enhance={() => {
     return async ({ result }) => {
       if (result.type === 'success') {
-        toast.success('Estimate accepted');
+        toast.success(m.inv_est_toast_accepted());
         invalidateAll();
       } else if (result.type === 'failure') {
-        toast.error(/** @type {string} */ (result.data?.error) || 'Failed to accept estimate');
+        toast.error(/** @type {string} */ (result.data?.error) || m.inv_est_toast_accept_failed());
       }
     };
   }}
@@ -805,10 +806,10 @@
   use:enhance={() => {
     return async ({ result }) => {
       if (result.type === 'success') {
-        toast.success('Estimate declined');
+        toast.success(m.inv_est_toast_declined());
         invalidateAll();
       } else if (result.type === 'failure') {
-        toast.error(/** @type {string} */ (result.data?.error) || 'Failed to decline estimate');
+        toast.error(/** @type {string} */ (result.data?.error) || m.inv_est_toast_decline_failed());
       }
     };
   }}
@@ -819,7 +820,7 @@
 <!-- Page Content -->
 <div class="flex flex-col gap-4 p-6">
   <!-- Header -->
-  <PageHeader title="Estimates">
+  <PageHeader title={m.inv_est_page_title()}>
     {#snippet actions()}
       <div class="flex items-center gap-2">
         <!-- Status Filter Chips -->
@@ -863,7 +864,7 @@
           >
             <path d="M19 12H5M12 19l-7-7 7-7" />
           </svg>
-          Invoices
+          {m.inv_est_back_to_invoices()}
         </Button>
 
         <!-- Filters Toggle -->
@@ -886,7 +887,7 @@
           >
             <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
           </svg>
-          Filters
+          {m.inv_est_filters()}
           {#if activeFiltersCount() > 0}
             <span
               class="rounded-full bg-[var(--color-primary-light)] px-2 py-0.5 text-xs text-[var(--color-primary-default)]"
@@ -915,7 +916,7 @@
                   <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
                   <line x1="9" y1="3" x2="9" y2="21" />
                 </svg>
-                Columns
+                {m.inv_est_columns()}
               </Button>
             {/snippet}
           </DropdownMenu.Trigger>
@@ -949,7 +950,7 @@
             <line x1="12" y1="5" x2="12" y2="19" />
             <line x1="5" y1="12" x2="19" y2="12" />
           </svg>
-          New Estimate
+          {m.inv_est_new_estimate()}
         </Button>
       </div>
     {/snippet}
@@ -964,19 +965,19 @@
   >
     <SearchInput
       value={filters.search}
-      placeholder="Search estimates..."
+      placeholder={m.inv_est_search_placeholder()}
       onchange={(value) => updateFilters({ ...filters, search: value })}
     />
 
     <SelectFilter
-      label="Status"
+      label={m.inv_est_filter_status()}
       value={filters.status}
       options={ESTIMATE_STATUSES}
       onchange={(value) => updateFilters({ ...filters, status: value })}
     />
 
     <DateRangeFilter
-      label="Issue Date"
+      label={m.inv_est_filter_issue_date()}
       startDate={filters.issue_date_gte}
       endDate={filters.issue_date_lte}
       onchange={(start, end) =>
@@ -984,7 +985,7 @@
     />
 
     <DateRangeFilter
-      label="Valid Until"
+      label={m.inv_est_filter_valid_until()}
       startDate={filters.expiry_date_gte}
       endDate={filters.expiry_date_lte}
       onchange={(start, end) =>
@@ -1001,9 +1002,9 @@
         >
           <span class="text-4xl">📋</span>
         </div>
-        <h3 class="text-lg font-medium text-[var(--text-primary)]">No estimates yet</h3>
+        <h3 class="text-lg font-medium text-[var(--text-primary)]">{m.inv_est_empty_title()}</h3>
         <p class="text-sm text-[var(--text-secondary)]">
-          Create your first estimate to get started
+          {m.inv_est_empty_subtitle()}
         </p>
       </div>
     {/snippet}
@@ -1055,8 +1056,8 @@
   data={drawerFormData}
   columns={drawerFields}
   titleKey="estimateNumber"
-  titlePlaceholder="New Estimate"
-  headerLabel="Estimate"
+  titlePlaceholder={m.inv_est_new_estimate()}
+  headerLabel={m.inv_est_header_label()}
   mode={drawerMode}
   onFieldChange={handleFieldChange}
   onDelete={handleDelete}
@@ -1084,7 +1085,7 @@
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            PDF
+            {m.inv_est_pdf()}
           </Button>
 
           <!-- Send Estimate -->
@@ -1105,7 +1106,7 @@
                 <line x1="22" y1="2" x2="11" y2="13" />
                 <polygon points="22 2 15 22 11 13 2 9 22 2" />
               </svg>
-              Send
+              {m.inv_est_send()}
             </Button>
           {/if}
 
@@ -1129,26 +1130,26 @@
                 <line x1="12" y1="18" x2="12" y2="12" />
                 <line x1="9" y1="15" x2="15" y2="15" />
               </svg>
-              Convert to Invoice
+              {m.inv_est_convert_to_invoice()}
             </Button>
           {/if}
 
           <!-- Accept/Decline for Sent estimates -->
           {#if selectedEstimate.status === 'Sent' || selectedEstimate.status === 'Viewed'}
             <Button variant="outline" size="sm" class="text-green-600" onclick={handleAccept}>
-              Accept
+              {m.inv_est_accept()}
             </Button>
             <Button variant="outline" size="sm" class="text-red-600" onclick={handleDecline}>
-              Decline
+              {m.inv_est_decline()}
             </Button>
           {/if}
         {/if}
       </div>
 
       <div class="flex gap-2">
-        <Button variant="outline" onclick={closeDrawer}>Cancel</Button>
+        <Button variant="outline" onclick={closeDrawer}>{m.inv_est_cancel()}</Button>
         <Button onclick={handleDrawerSave}>
-          {drawerMode === 'create' ? 'Create Estimate' : 'Save Changes'}
+          {drawerMode === 'create' ? m.inv_est_create_estimate() : m.inv_est_save_changes()}
         </Button>
       </div>
     </div>
@@ -1158,20 +1159,20 @@
     <div class="space-y-6">
       <div class="border-t pt-4">
         <div class="mb-3 flex items-center justify-between">
-          <h4 class="text-muted-foreground text-sm font-medium">Line Items</h4>
+          <h4 class="text-muted-foreground text-sm font-medium">{m.inv_est_line_items()}</h4>
           <Button variant="ghost" size="sm" class="text-primary" onclick={addLineItem}>
             <Plus class="mr-2 h-4 w-4" />
-            Add Line Item
+            {m.inv_est_add_line_item()}
           </Button>
         </div>
         <div class="overflow-hidden rounded-md border">
           <div
             class="bg-muted/50 text-muted-foreground grid grid-cols-12 gap-3 border-b px-4 py-3 text-xs font-medium uppercase tracking-wide"
           >
-            <div class="col-span-6">Description</div>
-            <div class="col-span-2 text-right">Qty</div>
-            <div class="col-span-2 text-right">Rate</div>
-            <div class="col-span-1 text-right">Total</div>
+            <div class="col-span-6">{m.inv_est_li_description()}</div>
+            <div class="col-span-2 text-right">{m.inv_est_li_qty()}</div>
+            <div class="col-span-2 text-right">{m.inv_est_li_rate()}</div>
+            <div class="col-span-1 text-right">{m.inv_est_li_total()}</div>
             <div class="col-span-1"></div>
           </div>
           {#each drawerFormData.lineItems || [] as item, index (item.id || `${index}`)}
@@ -1180,12 +1181,12 @@
                 <input
                   bind:value={item.name}
                   class="bg-background w-full rounded-md border px-3 py-2 text-sm"
-                  placeholder="Item name"
+                  placeholder={m.inv_est_li_item_name_placeholder()}
                 />
                 <input
                   bind:value={item.description}
                   class="bg-background w-full rounded-md border px-3 py-2 text-sm"
-                  placeholder="Description"
+                  placeholder={m.inv_est_li_description_placeholder()}
                 />
               </div>
               <div class="col-span-2">
@@ -1222,7 +1223,7 @@
             </div>
           {/each}
           <div class="bg-muted/20 flex items-center justify-between px-4 py-3 text-sm">
-            <span class="text-muted-foreground">Subtotal</span>
+            <span class="text-muted-foreground">{m.inv_est_subtotal()}</span>
             <span class="font-medium">
               {formatCurrency(lineItemsSubtotal, drawerFormData.currency || 'USD')}
             </span>
@@ -1232,44 +1233,44 @@
 
       {#if selectedEstimate}
         <div class="border-t pt-4">
-          <h4 class="text-muted-foreground mb-2 text-sm font-medium">Activity</h4>
+          <h4 class="text-muted-foreground mb-2 text-sm font-medium">{m.inv_est_activity()}</h4>
           <div class="space-y-2 text-sm">
             <div class="flex justify-between">
-              <span class="text-muted-foreground">Created</span>
+              <span class="text-muted-foreground">{m.inv_est_activity_created()}</span>
               <span>{formatDate(selectedEstimate.createdAt)}</span>
             </div>
             {#if selectedEstimate.sentAt}
               <div class="flex justify-between">
-                <span class="text-muted-foreground">Sent</span>
+                <span class="text-muted-foreground">{m.inv_est_activity_sent()}</span>
                 <span>{formatDate(selectedEstimate.sentAt)}</span>
               </div>
             {/if}
             {#if selectedEstimate.viewedAt}
               <div class="flex justify-between">
-                <span class="text-muted-foreground">Viewed</span>
+                <span class="text-muted-foreground">{m.inv_est_activity_viewed()}</span>
                 <span>{formatDate(selectedEstimate.viewedAt)}</span>
               </div>
             {/if}
             {#if selectedEstimate.acceptedAt}
               <div class="flex justify-between">
-                <span class="text-muted-foreground">Accepted</span>
+                <span class="text-muted-foreground">{m.inv_est_activity_accepted()}</span>
                 <span>{formatDate(selectedEstimate.acceptedAt)}</span>
               </div>
             {/if}
             {#if selectedEstimate.declinedAt}
               <div class="flex justify-between">
-                <span class="text-muted-foreground">Declined</span>
+                <span class="text-muted-foreground">{m.inv_est_activity_declined()}</span>
                 <span>{formatDate(selectedEstimate.declinedAt)}</span>
               </div>
             {/if}
             {#if selectedEstimate.convertedToInvoice}
               <div class="flex justify-between">
-                <span class="text-muted-foreground">Converted to Invoice</span>
+                <span class="text-muted-foreground">{m.inv_est_activity_converted_to_invoice()}</span>
                 <a
                   href="/invoices?selected={selectedEstimate.convertedToInvoice.id}"
                   class="text-primary hover:underline"
                 >
-                  {selectedEstimate.convertedToInvoice.invoiceNumber || 'View Invoice'}
+                  {selectedEstimate.convertedToInvoice.invoiceNumber || m.inv_est_view_invoice()}
                 </a>
               </div>
             {/if}
@@ -1283,7 +1284,7 @@
             target="Estimate"
             definitions={data.customFieldDefinitions || []}
             values={selectedEstimate.customFields || {}}
-            title="Custom Fields"
+            title={m.inv_est_custom_fields()}
             formAction="?/updateCustomFields"
             extraFields={{ estimateId: String(selectedEstimate.id) }}
           />

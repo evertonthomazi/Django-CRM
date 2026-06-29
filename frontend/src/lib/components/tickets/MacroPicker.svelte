@@ -4,6 +4,7 @@
   import { Button } from '$lib/components/ui/button/index.js';
   import { Input } from '$lib/components/ui/input/index.js';
   import { Loader2, MessageSquareQuote, Search } from '@lucide/svelte';
+  import * as msg from '$lib/paraglide/messages';
 
   /**
    * @type {{
@@ -36,7 +37,7 @@
       fetched = true;
     } catch (err) {
       console.error(err);
-      toast.error('Failed to load macros');
+      toast.error(msg.tktc_macros_load_failed());
     } finally {
       loading = false;
     }
@@ -69,7 +70,7 @@
       });
       if (!res.ok) {
         const errBody = await res.json().catch(() => ({}));
-        toast.error(errBody?.error || 'Failed to apply macro');
+        toast.error(errBody?.error || msg.tktc_macro_apply_failed());
         return;
       }
       const data = await res.json();
@@ -78,7 +79,7 @@
       query = '';
     } catch (err) {
       console.error(err);
-      toast.error('Failed to apply macro');
+      toast.error(msg.tktc_macro_apply_failed());
     } finally {
       applyingId = null;
     }
@@ -95,10 +96,10 @@
         size="sm"
         {disabled}
         class="gap-1.5 text-xs"
-        title="Insert a saved macro"
+        title={msg.tktc_macro_insert_tooltip()}
       >
         <MessageSquareQuote class="h-3.5 w-3.5" />
-        Macros
+        {msg.tktc_macros()}
       </Button>
     {/snippet}
   </Popover.Trigger>
@@ -110,7 +111,7 @@
         />
         <Input
           type="text"
-          placeholder="Search macros…"
+          placeholder={msg.tktc_macros_search_placeholder()}
           bind:value={query}
           class="h-8 pl-7 text-sm"
         />
@@ -121,16 +122,16 @@
         <div
           class="flex items-center justify-center gap-2 p-4 text-xs text-[var(--text-secondary)]"
         >
-          <Loader2 class="h-3.5 w-3.5 animate-spin" /> Loading macros…
+          <Loader2 class="h-3.5 w-3.5 animate-spin" /> {msg.tktc_macros_loading()}
         </div>
       {:else if filtered.length === 0}
         <div class="p-4 text-center text-xs text-[var(--text-secondary)]">
-          {macros.length === 0 ? 'No macros configured.' : 'No matches.'}
+          {macros.length === 0 ? msg.tktc_macros_none() : msg.tktc_no_matches()}
         </div>
       {:else}
         {#if personalGroup.length > 0}
           <div class="px-3 pt-2 pb-1 text-[10px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
-            My macros
+            {msg.tktc_macros_my()}
           </div>
           <ul>
             {#each personalGroup as m (m.id)}
@@ -159,7 +160,7 @@
         {/if}
         {#if orgGroup.length > 0}
           <div class="px-3 pt-2 pb-1 text-[10px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
-            Org macros
+            {msg.tktc_macros_org()}
           </div>
           <ul>
             {#each orgGroup as m (m.id)}

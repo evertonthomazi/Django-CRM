@@ -46,6 +46,7 @@
   import { COUNTRIES } from '$lib/constants/countries.js';
   import { CURRENCY_CODES } from '$lib/constants/filters.js';
   import { orgSettings } from '$lib/stores/org.js';
+  import * as m from '$lib/paraglide/messages';
 
   // Column visibility configuration
   const STORAGE_KEY = 'accounts-column-config';
@@ -101,75 +102,75 @@
 
   // Base drawer columns (using $derived for dynamic currency symbol)
   const baseDrawerColumns = $derived([
-    { key: 'name', label: 'Name', type: 'text' },
+    { key: 'name', label: m.accounts_field_name(), type: 'text' },
     {
       key: 'industry',
-      label: 'Industry',
+      label: m.accounts_field_industry(),
       type: 'select',
       icon: Briefcase,
       options: industryOptions,
-      placeholder: 'Select industry'
+      placeholder: m.accounts_placeholder_select_industry()
     },
     {
       key: 'website',
-      label: 'Website',
+      label: m.accounts_field_website(),
       type: 'text',
       icon: Globe,
       placeholder: 'https://example.com'
     },
-    { key: 'phone', label: 'Phone', type: 'text', icon: Phone, placeholder: '+1 (555) 000-0000' },
+    { key: 'phone', label: m.accounts_field_phone(), type: 'text', icon: Phone, placeholder: '+1 (555) 000-0000' },
     {
       key: 'email',
-      label: 'Email',
+      label: m.accounts_field_email(),
       type: 'email',
       icon: Mail,
       placeholder: 'contact@company.com'
     },
     {
       key: 'annualRevenue',
-      label: 'Revenue',
+      label: m.accounts_field_revenue(),
       type: 'number',
       icon: DollarSign,
       placeholder: '0'
     },
     {
       key: 'currency',
-      label: 'Currency',
+      label: m.accounts_field_currency(),
       type: 'select',
       icon: Banknote,
       options: currencyOptions,
-      placeholder: 'Select currency'
+      placeholder: m.accounts_placeholder_select_currency()
     },
     {
       key: 'numberOfEmployees',
-      label: 'Employees',
+      label: m.accounts_field_employees(),
       type: 'number',
       icon: Users,
       placeholder: '0'
     },
     {
       key: 'addressLine',
-      label: 'Address',
+      label: m.accounts_field_address(),
       type: 'text',
       icon: MapPin,
-      placeholder: 'Street address'
+      placeholder: m.accounts_placeholder_street_address()
     },
-    { key: 'city', label: 'City', type: 'text', placeholder: 'City' },
-    { key: 'state', label: 'State', type: 'text', placeholder: 'State/Province' },
-    { key: 'postcode', label: 'Postal Code', type: 'text', placeholder: 'Postal code' },
+    { key: 'city', label: m.accounts_field_city(), type: 'text', placeholder: m.accounts_placeholder_city() },
+    { key: 'state', label: m.accounts_field_state(), type: 'text', placeholder: m.accounts_placeholder_state() },
+    { key: 'postcode', label: m.accounts_field_postal_code(), type: 'text', placeholder: m.accounts_placeholder_postal_code() },
     {
       key: 'country',
-      label: 'Country',
+      label: m.accounts_field_country(),
       type: 'select',
       options: countryOptions,
-      placeholder: 'Select country'
+      placeholder: m.accounts_placeholder_select_country()
     },
     {
       key: 'description',
-      label: 'Notes',
+      label: m.accounts_field_notes(),
       type: 'textarea',
       icon: FileText,
-      placeholder: 'Add notes about this account...'
+      placeholder: m.accounts_placeholder_notes()
     }
   ]);
 
@@ -177,30 +178,30 @@
   const columns = [
     {
       key: 'name',
-      label: 'Account',
+      label: m.accounts_col_account(),
       type: 'text',
       width: 'w-60',
       canHide: false,
-      emptyText: 'Untitled'
+      emptyText: m.accounts_untitled()
     },
-    { key: 'industry', label: 'Industry', type: 'text', width: 'w-40', emptyText: '' },
+    { key: 'industry', label: m.accounts_field_industry(), type: 'text', width: 'w-40', emptyText: '' },
     {
       key: 'annualRevenue',
-      label: 'Revenue',
+      label: m.accounts_field_revenue(),
       type: 'number',
       width: 'w-32',
       format: (value, row) => formatCurrency(value, row?.currency || 'USD', true)
     },
-    { key: 'phone', label: 'Phone', type: 'text', width: 'w-36', emptyText: '' },
+    { key: 'phone', label: m.accounts_field_phone(), type: 'text', width: 'w-36', emptyText: '' },
     {
       key: 'createdAt',
-      label: 'Created',
+      label: m.accounts_col_created(),
       type: 'date',
       width: 'w-36',
       editable: false
     },
     // Hidden by default
-    { key: 'website', label: 'Website', type: 'text', width: 'w-44', canHide: true, emptyText: '' }
+    { key: 'website', label: m.accounts_field_website(), type: 'text', width: 'w-44', canHide: true, emptyText: '' }
   ];
 
   // Default visible columns (excludes website; status removed - using tabs instead)
@@ -270,30 +271,30 @@
     ...baseDrawerColumns,
     {
       key: 'assignedTo',
-      label: 'Assigned To',
+      label: m.accounts_field_assigned_to(),
       type: 'multiselect',
       icon: UserPlus,
       options: userOptions,
-      placeholder: 'Select users',
-      emptyText: 'Not assigned'
+      placeholder: m.accounts_placeholder_select_users(),
+      emptyText: m.accounts_empty_not_assigned()
     },
     {
       key: 'contacts',
-      label: 'Contacts',
+      label: m.accounts_field_contacts(),
       type: 'multiselect',
       icon: Contact,
       options: contactOptions,
-      placeholder: 'Link contacts',
-      emptyText: 'No contacts'
+      placeholder: m.accounts_placeholder_link_contacts(),
+      emptyText: m.accounts_empty_no_contacts()
     },
     {
       key: 'tags',
-      label: 'Tags',
+      label: m.accounts_field_tags(),
       type: 'multiselect',
       icon: Tag,
       options: tagOptions,
-      placeholder: 'Add tags',
-      emptyText: 'No tags'
+      placeholder: m.accounts_placeholder_add_tags(),
+      emptyText: m.accounts_empty_no_tags()
     }
   ]);
 
@@ -451,7 +452,7 @@
 
   // Industry options for filter
   const industryFilterOptions = $derived([
-    { value: '', label: 'All Industries' },
+    { value: '', label: m.accounts_filter_all_industries() },
     ...industries.map((ind) => ({ value: ind, label: ind }))
   ]);
 
@@ -659,7 +660,7 @@
    */
   async function handleDelete() {
     if (!selectedAccount) return;
-    if (!confirm(`Are you sure you want to delete "${selectedAccount.name}"?`)) return;
+    if (!confirm(m.accounts_confirm_delete({ name: selectedAccount.name }))) return;
 
     formState.accountId = selectedAccount.id;
     await tick();
@@ -704,9 +705,9 @@
           }
           await invalidateAll();
         } else if (result.type === 'failure') {
-          toast.error(result.data?.error || 'Operation failed');
+          toast.error(result.data?.error || m.accounts_toast_operation_failed());
         } else if (result.type === 'error') {
-          toast.error('An unexpected error occurred');
+          toast.error(m.accounts_toast_unexpected_error());
         }
       };
     };
@@ -750,11 +751,11 @@
 </script>
 
 <svelte:head>
-  <title>Accounts - BottleCRM</title>
+  <title>{m.accounts_page_title()}</title>
 </svelte:head>
 
 <div class="flex flex-col">
-<PageHeader title="Accounts" subtitle="{filteredAccounts.length} of {accounts.length} accounts">
+<PageHeader title={m.accounts_heading()} subtitle={m.accounts_subtitle_count({ shown: filteredAccounts.length, total: accounts.length })}>
   {#snippet actions()}
     <div class="flex items-center gap-2">
       <!-- Status Filter Chips -->
@@ -767,7 +768,7 @@
             ? 'bg-[var(--color-primary-default)] text-white'
             : 'bg-[var(--surface-sunken)] text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'}"
         >
-          All
+          {m.accounts_chip_all()}
           <span
             class="rounded-full px-1.5 py-0.5 text-xs {statusChipFilter === 'ALL'
               ? 'bg-[var(--color-primary-dark)] text-white/90'
@@ -784,7 +785,7 @@
             ? 'bg-[var(--color-success-default)] text-white'
             : 'bg-[var(--surface-sunken)] text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'}"
         >
-          Active
+          {m.accounts_chip_active()}
           <span
             class="rounded-full px-1.5 py-0.5 text-xs {statusChipFilter === 'active'
               ? 'bg-[var(--color-success-dark)] text-white/90'
@@ -801,7 +802,7 @@
             ? 'bg-[var(--text-secondary)] text-white'
             : 'bg-[var(--surface-sunken)] text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'}"
         >
-          Closed
+          {m.accounts_chip_closed()}
           <span
             class="rounded-full px-1.5 py-0.5 text-xs {statusChipFilter === 'closed'
               ? 'bg-[var(--text-tertiary)] text-white/90'
@@ -818,7 +819,7 @@
           {#snippet child({ props })}
             <Button {...props} variant="outline" size="sm" class="gap-2">
               <Eye class="h-4 w-4" />
-              Columns
+              {m.accounts_columns()}
               {#if visibleColumnCount < totalColumnCount}
                 <span
                   class="rounded-full bg-[var(--color-primary-light)] px-1.5 py-0.5 text-xs font-medium text-[var(--color-primary-default)]"
@@ -830,7 +831,7 @@
           {/snippet}
         </DropdownMenu.Trigger>
         <DropdownMenu.Content align="end" class="w-48">
-          <DropdownMenu.Label>Toggle columns</DropdownMenu.Label>
+          <DropdownMenu.Label>{m.accounts_toggle_columns()}</DropdownMenu.Label>
           <DropdownMenu.Separator />
           {#each columns as column (column.key)}
             <DropdownMenu.CheckboxItem
@@ -846,12 +847,12 @@
       </DropdownMenu.Root>
       <Button onclick={openCreate} disabled={false}>
         <Plus class="mr-2 h-4 w-4" />
-        New Account
+        {m.accounts_new_account()}
       </Button>
     </div>
   {/snippet}
   {#snippet tabs()}
-    <ViewTabs views={[{ id: 'all', label: 'All', count: pagination.total }]} active="all" />
+    <ViewTabs views={[{ id: 'all', label: m.accounts_chip_all(), count: pagination.total }]} active="all" />
   {/snippet}
 </PageHeader>
 
@@ -860,16 +861,16 @@
     <SearchInput
       value={filters.search}
       onchange={(value) => updateFilters({ ...filters, search: value })}
-      placeholder="Search accounts..."
+      placeholder={m.accounts_search_placeholder()}
     />
     <SelectFilter
-      label="Industry"
+      label={m.accounts_field_industry()}
       options={industryFilterOptions}
       value={filters.industry}
       onchange={(value) => updateFilters({ ...filters, industry: value })}
     />
     <DateRangeFilter
-      label="Created"
+      label={m.accounts_col_created()}
       startDate={filters.created_at_gte}
       endDate={filters.created_at_lte}
       onchange={(start, end) =>
@@ -881,10 +882,10 @@
       onchange={(ids) => updateFilters({ ...filters, tags: ids })}
     />
     {#if activeFiltersCount > 0}
-      <FilterPill label="Clear all" dashed onclick={clearFilters} />
+      <FilterPill label={m.accounts_clear_all()} dashed onclick={clearFilters} />
     {/if}
     {#snippet meta()}
-      <span>{filteredAccounts.length} of {pagination.total} accounts</span>
+      <span>{m.accounts_subtitle_count({ shown: filteredAccounts.length, total: pagination.total })}</span>
     {/snippet}
   </FilterStrip>
   <!-- Accounts Table -->
@@ -895,9 +896,9 @@
       >
         <Building2 class="size-8 text-[var(--text-tertiary)]" />
       </div>
-      <h3 class="text-lg font-medium text-[var(--text-primary)]">No accounts found</h3>
+      <h3 class="text-lg font-medium text-[var(--text-primary)]">{m.accounts_empty_title()}</h3>
       <p class="mt-1 text-sm text-[var(--text-secondary)]">
-        Try adjusting your filters or create a new account
+        {m.accounts_empty_description()}
       </p>
     </div>
   {:else}
@@ -917,7 +918,7 @@
             >
               <Building2 class="size-8 text-[var(--text-tertiary)]" />
             </div>
-            <h3 class="text-lg font-medium text-[var(--text-primary)]">No accounts found</h3>
+            <h3 class="text-lg font-medium text-[var(--text-primary)]">{m.accounts_empty_title()}</h3>
           </div>
         {/snippet}
       </CrmTable>
@@ -947,13 +948,13 @@
                     <span
                       class="inline-flex items-center rounded-full bg-[var(--color-success-light)] px-2.5 py-1 text-xs font-medium text-[var(--color-success-default)] dark:bg-[var(--color-success-default)]/15"
                     >
-                      Active
+                      {m.accounts_status_active()}
                     </span>
                   {:else}
                     <span
                       class="inline-flex items-center rounded-full bg-[var(--surface-sunken)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)]"
                     >
-                      Closed
+                      {m.accounts_status_closed()}
                     </span>
                   {/if}
                 </div>
@@ -1003,8 +1004,8 @@
   data={drawerFormData}
   columns={drawerColumns}
   titleKey="name"
-  titlePlaceholder="Account name"
-  headerLabel="Account"
+  titlePlaceholder={m.accounts_drawer_title_placeholder()}
+  headerLabel={m.accounts_drawer_header_label()}
   mode={drawerMode}
   loading={drawerLoading || isSubmitting}
   fullPageHref={drawerMode !== 'create' && /** @type {any} */ (drawerFormData)?.id ? `/accounts/${/** @type {any} */ (drawerFormData).id}` : ''}
@@ -1022,10 +1023,10 @@
           <AlertTriangle class="mt-0.5 size-4 shrink-0 text-[var(--color-negative-default)]" />
           <div>
             <p class="text-sm font-medium text-[var(--color-negative-default)]">
-              This account is closed
+              {m.accounts_closed_warning_title()}
             </p>
             <p class="mt-0.5 text-xs text-[var(--color-negative-default)]/80">
-              Reopen the account to make changes
+              {m.accounts_closed_warning_description()}
             </p>
           </div>
         </div>
@@ -1036,7 +1037,7 @@
     {#if drawerMode !== 'create' && selectedAccount}
       <div class="mb-4">
         <p class="mb-2 text-xs font-medium tracking-wider text-[var(--text-tertiary)] uppercase">
-          Related
+          {m.accounts_section_related()}
         </p>
         <div class="grid grid-cols-4 gap-2">
           <div class="rounded-[var(--radius-lg)] bg-[var(--surface-sunken)] p-2 text-center">
@@ -1046,7 +1047,7 @@
             <p class="mt-0.5 text-lg font-semibold text-[var(--text-primary)]">
               {selectedAccount.contactCount || 0}
             </p>
-            <p class="text-[10px] text-[var(--text-secondary)]">Contacts</p>
+            <p class="text-[10px] text-[var(--text-secondary)]">{m.accounts_stat_contacts()}</p>
           </div>
           <div class="rounded-[var(--radius-lg)] bg-[var(--surface-sunken)] p-2 text-center">
             <div class="flex items-center justify-center gap-1 text-[var(--text-tertiary)]">
@@ -1055,7 +1056,7 @@
             <p class="mt-0.5 text-lg font-semibold text-[var(--text-primary)]">
               {selectedAccount.opportunityCount || 0}
             </p>
-            <p class="text-[10px] text-[var(--text-secondary)]">Opportunities</p>
+            <p class="text-[10px] text-[var(--text-secondary)]">{m.accounts_stat_opportunities()}</p>
           </div>
           <div class="rounded-[var(--radius-lg)] bg-[var(--surface-sunken)] p-2 text-center">
             <div class="flex items-center justify-center gap-1 text-[var(--text-tertiary)]">
@@ -1064,7 +1065,7 @@
             <p class="mt-0.5 text-lg font-semibold text-[var(--text-primary)]">
               {selectedAccount.ticketCount || 0}
             </p>
-            <p class="text-[10px] text-[var(--text-secondary)]">Tickets</p>
+            <p class="text-[10px] text-[var(--text-secondary)]">{m.accounts_stat_tickets()}</p>
           </div>
           <div class="rounded-[var(--radius-lg)] bg-[var(--surface-sunken)] p-2 text-center">
             <div class="flex items-center justify-center gap-1 text-[var(--text-tertiary)]">
@@ -1073,7 +1074,7 @@
             <p class="mt-0.5 text-lg font-semibold text-[var(--text-primary)]">
               {selectedAccount.taskCount || 0}
             </p>
-            <p class="text-[10px] text-[var(--text-secondary)]">Tasks</p>
+            <p class="text-[10px] text-[var(--text-secondary)]">{m.accounts_stat_tasks()}</p>
           </div>
         </div>
       </div>
@@ -1082,26 +1083,26 @@
       {#if !isClosed}
         <div class="mb-4">
           <p class="mb-2 text-xs font-medium tracking-wider text-[var(--text-tertiary)] uppercase">
-            Quick Actions
+            {m.accounts_section_quick_actions()}
           </p>
           <div class="flex gap-2">
             <Button variant="outline" size="sm" onclick={handleAddContact} class="flex-1">
               <Users class="mr-1.5 h-3.5 w-3.5" />
-              Add Contact
+              {m.accounts_add_contact()}
             </Button>
             <Button variant="outline" size="sm" onclick={handleAddOpportunity} class="flex-1">
               <Target class="mr-1.5 h-3.5 w-3.5" />
-              Add Opportunity
+              {m.accounts_add_opportunity()}
             </Button>
           </div>
           <div class="mt-2 flex gap-2">
             <Button variant="outline" size="sm" onclick={handleAddTicket} class="flex-1">
               <AlertTriangle class="mr-1.5 h-3.5 w-3.5" />
-              Add Ticket
+              {m.accounts_add_ticket()}
             </Button>
             <Button variant="outline" size="sm" onclick={handleAddTask} class="flex-1">
               <CheckSquare class="mr-1.5 h-3.5 w-3.5" />
-              Add Task
+              {m.accounts_add_task()}
             </Button>
           </div>
         </div>
@@ -1110,17 +1111,17 @@
       <!-- Metadata -->
       <div>
         <p class="mb-2 text-xs font-medium tracking-wider text-[var(--text-tertiary)] uppercase">
-          Details
+          {m.accounts_section_details()}
         </p>
         <div class="grid grid-cols-2 gap-3 text-sm">
           <div>
-            <p class="text-xs text-[var(--text-tertiary)]">Owner</p>
+            <p class="text-xs text-[var(--text-tertiary)]">{m.accounts_field_owner()}</p>
             <p class="font-medium text-[var(--text-primary)]">
-              {selectedAccount.owner?.name || 'Unassigned'}
+              {selectedAccount.owner?.name || m.accounts_unassigned()}
             </p>
           </div>
           <div>
-            <p class="text-xs text-[var(--text-tertiary)]">Created</p>
+            <p class="text-xs text-[var(--text-tertiary)]">{m.accounts_col_created()}</p>
             <p class="font-medium text-[var(--text-primary)]">
               {formatRelativeDate(selectedAccount.createdAt)}
             </p>
@@ -1143,12 +1144,12 @@
 
   {#snippet footerActions()}
     {#if drawerMode === 'create'}
-      <Button variant="outline" onclick={closeDrawer} disabled={isSubmitting}>Cancel</Button>
+      <Button variant="outline" onclick={closeDrawer} disabled={isSubmitting}>{m.accounts_cancel()}</Button>
       <Button onclick={handleDrawerSave} disabled={isSubmitting || !drawerFormData.name?.trim()}>
-        {isSubmitting ? 'Creating...' : 'Create Account'}
+        {isSubmitting ? m.accounts_creating() : m.accounts_create_account()}
       </Button>
     {:else if isClosed}
-      <Button variant="outline" onclick={closeDrawer} disabled={isSubmitting}>Cancel</Button>
+      <Button variant="outline" onclick={closeDrawer} disabled={isSubmitting}>{m.accounts_cancel()}</Button>
       <Button
         variant="outline"
         class="text-[var(--color-success-default)] hover:text-[var(--color-success-dark)]"
@@ -1156,10 +1157,10 @@
         disabled={isSubmitting}
       >
         <Unlock class="mr-1.5 size-4" />
-        Reopen Account
+        {m.accounts_reopen_account()}
       </Button>
     {:else}
-      <Button variant="outline" onclick={closeDrawer} disabled={isSubmitting}>Cancel</Button>
+      <Button variant="outline" onclick={closeDrawer} disabled={isSubmitting}>{m.accounts_cancel()}</Button>
       <Button
         variant="ghost"
         class="text-[var(--color-primary-default)] hover:text-[var(--color-primary-dark)]"
@@ -1167,10 +1168,10 @@
         disabled={isSubmitting}
       >
         <Lock class="mr-1.5 size-4" />
-        Close Account
+        {m.accounts_close_account()}
       </Button>
       <Button onclick={handleDrawerUpdate} disabled={isSubmitting || !drawerFormData.name?.trim()}>
-        {isSubmitting ? 'Saving...' : 'Save'}
+        {isSubmitting ? m.accounts_saving() : m.accounts_save()}
       </Button>
     {/if}
   {/snippet}
@@ -1181,7 +1182,7 @@
   method="POST"
   action="?/create"
   bind:this={createForm}
-  use:enhance={createEnhanceHandler('Account created successfully', true)}
+  use:enhance={createEnhanceHandler(m.accounts_toast_created(), true)}
   class="hidden"
 >
   <input type="hidden" name="name" value={formState.name} />
@@ -1207,7 +1208,7 @@
   method="POST"
   action="?/update"
   bind:this={updateForm}
-  use:enhance={createEnhanceHandler('Account updated successfully', true)}
+  use:enhance={createEnhanceHandler(m.accounts_toast_updated(), true)}
   class="hidden"
 >
   <input type="hidden" name="accountId" value={formState.accountId} />
@@ -1234,7 +1235,7 @@
   method="POST"
   action="?/delete"
   bind:this={deleteForm}
-  use:enhance={createEnhanceHandler('Account deleted successfully', true)}
+  use:enhance={createEnhanceHandler(m.accounts_toast_deleted(), true)}
   class="hidden"
 >
   <input type="hidden" name="accountId" value={formState.accountId} />
@@ -1244,7 +1245,7 @@
   method="POST"
   action="?/deactivate"
   bind:this={deactivateForm}
-  use:enhance={createEnhanceHandler('Account closed successfully', true)}
+  use:enhance={createEnhanceHandler(m.accounts_toast_closed(), true)}
   class="hidden"
 >
   <input type="hidden" name="accountId" value={formState.accountId} />
@@ -1254,7 +1255,7 @@
   method="POST"
   action="?/activate"
   bind:this={activateForm}
-  use:enhance={createEnhanceHandler('Account reopened successfully')}
+  use:enhance={createEnhanceHandler(m.accounts_toast_reopened())}
   class="hidden"
 >
   <input type="hidden" name="accountId" value={formState.accountId} />

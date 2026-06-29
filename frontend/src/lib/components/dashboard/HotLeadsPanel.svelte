@@ -2,6 +2,7 @@
   import { Badge } from '$lib/components/ui/badge/index.js';
   import { Button } from '$lib/components/ui/button/index.js';
   import { Flame, Phone, Mail, ChevronRight, Calendar, Sparkles } from '@lucide/svelte';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @typedef {Object} Lead
@@ -104,7 +105,7 @@
       >
         <Flame class="size-4 text-[var(--lead-hot)]" />
       </div>
-      <h3 class="text-sm font-semibold tracking-tight text-[var(--text-primary)]">Hot Leads</h3>
+      <h3 class="text-sm font-semibold tracking-tight text-[var(--text-primary)]">{m.dash_hot_leads()}</h3>
     </div>
     <Button variant="ghost" size="sm" href="/leads?rating=HOT" class="gap-1 text-xs font-medium">
       View all
@@ -121,8 +122,8 @@
         >
           <Sparkles class="size-6 text-[var(--text-tertiary)]" />
         </div>
-        <p class="text-sm font-medium text-[var(--text-secondary)]">No hot leads</p>
-        <p class="text-xs text-[var(--text-tertiary)]">Mark leads as "Hot" to see them here</p>
+        <p class="text-sm font-medium text-[var(--text-secondary)]">{m.dash_no_hot_leads()}</p>
+        <p class="text-xs text-[var(--text-tertiary)]">{m.dash_mark_leads_hot()}</p>
       </div>
     {:else}
       <div class="divide-y divide-[var(--border-default)]/30">
@@ -175,7 +176,7 @@
                 variant="ghost"
                 size="icon"
                 class="size-7 rounded-[var(--radius-md)] hover:bg-[var(--activity-call)]/10 hover:text-[var(--activity-call)]"
-                title="Call"
+                title={m.dash_call()}
               >
                 <Phone class="size-3.5" />
               </Button>
@@ -183,7 +184,7 @@
                 variant="ghost"
                 size="icon"
                 class="size-7 rounded-[var(--radius-md)] hover:bg-[var(--activity-email)]/10 hover:text-[var(--activity-email)]"
-                title="Email"
+                title={m.dash_email()}
               >
                 <Mail class="size-3.5" />
               </Button>

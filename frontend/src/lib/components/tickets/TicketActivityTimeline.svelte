@@ -20,6 +20,7 @@
   } from '@lucide/svelte';
   import { Button } from '$lib/components/ui/button/index.js';
   import { formatRelativeDate, getInitials } from '$lib/utils/formatting.js';
+  import * as t from '$lib/paraglide/messages';
 
   /** @type {{
    *   ticketId: string,
@@ -60,7 +61,7 @@
       nextOffset = activities.length;
     } catch (err) {
       console.error('Activity load-more failed', err);
-      error = 'Could not load older activity. Try again.';
+      error = t.tktc_activity_load_failed();
     } finally {
       loading = false;
     }
@@ -94,7 +95,7 @@
 
   function actorName(activity) {
     return (
-      activity?.user?.user_details?.email || activity?.user?.email || 'System'
+      activity?.user?.user_details?.email || activity?.user?.email || t.tktc_system()
     );
   }
 
@@ -103,53 +104,57 @@
     const m = a.metadata || {};
     switch (a.action) {
       case 'CREATE':
-        return `${who} created the ticket`;
+        return t.tktc_act_create({ who });
       case 'STATUS_CHANGED':
-        return `${who} changed status from ${m.before || '—'} → ${m.after || '—'}`;
+        return t.tktc_act_status_changed({ who, before: m.before || '—', after: m.after || '—' });
       case 'PRIORITY_CHANGED':
-        return `${who} changed priority from ${m.before || '—'} → ${m.after || '—'}`;
+        return t.tktc_act_priority_changed({ who, before: m.before || '—', after: m.after || '—' });
       case 'ASSIGN': {
         const added = (m.added || []).length;
         const removed = (m.removed || []).length;
-        if (added && !removed) return `${who} added ${added} assignee${added > 1 ? 's' : ''}`;
-        if (removed && !added) return `${who} removed ${removed} assignee${removed > 1 ? 's' : ''}`;
-        return `${who} updated assignment`;
+        if (added && !removed) return t.tktc_act_assignees_added({ who, n: added });
+        if (removed && !added) return t.tktc_act_assignees_removed({ who, n: removed });
+        return t.tktc_act_assignment_updated({ who });
       }
       case 'COMMENT':
         if (m.visibility_changed) {
-          return `${who} changed comment visibility ${m.before ? 'internal' : 'public'} → ${m.after ? 'internal' : 'public'}`;
+          return t.tktc_act_comment_visibility({
+            who,
+            before: m.before ? t.tktc_visibility_internal() : t.tktc_visibility_public(),
+            after: m.after ? t.tktc_visibility_internal() : t.tktc_visibility_public()
+          });
         }
         if (m.out_of_reopen_window) {
-          return `${who} commented (outside reopen window — ticket stays closed)`;
+          return t.tktc_act_commented_outside_window({ who });
         }
-        return `${who} commented`;
+        return t.tktc_act_commented({ who });
       case 'REOPENED':
         return m.to_status
-          ? `${who} reopened the ticket (→ ${m.to_status})`
-          : `${who} reopened the ticket`;
+          ? t.tktc_act_reopened_to({ who, status: m.to_status })
+          : t.tktc_act_reopened({ who });
       case 'LINKED_SOLUTION':
-        return `${who} linked a knowledge-base solution`;
+        return t.tktc_act_linked_solution({ who });
       case 'UNLINKED_SOLUTION':
-        return `${who} unlinked a knowledge-base solution`;
+        return t.tktc_act_unlinked_solution({ who });
       case 'DELETE':
-        return `${who} deleted the ticket`;
+        return t.tktc_act_deleted({ who });
       case 'UPDATE': {
         const fields = Object.keys(m.changes || {});
-        if (!fields.length) return `${who} updated the ticket`;
-        return `${who} updated ${fields.join(', ')}`;
+        if (!fields.length) return t.tktc_act_updated({ who });
+        return t.tktc_act_updated_fields({ who, fields: fields.join(', ') });
       }
       case 'MERGED':
-        return `${who} merged this ticket into another`;
+        return t.tktc_act_merged({ who });
       case 'MERGE_TARGET':
-        return `${who} merged a duplicate into this ticket`;
+        return t.tktc_act_merge_target({ who });
       case 'ROUTED':
-        return `${who} routed the ticket`;
+        return t.tktc_act_routed({ who });
       case 'ESCALATED':
-        return `${who} escalated the ticket`;
+        return t.tktc_act_escalated({ who });
       case 'EMAIL_RECEIVED':
         return m.from_address
-          ? `Received email from ${m.from_address}`
-          : 'Received inbound email';
+          ? t.tktc_act_email_from({ from: m.from_address })
+          : t.tktc_act_email_received();
       default:
         return `${who} ${a.action.toLowerCase().replace(/_/g, ' ')}`;
     }
@@ -167,7 +172,7 @@
         )
         .join('\n');
     }
-    if (m._truncated) return '(metadata truncated — payload too large)';
+    if (m._truncated) return t.tktc_metadata_truncated();
     return null;
   }
 </script>
@@ -178,7 +183,7 @@
   <div class="mb-3 flex items-center gap-2">
     <History class="h-4 w-4 text-[var(--text-secondary)]" />
     <h3 class="text-sm font-medium text-[var(--text-secondary)]">
-      Activity timeline
+      {t.tktc_activity_timeline()}
     </h3>
     {#if totalCount}
       <span class="text-xs text-[var(--text-secondary)]">({totalCount})</span>
@@ -186,7 +191,7 @@
   </div>
 
   {#if activities.length === 0}
-    <p class="text-sm text-[var(--text-secondary)]">No activity yet.</p>
+    <p class="text-sm text-[var(--text-secondary)]">{t.tktc_no_activity()}</p>
   {:else}
     <ol class="space-y-3">
       {#each activities as a (a.id)}
@@ -234,7 +239,7 @@
           {#if loading}
             <Loader2 class="mr-2 h-3.5 w-3.5 animate-spin" />
           {/if}
-          Load older
+          {t.tktc_load_older()}
         </Button>
         {#if error}
           <span class="text-xs text-[var(--color-danger-default)]">{error}</span>

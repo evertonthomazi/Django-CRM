@@ -1,5 +1,6 @@
 <script>
   import { TrendingUp, Plus } from '@lucide/svelte';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @typedef {Object} Column
@@ -155,7 +156,7 @@
   ondragleave={handleColumnDragLeave}
   ondrop={handleColumnDrop}
   role="region"
-  aria-label="{column.name} column with {itemCount} {itemCount !== 1 ? 'items' : itemName}"
+  aria-label={m.uib_column_aria({ name: column.name, count: itemCount, unit: itemCount !== 1 ? m.uib_items() : itemName })}
 >
   <!-- Header: name + count + optional WIP + optional value -->
   <div class="flex items-center justify-between gap-2 px-3 pt-2.5 pb-2">
@@ -177,7 +178,7 @@
             ? 'bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400'
             : 'bg-gray-200/60 text-gray-500 dark:bg-white/[0.06] dark:text-gray-400'}"
         >
-          max {column.wip_limit}
+          {m.uib_wip_max({ limit: column.wip_limit })}
         </span>
       {/if}
     </div>
@@ -185,7 +186,7 @@
     {#if columnValue > 0}
       <span
         class="flex items-center gap-1 rounded-md bg-emerald-50 px-1.5 py-px text-[11px] font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"
-        title="Column total"
+        title={m.uib_column_total()}
       >
         <TrendingUp class="h-3 w-3" />
         {formatColumnValue(columnValue)}
@@ -219,7 +220,7 @@
             tabindex="0"
           >
             <div class="font-medium text-gray-900 dark:text-gray-100">
-              {item.title || item.name || 'Untitled'}
+              {item.title || item.name || m.uib_untitled()}
             </div>
           </div>
         {/if}
@@ -238,7 +239,7 @@
       class="m-2 flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium text-gray-500 hover:bg-gray-200/70 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-gray-200"
     >
       <Plus class="h-4 w-4" />
-      Add a card
+      {m.uib_add_a_card()}
     </button>
   {/if}
 </div>

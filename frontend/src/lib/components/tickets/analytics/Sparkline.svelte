@@ -1,4 +1,5 @@
 <script>
+  import * as m from '$lib/paraglide/messages';
   /**
    * @type {{
    *   points: Array<{ x: string, y: number | null }>,
@@ -60,7 +61,7 @@
 <div class="text-[var(--text-secondary)]">
   {#if numericPoints.length === 0}
     <div class="flex h-20 items-center justify-center text-xs italic">
-      Not enough data for the selected window.
+      {m.tktc_sparkline_no_data()}
     </div>
   {:else}
     <svg
@@ -81,7 +82,7 @@
     </svg>
     <div class="mt-1 flex justify-between text-[10px]">
       <span>{points[0]?.x}</span>
-      <span class="font-medium">peak: {format(yMax)}</span>
+      <span class="font-medium">{m.tktc_sparkline_peak({ value: format(yMax) })}</span>
       <span>{points[points.length - 1]?.x}</span>
     </div>
   {/if}

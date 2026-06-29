@@ -46,6 +46,7 @@
     getOptionStyle
   } from '$lib/utils/table-helpers.js';
   import { getCountryName } from '$lib/constants/countries.js';
+  import * as m from '$lib/paraglide/messages';
 
   /** @type {{ data: {
    *   account: any,
@@ -84,7 +85,7 @@
   let tab = $state('overview');
 
   const isActive = $derived(account?.is_active !== false);
-  const accountName = $derived(account?.name || 'Account');
+  const accountName = $derived(account?.name || m.accounts_detail_fallback_name());
 
   const industryLabel = $derived(
     account?.industry
@@ -142,7 +143,7 @@
 
   function fullContactName(/** @type {any} */ c) {
     const parts = [c?.salutation, c?.first_name, c?.last_name].filter(Boolean);
-    return parts.join(' ') || c?.email || c?.primary_email || 'Contact';
+    return parts.join(' ') || c?.email || c?.primary_email || m.accounts_detail_contact_fallback();
   }
 
   // Timeline items: comments + attachments + created event, sorted DESC by timestamp.
@@ -205,20 +206,20 @@
 </script>
 
 <svelte:head>
-  <title>{accountName} · BottleCRM</title>
+  <title>{m.accounts_detail_page_title({ name: accountName })}</title>
 </svelte:head>
 
 <PageHeader
   title={accountName}
   subtitle={industryLabel}
-  breadcrumb={[{ label: 'Accounts', href: '/accounts' }, { label: accountName }]}
+  breadcrumb={[{ label: m.accounts_heading(), href: '/accounts' }, { label: accountName }]}
 >
   {#snippet meta()}
     <div
       class="flex flex-wrap items-center gap-3 text-[12px] leading-none text-[color:var(--text-subtle)]"
     >
       {#if account?.created_at}
-        <span>Created {formatRelativeDate(account.created_at)}</span>
+        <span>{m.accounts_detail_created_meta({ date: formatRelativeDate(account.created_at) })}</span>
       {/if}
       {#if !isActive}
         <span>·</span>
@@ -226,7 +227,7 @@
           variant="secondary"
           class="bg-[var(--color-negative-light)] text-[var(--color-negative-default)]"
         >
-          <Lock class="mr-1 size-3" /> Closed
+          <Lock class="mr-1 size-3" /> {m.accounts_status_closed()}
         </Badge>
       {/if}
       {#if assignedUsers.length > 0}
@@ -248,16 +249,16 @@
   {#snippet actions()}
     <div class="flex items-center gap-1.5">
       {#if account?.email}
-        <Button variant="ghost" size="icon" aria-label="Email" href="mailto:{account.email}">
+        <Button variant="ghost" size="icon" aria-label={m.accounts_field_email()} href="mailto:{account.email}">
           <Mail class="size-4" />
         </Button>
       {/if}
       {#if account?.phone}
-        <Button variant="ghost" size="icon" aria-label="Call" href="tel:{account.phone}">
+        <Button variant="ghost" size="icon" aria-label={m.accounts_aria_call()} href="tel:{account.phone}">
           <Phone class="size-4" />
         </Button>
       {/if}
-      <Button variant="ghost" size="icon" aria-label="More">
+      <Button variant="ghost" size="icon" aria-label={m.accounts_aria_more()}>
         <MoreHorizontal class="size-4" />
       </Button>
       <Button
@@ -265,7 +266,7 @@
         size="sm"
         onclick={() => account?.id && goto(`/accounts?view=${account.id}`)}
       >
-        <Pencil class="mr-1.5 size-3.5" /> Edit
+        <Pencil class="mr-1.5 size-3.5" /> {m.accounts_edit()}
       </Button>
     </div>
   {/snippet}
@@ -275,43 +276,43 @@
 <div class="grid grid-cols-2 gap-3 px-7 pb-3 md:grid-cols-4 md:px-8">
   <SectionCard class="px-4 py-3" padded={false}>
     <div class="flex items-center gap-2 text-[11px] text-[color:var(--text-subtle)]">
-      <Target class="size-3" /> Open Opportunities
+      <Target class="size-3" /> {m.accounts_kpi_open_opportunities()}
     </div>
     <div class="mt-1 text-[18px] font-medium tabular-nums">{openOpportunities}</div>
     <div class="text-[11px] text-[color:var(--text-subtle)]">
-      {opportunities.length} total · {formatCurrency(totalOpportunityValue, accountCurrency)}
+      {m.accounts_kpi_total_count({ count: opportunities.length })} · {formatCurrency(totalOpportunityValue, accountCurrency)}
     </div>
   </SectionCard>
   <SectionCard class="px-4 py-3" padded={false}>
     <div class="flex items-center gap-2 text-[11px] text-[color:var(--text-subtle)]">
-      <ContactIcon class="size-3" /> Contacts
+      <ContactIcon class="size-3" /> {m.accounts_stat_contacts()}
     </div>
     <div class="mt-1 text-[18px] font-medium tabular-nums">{contacts.length}</div>
   </SectionCard>
   <SectionCard class="px-4 py-3" padded={false}>
     <div class="flex items-center gap-2 text-[11px] text-[color:var(--text-subtle)]">
-      <Ticket class="size-3" /> Open Cases
+      <Ticket class="size-3" /> {m.accounts_kpi_open_cases()}
     </div>
     <div class="mt-1 text-[18px] font-medium tabular-nums">{openCases}</div>
-    <div class="text-[11px] text-[color:var(--text-subtle)]">{cases.length} total</div>
+    <div class="text-[11px] text-[color:var(--text-subtle)]">{m.accounts_kpi_total_count({ count: cases.length })}</div>
   </SectionCard>
   <SectionCard class="px-4 py-3" padded={false}>
     <div class="flex items-center gap-2 text-[11px] text-[color:var(--text-subtle)]">
-      <Receipt class="size-3" /> Outstanding
+      <Receipt class="size-3" /> {m.accounts_kpi_outstanding()}
     </div>
     <div class="mt-1 text-[18px] font-medium tabular-nums">
       {formatCurrency(outstandingInvoiceAmount, accountCurrency)}
     </div>
-    <div class="text-[11px] text-[color:var(--text-subtle)]">{invoices.length} invoices</div>
+    <div class="text-[11px] text-[color:var(--text-subtle)]">{m.accounts_kpi_invoices_count({ count: invoices.length })}</div>
   </SectionCard>
 </div>
 
 <!-- Tabs -->
 <Tabs.Root bind:value={tab} class="px-7 md:px-8">
   <Tabs.List class="">
-    <Tabs.Trigger class="" value="overview">Overview</Tabs.Trigger>
+    <Tabs.Trigger class="" value="overview">{m.accounts_tab_overview()}</Tabs.Trigger>
     <Tabs.Trigger class="" value="contacts">
-      Contacts
+      {m.accounts_tab_contacts()}
       <span
         class="ml-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[color:var(--bg-elevated)] px-1 text-[10px] tabular-nums text-[color:var(--text-subtle)]"
       >
@@ -319,7 +320,7 @@
       </span>
     </Tabs.Trigger>
     <Tabs.Trigger class="" value="opportunities">
-      Opportunities
+      {m.accounts_tab_opportunities()}
       <span
         class="ml-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[color:var(--bg-elevated)] px-1 text-[10px] tabular-nums text-[color:var(--text-subtle)]"
       >
@@ -327,7 +328,7 @@
       </span>
     </Tabs.Trigger>
     <Tabs.Trigger class="" value="cases">
-      Cases
+      {m.accounts_tab_cases()}
       <span
         class="ml-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[color:var(--bg-elevated)] px-1 text-[10px] tabular-nums text-[color:var(--text-subtle)]"
       >
@@ -335,7 +336,7 @@
       </span>
     </Tabs.Trigger>
     <Tabs.Trigger class="" value="tasks">
-      Tasks
+      {m.accounts_tab_tasks()}
       <span
         class="ml-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[color:var(--bg-elevated)] px-1 text-[10px] tabular-nums text-[color:var(--text-subtle)]"
       >
@@ -343,7 +344,7 @@
       </span>
     </Tabs.Trigger>
     <Tabs.Trigger class="" value="invoices">
-      Invoices
+      {m.accounts_tab_invoices()}
       <span
         class="ml-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[color:var(--bg-elevated)] px-1 text-[10px] tabular-nums text-[color:var(--text-subtle)]"
       >
@@ -351,7 +352,7 @@
       </span>
     </Tabs.Trigger>
     <Tabs.Trigger class="" value="activity">
-      Activity
+      {m.accounts_tab_activity()}
       <span
         class="ml-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[color:var(--bg-elevated)] px-1 text-[10px] tabular-nums text-[color:var(--text-subtle)]"
       >
@@ -359,7 +360,7 @@
       </span>
     </Tabs.Trigger>
     <Tabs.Trigger class="" value="files">
-      Files
+      {m.accounts_tab_files()}
       <span
         class="ml-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[color:var(--bg-elevated)] px-1 text-[10px] tabular-nums text-[color:var(--text-subtle)]"
       >
@@ -374,13 +375,13 @@
       <!-- Main column -->
       <div class="flex flex-col gap-6">
         <!-- About card -->
-        <SectionCard title="About">
+        <SectionCard title={m.accounts_section_about()}>
           {#if account?.description}
             <p class="text-[13px] leading-[1.6] whitespace-pre-wrap text-[color:var(--text-muted)]">
               {account.description}
             </p>
           {:else}
-            <p class="text-[12px] italic text-[color:var(--text-subtle)]">No description.</p>
+            <p class="text-[12px] italic text-[color:var(--text-subtle)]">{m.accounts_no_description()}</p>
           {/if}
         </SectionCard>
 
@@ -390,18 +391,18 @@
             target="Account"
             definitions={customFieldDefinitions}
             values={customFieldValues}
-            title="Custom Fields"
+            title={m.accounts_section_custom_fields()}
           />
         {/if}
 
         <!-- Business info card -->
         {#if hasBusinessInfo}
-          <SectionCard title="Business">
+          <SectionCard title={m.accounts_section_business()}>
             <dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-[12px] sm:grid-cols-3">
                 {#if account?.industry}
                   <div class="flex flex-col gap-1">
                     <dt class="flex items-center gap-1 text-[11px] text-[color:var(--text-subtle)]">
-                      <Briefcase class="size-3" /> Industry
+                      <Briefcase class="size-3" /> {m.accounts_field_industry()}
                     </dt>
                     <dd class="text-[13px] text-[color:var(--text)]">{industryLabel}</dd>
                   </div>
@@ -409,7 +410,7 @@
                 {#if account?.number_of_employees != null}
                   <div class="flex flex-col gap-1">
                     <dt class="flex items-center gap-1 text-[11px] text-[color:var(--text-subtle)]">
-                      <Users class="size-3" /> Employees
+                      <Users class="size-3" /> {m.accounts_field_employees()}
                     </dt>
                     <dd class="text-[13px] tabular-nums text-[color:var(--text)]">
                       {account.number_of_employees}
@@ -419,7 +420,7 @@
                 {#if account?.annual_revenue != null}
                   <div class="flex flex-col gap-1">
                     <dt class="flex items-center gap-1 text-[11px] text-[color:var(--text-subtle)]">
-                      <DollarSign class="size-3" /> Annual Revenue
+                      <DollarSign class="size-3" /> {m.accounts_field_annual_revenue()}
                     </dt>
                     <dd class="text-[15px] font-medium tabular-nums text-[color:var(--text)]">
                       {formatCurrency(parseFloat(account.annual_revenue), accountCurrency)}
@@ -432,7 +433,7 @@
 
         <!-- Contact info card -->
         {#if hasContactInfo}
-          <SectionCard title="Contact">
+          <SectionCard title={m.accounts_section_contact()}>
             <dl class="grid grid-cols-1 gap-y-3 text-[12px] sm:grid-cols-2">
                 {#if account?.email}
                   <div class="flex items-start gap-2">
@@ -441,7 +442,7 @@
                       aria-hidden="true"
                     />
                     <div class="flex min-w-0 flex-col">
-                      <dt class="text-[11px] text-[color:var(--text-subtle)]">Email</dt>
+                      <dt class="text-[11px] text-[color:var(--text-subtle)]">{m.accounts_field_email()}</dt>
                       <dd>
                         <a
                           href="mailto:{account.email}"
@@ -460,7 +461,7 @@
                       aria-hidden="true"
                     />
                     <div class="flex min-w-0 flex-col">
-                      <dt class="text-[11px] text-[color:var(--text-subtle)]">Phone</dt>
+                      <dt class="text-[11px] text-[color:var(--text-subtle)]">{m.accounts_field_phone()}</dt>
                       <dd>
                         <a
                           href="tel:{account.phone}"
@@ -479,7 +480,7 @@
                       aria-hidden="true"
                     />
                     <div class="flex min-w-0 flex-col">
-                      <dt class="text-[11px] text-[color:var(--text-subtle)]">Website</dt>
+                      <dt class="text-[11px] text-[color:var(--text-subtle)]">{m.accounts_field_website()}</dt>
                       <dd>
                         <a
                           href={normalizeUrl(account.website)}
@@ -500,7 +501,7 @@
 
         <!-- Address card -->
         {#if hasAddress}
-          <SectionCard title="Address">
+          <SectionCard title={m.accounts_field_address()}>
             <div class="flex items-start gap-2 text-[12px]">
               <MapPin
                 class="mt-0.5 size-3.5 shrink-0 text-[color:var(--text-subtle)]"
@@ -516,7 +517,7 @@
         {/if}
 
         <!-- Activity preview card -->
-        <SectionCard title="Activity">
+        <SectionCard title={m.accounts_tab_activity()}>
             <Timeline isEmpty={timelineItems.length === 0}>
               {#each timelineItems.slice(0, 5) as item (item.id)}
                 {#if item.kind === 'comment'}
@@ -527,15 +528,15 @@
                   >
                     {#snippet icon()}<MessageSquare class="size-3.5" />{/snippet}
                     {#snippet text()}
-                      <strong>{item.payload.commented_by_user || 'Someone'}</strong> commented
+                      <strong>{item.payload.commented_by_user || m.accounts_timeline_someone()}</strong> {m.accounts_timeline_commented()}
                     {/snippet}
                   </TimelineItem>
                 {:else if item.kind === 'attachment'}
                   <TimelineItem time={item.ts ? formatRelativeDate(item.ts) : ''}>
                     {#snippet icon()}<Paperclip class="size-3.5" />{/snippet}
                     {#snippet text()}
-                      <strong>{item.payload.created_by_user || 'Someone'}</strong> uploaded
-                      <strong>{item.payload.file_name || 'a file'}</strong>
+                      <strong>{item.payload.created_by_user || m.accounts_timeline_someone()}</strong> {m.accounts_timeline_uploaded()}
+                      <strong>{item.payload.file_name || m.accounts_timeline_a_file()}</strong>
                     {/snippet}
                   </TimelineItem>
                 {:else}
@@ -544,7 +545,7 @@
                     time={item.ts ? formatRelativeDate(item.ts) : ''}
                   >
                     {#snippet icon()}<Calendar class="size-3.5" />{/snippet}
-                    {#snippet text()}Account created{/snippet}
+                    {#snippet text()}{m.accounts_timeline_account_created()}{/snippet}
                   </TimelineItem>
                 {/if}
               {/each}
@@ -554,10 +555,10 @@
 
       <!-- Right rail -->
       <div class="flex flex-col gap-6">
-        <SectionCard title="Details">
+        <SectionCard title={m.accounts_section_details()}>
           <dl class="grid grid-cols-1 gap-y-3 text-[12px]">
               <div class="flex items-baseline justify-between gap-3">
-                <dt class="text-[color:var(--text-subtle)]">Status</dt>
+                <dt class="text-[color:var(--text-subtle)]">{m.accounts_field_status()}</dt>
                 <dd>
                   <Badge
                     variant="secondary"
@@ -565,30 +566,30 @@
                       ? 'bg-[var(--color-success-light)] text-[var(--color-success-default)]'
                       : 'bg-[var(--color-negative-light)] text-[var(--color-negative-default)]'}
                   >
-                    {isActive ? 'Active' : 'Closed'}
+                    {isActive ? m.accounts_status_active() : m.accounts_status_closed()}
                   </Badge>
                 </dd>
               </div>
               <div class="flex items-baseline justify-between gap-3">
-                <dt class="text-[color:var(--text-subtle)]">Industry</dt>
+                <dt class="text-[color:var(--text-subtle)]">{m.accounts_field_industry()}</dt>
                 <dd class="truncate text-right text-[color:var(--text-muted)]">
                   {industryLabel || '—'}
                 </dd>
               </div>
               <div class="flex items-baseline justify-between gap-3">
-                <dt class="text-[color:var(--text-subtle)]">Currency</dt>
+                <dt class="text-[color:var(--text-subtle)]">{m.accounts_field_currency()}</dt>
                 <dd class="truncate text-right text-[color:var(--text-muted)]">
                   {account?.currency || '—'}
                 </dd>
               </div>
               <div class="flex items-baseline justify-between gap-3">
-                <dt class="text-[color:var(--text-subtle)]">Created by</dt>
+                <dt class="text-[color:var(--text-subtle)]">{m.accounts_field_created_by()}</dt>
                 <dd class="truncate text-right text-[color:var(--text-muted)]">
                   {account?.created_by?.email || '—'}
                 </dd>
               </div>
               <div class="flex items-baseline justify-between gap-3">
-                <dt class="text-[color:var(--text-subtle)]">Created</dt>
+                <dt class="text-[color:var(--text-subtle)]">{m.accounts_col_created()}</dt>
                 <dd class="truncate text-right text-[color:var(--text-muted)]">
                   {account?.created_at ? formatRelativeDate(account.created_at) : '—'}
                 </dd>
@@ -597,16 +598,16 @@
         </SectionCard>
 
         <!-- People -->
-        <SectionCard title="People">
+        <SectionCard title={m.accounts_section_people()}>
           <div class="flex flex-col gap-3 text-[12px]">
               <div>
                 <div
                   class="mb-1.5 flex items-center gap-1 text-[11px] text-[color:var(--text-subtle)]"
                 >
-                  <UserCheck class="size-3" /> Assigned to
+                  <UserCheck class="size-3" /> {m.accounts_assigned_to()}
                 </div>
                 {#if assignedUsers.length === 0}
-                  <p class="italic text-[color:var(--text-subtle)]">Unassigned</p>
+                  <p class="italic text-[color:var(--text-subtle)]">{m.accounts_unassigned()}</p>
                 {:else}
                   <ul class="flex flex-col gap-1.5">
                     {#each assignedUsers as user (user.id)}
@@ -627,7 +628,7 @@
                   <div
                     class="mb-1.5 flex items-center gap-1 text-[11px] text-[color:var(--text-subtle)]"
                   >
-                    <Users class="size-3" /> Teams
+                    <Users class="size-3" /> {m.accounts_teams()}
                   </div>
                   <div class="flex flex-wrap gap-1.5">
                     {#each teamItems as team (team.id)}
@@ -644,9 +645,9 @@
           </div>
         </SectionCard>
 
-        <SectionCard title="Tags">
+        <SectionCard title={m.accounts_field_tags()}>
           {#if tags.length === 0}
-            <p class="text-[12px] italic text-[color:var(--text-subtle)]">No tags.</p>
+            <p class="text-[12px] italic text-[color:var(--text-subtle)]">{m.accounts_no_tags()}</p>
           {:else}
             <div class="flex flex-wrap gap-1.5">
               {#each tags as tag, i (tag.id ?? tag.slug ?? tag.name ?? i)}
@@ -667,10 +668,10 @@
   <!-- CONTACTS -->
   <Tabs.Content class="" value="contacts">
     <div class="pt-4 pb-8">
-      <SectionCard title="Contacts">
+      <SectionCard title={m.accounts_tab_contacts()}>
           {#if contacts.length === 0}
             <p class="text-[12px] italic text-[color:var(--text-subtle)]">
-              No contacts linked to this account.
+              {m.accounts_empty_contacts_detail()}
             </p>
           {:else}
             <ul class="flex flex-col divide-y divide-[color:var(--border-faint)]">
@@ -713,10 +714,10 @@
   <!-- OPPORTUNITIES -->
   <Tabs.Content class="" value="opportunities">
     <div class="pt-4 pb-8">
-      <SectionCard title="Opportunities">
+      <SectionCard title={m.accounts_tab_opportunities()}>
           {#if opportunities.length === 0}
             <p class="text-[12px] italic text-[color:var(--text-subtle)]">
-              No opportunities linked.
+              {m.accounts_empty_opportunities()}
             </p>
           {:else}
             <ul class="flex flex-col divide-y divide-[color:var(--border-faint)]">
@@ -751,9 +752,9 @@
   <!-- CASES -->
   <Tabs.Content class="" value="cases">
     <div class="pt-4 pb-8">
-      <SectionCard title="Cases">
+      <SectionCard title={m.accounts_tab_cases()}>
           {#if cases.length === 0}
-            <p class="text-[12px] italic text-[color:var(--text-subtle)]">No cases.</p>
+            <p class="text-[12px] italic text-[color:var(--text-subtle)]">{m.accounts_empty_cases()}</p>
           {:else}
             <ul class="flex flex-col divide-y divide-[color:var(--border-faint)]">
               {#each cases as c (c.id)}
@@ -792,9 +793,9 @@
   <!-- TASKS -->
   <Tabs.Content class="" value="tasks">
     <div class="pt-4 pb-8">
-      <SectionCard title="Tasks">
+      <SectionCard title={m.accounts_tab_tasks()}>
           {#if tasksList.length === 0}
-            <p class="text-[12px] italic text-[color:var(--text-subtle)]">No tasks.</p>
+            <p class="text-[12px] italic text-[color:var(--text-subtle)]">{m.accounts_empty_tasks()}</p>
           {:else}
             <ul class="flex flex-col divide-y divide-[color:var(--border-faint)]">
               {#each tasksList as t (t.id)}
@@ -835,9 +836,9 @@
   <!-- INVOICES -->
   <Tabs.Content class="" value="invoices">
     <div class="pt-4 pb-8">
-      <SectionCard title="Invoices">
+      <SectionCard title={m.accounts_tab_invoices()}>
           {#if invoices.length === 0}
-            <p class="text-[12px] italic text-[color:var(--text-subtle)]">No invoices.</p>
+            <p class="text-[12px] italic text-[color:var(--text-subtle)]">{m.accounts_empty_invoices()}</p>
           {:else}
             <ul class="flex flex-col divide-y divide-[color:var(--border-faint)]">
               {#each invoices as inv (inv.id)}
@@ -867,7 +868,7 @@
                     <span
                       class="w-24 text-right tabular-nums text-[11px] text-[color:var(--color-negative-default)]"
                     >
-                      due {formatCurrency(parseFloat(inv.amount_due) || 0, inv.currency || accountCurrency)}
+                      {m.accounts_invoice_due({ amount: formatCurrency(parseFloat(inv.amount_due) || 0, inv.currency || accountCurrency) })}
                     </span>
                   {/if}
                 </li>
@@ -881,7 +882,7 @@
   <!-- ACTIVITY -->
   <Tabs.Content class="" value="activity">
     <div class="pt-4 pb-8">
-      <SectionCard title="All activity">
+      <SectionCard title={m.accounts_section_all_activity()}>
           <Timeline isEmpty={timelineItems.length === 0}>
             {#each timelineItems as item (item.id)}
               {#if item.kind === 'comment'}
@@ -892,19 +893,19 @@
                 >
                   {#snippet icon()}<MessageSquare class="size-3.5" />{/snippet}
                   {#snippet text()}<strong
-                      >{item.payload.commented_by_user || 'Someone'}</strong
-                    > commented{/snippet}
+                      >{item.payload.commented_by_user || m.accounts_timeline_someone()}</strong
+                    > {m.accounts_timeline_commented()}{/snippet}
                 </TimelineItem>
               {:else if item.kind === 'attachment'}
                 <TimelineItem time={item.ts ? formatRelativeDate(item.ts) : ''}>
                   {#snippet icon()}<Paperclip class="size-3.5" />{/snippet}
-                  {#snippet text()}<strong>{item.payload.created_by_user || 'Someone'}</strong>
-                    uploaded <strong>{item.payload.file_name || 'a file'}</strong>{/snippet}
+                  {#snippet text()}<strong>{item.payload.created_by_user || m.accounts_timeline_someone()}</strong>
+                    {m.accounts_timeline_uploaded()} <strong>{item.payload.file_name || m.accounts_timeline_a_file()}</strong>{/snippet}
                 </TimelineItem>
               {:else}
                 <TimelineItem variant="success" time={item.ts ? formatRelativeDate(item.ts) : ''}>
                   {#snippet icon()}<Calendar class="size-3.5" />{/snippet}
-                  {#snippet text()}Account created{/snippet}
+                  {#snippet text()}{m.accounts_timeline_account_created()}{/snippet}
                 </TimelineItem>
               {/if}
             {/each}
@@ -916,16 +917,16 @@
   <!-- FILES -->
   <Tabs.Content class="" value="files">
     <div class="pt-4 pb-8">
-      <SectionCard title="Files">
+      <SectionCard title={m.accounts_tab_files()}>
           {#if attachments.length === 0}
-            <p class="text-[12px] italic text-[color:var(--text-subtle)]">No files uploaded.</p>
+            <p class="text-[12px] italic text-[color:var(--text-subtle)]">{m.accounts_empty_files()}</p>
           {:else}
             <ul class="flex flex-col divide-y divide-[color:var(--border-faint)]">
               {#each attachments as a (a.id)}
                 <li class="flex items-center gap-3 py-2.5 text-[12px]">
                   <Paperclip class="size-3.5 shrink-0 text-[color:var(--text-subtle)]" />
                   <span class="flex-1 truncate text-[color:var(--text)]">
-                    {a.file_name || 'File'}
+                    {a.file_name || m.accounts_file_fallback()}
                   </span>
                   <span class="text-[11px] text-[color:var(--text-subtle)]">
                     {a.created_on ? formatRelativeDate(a.created_on) : ''}

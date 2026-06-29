@@ -7,6 +7,7 @@
   import { Button } from '$lib/components/ui/button/index.js';
   import { Input } from '$lib/components/ui/input/index.js';
   import { Label } from '$lib/components/ui/label/index.js';
+  import * as m from '$lib/paraglide/messages';
 
   /** @type {{ data: any }} */
   let { data } = $props();
@@ -146,20 +147,20 @@
   }
 
   const viewingLabel = $derived.by(() => {
-    if (!data.profileFilter || !data.isAdmin) return 'Your timesheet';
+    if (!data.profileFilter || !data.isAdmin) return m.work_ts_your_timesheet();
     const u = data.users?.find(
       /** @param {any} u */ (u) => u.id === data.profileFilter
     );
-    if (!u) return 'Filtered timesheet';
-    return `${u.name || u.email}'s timesheet`;
+    if (!u) return m.work_ts_filtered_timesheet();
+    return m.work_ts_user_timesheet({ name: u.name || u.email });
   });
 </script>
 
 <svelte:head>
-  <title>Timesheet - BottleCRM</title>
+  <title>{m.work_ts_page_title()}</title>
 </svelte:head>
 
-<PageHeader title="Timesheet">
+<PageHeader title={m.work_ts_title()}>
   {#snippet titleIcon()}
     <Clock class="size-4" />
   {/snippet}
@@ -171,7 +172,7 @@
     class="flex flex-wrap items-end gap-3 rounded-lg border border-[var(--border-default)] bg-[var(--surface-default)] p-3"
   >
     <div>
-      <Label for="start" class="text-xs">From</Label>
+      <Label for="start" class="text-xs">{m.work_ts_from()}</Label>
       <Input
         id="start"
         type="date"
@@ -180,7 +181,7 @@
       />
     </div>
     <div>
-      <Label for="end" class="text-xs">To</Label>
+      <Label for="end" class="text-xs">{m.work_ts_to()}</Label>
       <Input
         id="end"
         type="date"
@@ -191,13 +192,13 @@
 
     {#if data.isAdmin}
       <div>
-        <Label for="profile" class="text-xs">Profile</Label>
+        <Label for="profile" class="text-xs">{m.work_ts_profile()}</Label>
         <select
           id="profile"
           bind:value={profileInput}
           class="h-8 rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] px-2 text-xs"
         >
-          <option value="">Me</option>
+          <option value="">{m.work_ts_me()}</option>
           {#each data.users as u (u.id)}
             <option value={u.id}>{u.name || u.email}</option>
           {/each}
@@ -205,24 +206,24 @@
       </div>
     {/if}
 
-    <Button size="sm" onclick={applyInputs}>Apply</Button>
+    <Button size="sm" onclick={applyInputs}>{m.work_ts_apply()}</Button>
 
     <div class="ml-auto flex items-center gap-1">
       <Button variant="outline" size="sm" onclick={() => shiftWeek(-7)} class="gap-1">
-        <ChevronLeft class="h-3.5 w-3.5" /> Prev
+        <ChevronLeft class="h-3.5 w-3.5" /> {m.work_ts_prev()}
       </Button>
       <Button variant="outline" size="sm" onclick={() => shiftWeek(7)} class="gap-1">
-        Next <ChevronRight class="h-3.5 w-3.5" />
+        {m.work_ts_next()} <ChevronRight class="h-3.5 w-3.5" />
       </Button>
     </div>
 
     <div class="flex w-full flex-wrap items-center gap-1.5 pt-1">
-      <span class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Quick select:</span>
-      <Button variant="ghost" size="sm" class="h-6 px-2 text-xs" onclick={() => applyPreset('this-week')}>This week</Button>
-      <Button variant="ghost" size="sm" class="h-6 px-2 text-xs" onclick={() => applyPreset('last-week')}>Last week</Button>
-      <Button variant="ghost" size="sm" class="h-6 px-2 text-xs" onclick={() => applyPreset('last-7')}>Last 7d</Button>
-      <Button variant="ghost" size="sm" class="h-6 px-2 text-xs" onclick={() => applyPreset('last-30')}>Last 30d</Button>
-      <Button variant="ghost" size="sm" class="h-6 px-2 text-xs" onclick={() => applyPreset('this-month')}>This month</Button>
+      <span class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">{m.work_ts_quick_select()}</span>
+      <Button variant="ghost" size="sm" class="h-6 px-2 text-xs" onclick={() => applyPreset('this-week')}>{m.work_ts_this_week()}</Button>
+      <Button variant="ghost" size="sm" class="h-6 px-2 text-xs" onclick={() => applyPreset('last-week')}>{m.work_ts_last_week()}</Button>
+      <Button variant="ghost" size="sm" class="h-6 px-2 text-xs" onclick={() => applyPreset('last-7')}>{m.work_ts_last_7d()}</Button>
+      <Button variant="ghost" size="sm" class="h-6 px-2 text-xs" onclick={() => applyPreset('last-30')}>{m.work_ts_last_30d()}</Button>
+      <Button variant="ghost" size="sm" class="h-6 px-2 text-xs" onclick={() => applyPreset('this-month')}>{m.work_ts_this_month()}</Button>
     </div>
   </section>
 
@@ -234,12 +235,12 @@
       <User class="size-3.5" />
       {viewingLabel}
     </span>
-    <span><span class="text-[var(--text-secondary)]">Total:</span> <strong>{formatMinutes(totalMinutes)}</strong></span>
-    <span><span class="text-[var(--text-secondary)]">Billable:</span> <strong>{formatMinutes(billableMinutes)}</strong></span>
+    <span><span class="text-[var(--text-secondary)]">{m.work_ts_total()}</span> <strong>{formatMinutes(totalMinutes)}</strong></span>
+    <span><span class="text-[var(--text-secondary)]">{m.work_ts_billable()}</span> <strong>{formatMinutes(billableMinutes)}</strong></span>
     {#if runningCount > 0}
       <span class="inline-flex items-center gap-1 rounded bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100">
         <span class="size-1.5 animate-pulse rounded-full bg-emerald-600 dark:bg-emerald-300"></span>
-        {runningCount} running
+        {m.work_ts_running_count({ count: runningCount })}
       </span>
     {/if}
   </div>
@@ -261,7 +262,7 @@
         </header>
 
         {#if day.entries.length === 0}
-          <p class="text-xs text-[var(--text-secondary)]">No entries.</p>
+          <p class="text-xs text-[var(--text-secondary)]">{m.work_ts_no_entries()}</p>
         {:else}
           <ul class="space-y-1.5 text-xs">
             {#each day.entries as e (e.id)}
@@ -277,7 +278,7 @@
                     class="truncate font-medium hover:underline"
                     href={`/tickets/${e.case}`}
                   >
-                    {e.description || 'Untitled session'}
+                    {e.description || m.work_ts_untitled_session()}
                   </a>
                   <span class="font-mono text-[10px] tabular-nums text-[var(--text-secondary)]">
                     {formatMinutes(minutes)}
@@ -289,12 +290,12 @@
                     {#if running}
                       <span class="inline-flex items-center gap-1 rounded bg-emerald-100 px-1 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100">
                         <span class="size-1 animate-pulse rounded-full bg-emerald-600 dark:bg-emerald-300"></span>
-                        Running
+                        {m.work_ts_running()}
                       </span>
                     {/if}
-                    {#if e.billable}<span class="rounded bg-emerald-100 px-1 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100">Billable</span>{/if}
-                    {#if e.invoice}<span class="rounded bg-blue-100 px-1 text-blue-900 dark:bg-blue-900/40 dark:text-blue-100">Invoiced</span>{/if}
-                    {#if e.auto_stopped}<span class="rounded bg-amber-100 px-1 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">Auto</span>{/if}
+                    {#if e.billable}<span class="rounded bg-emerald-100 px-1 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100">{m.work_ts_badge_billable()}</span>{/if}
+                    {#if e.invoice}<span class="rounded bg-blue-100 px-1 text-blue-900 dark:bg-blue-900/40 dark:text-blue-100">{m.work_ts_badge_invoiced()}</span>{/if}
+                    {#if e.auto_stopped}<span class="rounded bg-amber-100 px-1 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">{m.work_ts_badge_auto()}</span>{/if}
                   </span>
                 </div>
               </li>

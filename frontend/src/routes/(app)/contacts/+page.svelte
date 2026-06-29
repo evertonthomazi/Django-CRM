@@ -35,6 +35,7 @@
   import { goto } from '$app/navigation';
   import { COUNTRIES } from '$lib/constants/countries.js';
   import { browser } from '$app/environment';
+  import * as m from '$lib/paraglide/messages';
 
   // Column visibility configuration
   const STORAGE_KEY = 'contacts-column-config';
@@ -48,27 +49,27 @@
   const columns = [
     {
       key: 'name',
-      label: 'Contact',
+      label: m.contacts_col_contact(),
       type: 'text',
       width: 'w-48',
       editable: false,
       canHide: false,
       getValue: (row) => `${row.firstName || ''} ${row.lastName || ''}`.trim(),
-      emptyText: 'Unnamed'
+      emptyText: m.contacts_unnamed()
     },
     {
       key: 'organization',
-      label: 'Company',
+      label: m.contacts_col_company(),
       type: 'text',
       width: 'w-40',
       emptyText: ''
     },
-    { key: 'title', label: 'Title', type: 'text', width: 'w-36', emptyText: '' },
-    { key: 'email', label: 'Email', type: 'email', width: 'w-52', emptyText: '' },
-    { key: 'phone', label: 'Phone', type: 'text', width: 'w-36', emptyText: '' },
+    { key: 'title', label: m.contacts_col_title(), type: 'text', width: 'w-36', emptyText: '' },
+    { key: 'email', label: m.contacts_col_email(), type: 'email', width: 'w-52', emptyText: '' },
+    { key: 'phone', label: m.contacts_col_phone(), type: 'text', width: 'w-36', emptyText: '' },
     {
       key: 'createdAt',
-      label: 'Created',
+      label: m.contacts_col_created(),
       type: 'date',
       width: 'w-32',
       editable: false
@@ -76,7 +77,7 @@
     // Hidden by default
     {
       key: 'owner',
-      label: 'Owner',
+      label: m.contacts_col_owner(),
       type: 'relation',
       width: 'w-36',
       relationIcon: 'user',
@@ -161,7 +162,7 @@
     if (account) {
       accountName = account.name;
     } else {
-      accountName = 'Unknown Account';
+      accountName = m.contacts_unknown_account();
     }
   }
 
@@ -185,70 +186,114 @@
       ? [
           {
             key: 'accountDisplay',
-            label: 'Account',
+            label: m.contacts_field_account(),
             type: 'readonly',
             icon: Building2,
-            getValue: () => accountName || 'Loading...'
+            getValue: () => accountName || m.contacts_loading()
           }
         ]
       : []),
-    { key: 'firstName', label: 'First Name', type: 'text', icon: User, placeholder: 'First name' },
-    { key: 'lastName', label: 'Last Name', type: 'text', placeholder: 'Last name' },
-    { key: 'email', label: 'Email', type: 'email', icon: Mail, placeholder: 'email@example.com' },
-    { key: 'phone', label: 'Phone', type: 'text', icon: Phone, placeholder: '+1 (555) 000-0000' },
+    {
+      key: 'firstName',
+      label: m.contacts_field_first_name(),
+      type: 'text',
+      icon: User,
+      placeholder: m.contacts_ph_first_name()
+    },
+    {
+      key: 'lastName',
+      label: m.contacts_field_last_name(),
+      type: 'text',
+      placeholder: m.contacts_ph_last_name()
+    },
+    {
+      key: 'email',
+      label: m.contacts_field_email(),
+      type: 'email',
+      icon: Mail,
+      placeholder: m.contacts_ph_email()
+    },
+    {
+      key: 'phone',
+      label: m.contacts_field_phone(),
+      type: 'text',
+      icon: Phone,
+      placeholder: m.contacts_ph_phone()
+    },
     {
       key: 'organization',
-      label: 'Company',
+      label: m.contacts_field_company(),
       type: 'text',
       icon: Building2,
-      placeholder: 'Company name'
+      placeholder: m.contacts_ph_company()
     },
-    { key: 'title', label: 'Job Title', type: 'text', icon: Briefcase, placeholder: 'Job title' },
-    { key: 'department', label: 'Department', type: 'text', placeholder: 'Department' },
+    {
+      key: 'title',
+      label: m.contacts_field_job_title(),
+      type: 'text',
+      icon: Briefcase,
+      placeholder: m.contacts_ph_job_title()
+    },
+    {
+      key: 'department',
+      label: m.contacts_field_department(),
+      type: 'text',
+      placeholder: m.contacts_ph_department()
+    },
     {
       key: 'doNotCall',
-      label: 'Do Not Call',
+      label: m.contacts_field_do_not_call(),
       type: 'checkbox',
       icon: PhoneOff
     },
     {
       key: 'linkedInUrl',
-      label: 'LinkedIn',
+      label: m.contacts_field_linkedin(),
       type: 'text',
       icon: Linkedin,
-      placeholder: 'https://linkedin.com/in/...'
+      placeholder: m.contacts_ph_linkedin()
     },
     {
       key: 'addressLine',
-      label: 'Address',
+      label: m.contacts_field_address(),
       type: 'text',
       icon: MapPin,
-      placeholder: 'Street address'
+      placeholder: m.contacts_ph_address()
     },
-    { key: 'city', label: 'City', type: 'text', placeholder: 'City' },
-    { key: 'state', label: 'State', type: 'text', placeholder: 'State/Province' },
-    { key: 'postcode', label: 'Postal Code', type: 'text', placeholder: 'Postal code' },
+    { key: 'city', label: m.contacts_field_city(), type: 'text', placeholder: m.contacts_ph_city() },
+    {
+      key: 'state',
+      label: m.contacts_field_state(),
+      type: 'text',
+      placeholder: m.contacts_ph_state()
+    },
+    {
+      key: 'postcode',
+      label: m.contacts_field_postal_code(),
+      type: 'text',
+      placeholder: m.contacts_ph_postal_code()
+    },
     {
       key: 'country',
-      label: 'Country',
+      label: m.contacts_field_country(),
       type: 'select',
       options: countryOptions,
-      placeholder: 'Select country'
+      placeholder: m.contacts_ph_country()
     },
     {
       key: 'tags',
-      label: 'Tags',
+      label: m.contacts_field_tags(),
       type: 'multiselect',
       icon: Tag,
       options: allTags.map((/** @type {any} */ t) => ({ id: t.id, name: t.name })),
-      emptyText: 'No tags'
+      emptyText: m.contacts_no_tags()
     },
     {
       key: 'description',
-      label: 'Notes',
+      label: m.contacts_field_notes(),
       type: 'textarea',
       icon: FileText,
-      placeholder: 'Add notes about this contact...'
+      placeholder: m.contacts_ph_notes()
     }
   ]);
 
@@ -319,7 +364,7 @@
         (/** @type {any} */ a) => a.id === initialAccountId
       )
     );
-    accountName = acct ? acct.name : 'Unknown Account';
+    accountName = acct ? acct.name : m.contacts_unknown_account();
   }
 
   // Drawer state (simplified - single drawer)
@@ -725,7 +770,7 @@
    */
   async function handleDelete() {
     if (!selectedContact) return;
-    if (!confirm(`Are you sure you want to delete ${getFullName(selectedContact)}?`)) return;
+    if (!confirm(m.contacts_confirm_delete({ name: getFullName(selectedContact) }))) return;
 
     formState.contactId = selectedContact.id;
     await tick();
@@ -748,9 +793,9 @@
           }
           await invalidateAll();
         } else if (result.type === 'failure') {
-          toast.error(result.data?.error || 'Operation failed');
+          toast.error(result.data?.error || m.contacts_toast_operation_failed());
         } else if (result.type === 'error') {
-          toast.error('An unexpected error occurred');
+          toast.error(m.contacts_toast_unexpected_error());
         }
       };
     };
@@ -758,13 +803,13 @@
 </script>
 
 <svelte:head>
-  <title>Contacts - BottleCRM</title>
+  <title>{m.contacts_page_title()}</title>
 </svelte:head>
 
 <div class="flex flex-col">
 <PageHeader
-  title="Contacts"
-  subtitle="{filteredContacts.length} of {contacts.length} contacts"
+  title={m.contacts_heading()}
+  subtitle={m.contacts_count_summary({ shown: filteredContacts.length, total: contacts.length })}
 >
   {#snippet actions()}
     <DropdownMenu.Root>
@@ -772,7 +817,7 @@
         {#snippet child({ props })}
           <Button {...props} variant="outline" size="sm" class="gap-2">
             <Eye class="h-4 w-4" />
-            Columns
+            {m.contacts_columns()}
             {#if visibleColumns.length < columns.length}
               <span
                 class="rounded-full bg-[var(--color-primary-light)] px-1.5 py-0.5 text-xs font-medium text-[var(--color-primary-default)] dark:bg-[var(--color-primary-default)]/15"
@@ -784,7 +829,7 @@
         {/snippet}
       </DropdownMenu.Trigger>
       <DropdownMenu.Content align="end" class="w-48">
-        <DropdownMenu.Label>Toggle columns</DropdownMenu.Label>
+        <DropdownMenu.Label>{m.contacts_toggle_columns()}</DropdownMenu.Label>
         <DropdownMenu.Separator />
         {#each columns as column (column.key)}
           <DropdownMenu.CheckboxItem
@@ -800,15 +845,15 @@
     </DropdownMenu.Root>
     <Button variant="outline" size="sm" class="gap-2" onclick={() => (importOpen = true)}>
       <Upload class="h-4 w-4" />
-      Import CSV
+      {m.contacts_import_csv()}
     </Button>
     <Button onclick={openCreate}>
       <Plus class="mr-2 h-4 w-4" />
-      New Contact
+      {m.contacts_new_contact()}
     </Button>
   {/snippet}
   {#snippet tabs()}
-    <ViewTabs views={[{ id: 'all', label: 'All', count: pagination.total }]} active="all" />
+    <ViewTabs views={[{ id: 'all', label: m.contacts_tab_all(), count: pagination.total }]} active="all" />
   {/snippet}
 </PageHeader>
 
@@ -816,12 +861,12 @@
   <FilterStrip>
     <SearchInput
       value={filters.search}
-      placeholder="Search contacts..."
+      placeholder={m.contacts_search_placeholder()}
       onchange={(value) => updateFilters({ ...filters, search: value })}
       class="w-56"
     />
     <DateRangeFilter
-      label="Created"
+      label={m.contacts_col_created()}
       startDate={filters.created_at_gte}
       endDate={filters.created_at_lte}
       onchange={(start, end) =>
@@ -833,10 +878,10 @@
       onchange={(ids) => updateFilters({ ...filters, tags: ids })}
     />
     {#if activeFiltersCount > 0}
-      <FilterPill label="Clear all" dashed onclick={clearFilters} />
+      <FilterPill label={m.contacts_clear_all()} dashed onclick={clearFilters} />
     {/if}
     {#snippet meta()}
-      <span>{filteredContacts.length} of {contacts.length} contacts</span>
+      <span>{m.contacts_count_summary({ shown: filteredContacts.length, total: contacts.length })}</span>
     {/snippet}
   </FilterStrip>
 
@@ -848,8 +893,8 @@
       >
         <User class="size-8 text-[var(--text-tertiary)]" />
       </div>
-      <h3 class="text-lg font-medium text-[var(--text-primary)]">No contacts found</h3>
-      <p class="mt-1 text-sm text-[var(--text-secondary)]">Create a new contact to get started</p>
+      <h3 class="text-lg font-medium text-[var(--text-primary)]">{m.contacts_empty_title()}</h3>
+      <p class="mt-1 text-sm text-[var(--text-secondary)]">{m.contacts_empty_subtitle()}</p>
     </div>
   {:else}
     <CrmTable
@@ -867,7 +912,7 @@
           >
             <User class="size-6 text-[var(--text-tertiary)]" />
           </div>
-          <h3 class="text-lg font-medium text-[var(--text-primary)]">No contacts found</h3>
+          <h3 class="text-lg font-medium text-[var(--text-primary)]">{m.contacts_empty_title()}</h3>
         </div>
       {/snippet}
     </CrmTable>
@@ -892,9 +937,9 @@
   data={{ ...drawerFormData, displayName: drawerTitle }}
   columns={drawerColumns}
   titleKey="displayName"
-  titlePlaceholder="New Contact"
+  titlePlaceholder={m.contacts_new_contact()}
   titleEditable={false}
-  headerLabel="Contact"
+  headerLabel={m.contacts_drawer_header_label()}
   mode={drawerMode}
   loading={drawerLoading || isSubmitting}
   onFieldChange={handleDrawerFieldChange}
@@ -906,17 +951,17 @@
     {#if drawerMode !== 'create' && selectedContact}
       <div>
         <p class="mb-2 text-xs font-medium tracking-wider text-[var(--text-tertiary)] uppercase">
-          Details
+          {m.contacts_details()}
         </p>
         <div class="grid grid-cols-2 gap-3 text-sm">
           <div>
-            <p class="text-xs text-[var(--text-tertiary)]">Owner</p>
+            <p class="text-xs text-[var(--text-tertiary)]">{m.contacts_col_owner()}</p>
             <p class="font-medium text-[var(--text-primary)]">
-              {selectedContact.owner?.name || 'Unassigned'}
+              {selectedContact.owner?.name || m.contacts_unassigned()}
             </p>
           </div>
           <div>
-            <p class="text-xs text-[var(--text-tertiary)]">Created</p>
+            <p class="text-xs text-[var(--text-tertiary)]">{m.contacts_col_created()}</p>
             <p class="font-medium text-[var(--text-primary)]">
               {formatRelativeDate(selectedContact.createdAt)}
             </p>
@@ -932,7 +977,7 @@
             definitions={data.customFieldDefinitions || []}
             values={selectedContact.customFields || {}}
             formAction={`?/updateCustomFields&id=${selectedContact.id}`}
-            title="Custom Fields"
+            title={m.contacts_custom_fields()}
           />
         </div>
       {/if}
@@ -952,20 +997,20 @@
 
   {#snippet footerActions()}
     {#if drawerMode === 'create'}
-      <Button variant="outline" onclick={closeDrawer} disabled={isSubmitting}>Cancel</Button>
+      <Button variant="outline" onclick={closeDrawer} disabled={isSubmitting}>{m.contacts_cancel()}</Button>
       <Button
         onclick={handleDrawerSave}
         disabled={isSubmitting || !drawerFormData.firstName?.trim()}
       >
-        {isSubmitting ? 'Creating...' : 'Create Contact'}
+        {isSubmitting ? m.contacts_creating() : m.contacts_create_contact()}
       </Button>
     {:else}
-      <Button variant="outline" onclick={closeDrawer} disabled={isSubmitting}>Cancel</Button>
+      <Button variant="outline" onclick={closeDrawer} disabled={isSubmitting}>{m.contacts_cancel()}</Button>
       <Button
         onclick={handleDrawerUpdate}
         disabled={isSubmitting || !drawerFormData.firstName?.trim()}
       >
-        {isSubmitting ? 'Saving...' : 'Save'}
+        {isSubmitting ? m.contacts_saving() : m.contacts_save()}
       </Button>
     {/if}
   {/snippet}
@@ -976,7 +1021,7 @@
   method="POST"
   action="?/create"
   bind:this={createForm}
-  use:enhance={createEnhanceHandler('Contact created successfully')}
+  use:enhance={createEnhanceHandler(m.contacts_toast_created())}
   class="hidden"
 >
   <input type="hidden" name="accountId" value={formState.accountId} />
@@ -1002,7 +1047,7 @@
   method="POST"
   action="?/update"
   bind:this={updateForm}
-  use:enhance={createEnhanceHandler('Contact updated successfully', true)}
+  use:enhance={createEnhanceHandler(m.contacts_toast_updated(), true)}
   class="hidden"
 >
   <input type="hidden" name="contactId" value={formState.contactId} />
@@ -1028,7 +1073,7 @@
   method="POST"
   action="?/delete"
   bind:this={deleteForm}
-  use:enhance={createEnhanceHandler('Contact deleted successfully')}
+  use:enhance={createEnhanceHandler(m.contacts_toast_deleted())}
   class="hidden"
 >
   <input type="hidden" name="contactId" value={formState.contactId} />

@@ -4,6 +4,7 @@
   import { ShieldCheck, Loader2, Plus, Trash2, Edit3 } from '@lucide/svelte';
   import PageHeader from '$lib/components/layout/PageHeader.svelte';
   import { Button } from '$lib/components/ui/button/index.js';
+  import * as m from '$lib/paraglide/messages';
 
   /** @type {{ data: any }} */
   let { data } = $props();
@@ -80,7 +81,7 @@
 
   async function save() {
     if (!draft.name.trim()) {
-      toast.error('Name is required.');
+      toast.error(m.setb_ta_toast_name_required());
       return;
     }
     pending = true;
@@ -97,10 +98,10 @@
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        toast.error(body?.error || JSON.stringify(body?.errors) || 'Save failed');
+        toast.error(body?.error || JSON.stringify(body?.errors) || m.setb_ta_toast_save_failed());
         return;
       }
-      toast.success(editingId ? 'Rule updated' : 'Rule created');
+      toast.success(editingId ? m.setb_ta_toast_rule_updated() : m.setb_ta_toast_rule_created());
       cancelEdit();
       await invalidateAll();
     } finally {
@@ -110,7 +111,7 @@
 
   /** @param {string} id */
   async function destroy(id) {
-    if (!window.confirm('Delete this rule? Rules with history will be disabled instead.'))
+    if (!window.confirm(m.setb_ta_confirm_delete()))
       return;
     pending = true;
     try {
@@ -119,10 +120,10 @@
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        toast.error(body?.error || 'Delete failed');
+        toast.error(body?.error || m.setb_ta_toast_delete_failed());
         return;
       }
-      toast.success('Rule removed');
+      toast.success(m.setb_ta_toast_rule_removed());
       await invalidateAll();
     } finally {
       pending = false;
@@ -140,17 +141,17 @@
 </script>
 
 <svelte:head>
-  <title>Approval rules - Settings - BottleCRM</title>
+  <title>{m.setb_ta_page_title()}</title>
 </svelte:head>
 
-<PageHeader title="Approval rules">
+<PageHeader title={m.setb_ta_header_title()}>
   {#snippet titleIcon()}
     <ShieldCheck class="size-4" />
   {/snippet}
   {#snippet actions()}
     {#if !creating && editingId === null}
       <Button onclick={startCreate} disabled={pending}>
-        <Plus class="mr-1 h-4 w-4" /> New rule
+        <Plus class="mr-1 h-4 w-4" /> {m.setb_ta_new_rule()}
       </Button>
     {/if}
   {/snippet}
@@ -158,19 +159,17 @@
 
 <div class="flex flex-col gap-4 p-4">
   <p class="text-sm text-[var(--text-secondary)]">
-    Active rules block the close transition until an approval is recorded.
-    Filters combine — a rule with priority=Urgent + case_type=Incident matches
-    only urgent incidents. The most-specific active rule wins.
+    {m.setb_ta_intro()}
   </p>
 
   {#if creating || editingId !== null}
     <section class="rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] p-4">
       <h2 class="mb-3 text-sm font-medium">
-        {editingId ? 'Edit rule' : 'New rule'}
+        {editingId ? m.setb_ta_edit_rule() : m.setb_ta_new_rule()}
       </h2>
       <div class="grid gap-3 sm:grid-cols-2">
         <label class="space-y-1 text-sm">
-          <span class="font-medium">Name</span>
+          <span class="font-medium">{m.setb_name()}</span>
           <input
             type="text"
             bind:value={draft.name}
@@ -179,12 +178,12 @@
         </label>
 
         <label class="space-y-1 text-sm">
-          <span class="font-medium">Priority filter</span>
+          <span class="font-medium">{m.setb_ta_priority_filter()}</span>
           <select
             bind:value={draft.match_priority}
             class="w-full rounded border border-[var(--border-default)] bg-[var(--surface-default)] p-2 text-sm"
           >
-            <option value="">Any priority</option>
+            <option value="">{m.setb_ta_any_priority()}</option>
             <option value="Low">Low</option>
             <option value="Normal">Normal</option>
             <option value="High">High</option>
@@ -193,12 +192,12 @@
         </label>
 
         <label class="space-y-1 text-sm">
-          <span class="font-medium">Ticket type filter</span>
+          <span class="font-medium">{m.setb_ta_ticket_type_filter()}</span>
           <select
             bind:value={draft.match_case_type}
             class="w-full rounded border border-[var(--border-default)] bg-[var(--surface-default)] p-2 text-sm"
           >
-            <option value="">Any type</option>
+            <option value="">{m.setb_ta_any_type()}</option>
             <option value="Question">Question</option>
             <option value="Incident">Incident</option>
             <option value="Problem">Problem</option>
@@ -206,12 +205,12 @@
         </label>
 
         <label class="space-y-1 text-sm">
-          <span class="font-medium">Team filter</span>
+          <span class="font-medium">{m.setb_ta_team_filter()}</span>
           <select
             bind:value={draft.match_team_id}
             class="w-full rounded border border-[var(--border-default)] bg-[var(--surface-default)] p-2 text-sm"
           >
-            <option value="">Any team</option>
+            <option value="">{m.setb_ta_any_team()}</option>
             {#each teams as t (t.id)}
               <option value={t.id}>{t.name}</option>
             {/each}
@@ -219,26 +218,26 @@
         </label>
 
         <label class="space-y-1 text-sm">
-          <span class="font-medium">Fallback approver role</span>
+          <span class="font-medium">{m.setb_ta_fallback_approver_role()}</span>
           <select
             bind:value={draft.approver_role}
             class="w-full rounded border border-[var(--border-default)] bg-[var(--surface-default)] p-2 text-sm"
           >
-            <option value="ADMIN">Any admin</option>
-            <option value="MANAGER">Any manager (when role exists)</option>
+            <option value="ADMIN">{m.setb_ta_any_admin()}</option>
+            <option value="MANAGER">{m.setb_ta_any_manager()}</option>
           </select>
         </label>
 
         <label class="flex items-center gap-2 text-sm">
           <input type="checkbox" bind:checked={draft.is_active} />
-          <span>Active</span>
+          <span>{m.setb_ta_active()}</span>
         </label>
       </div>
 
       <fieldset class="mt-3 rounded-md border border-[var(--border-default)] p-3">
-        <legend class="px-1 text-xs font-medium">Explicit approvers</legend>
+        <legend class="px-1 text-xs font-medium">{m.setb_ta_explicit_approvers()}</legend>
         {#if profiles.length === 0}
-          <p class="text-xs text-[var(--text-secondary)]">No profiles loaded.</p>
+          <p class="text-xs text-[var(--text-secondary)]">{m.setb_ta_no_profiles()}</p>
         {:else}
           <div class="grid gap-1.5 sm:grid-cols-2">
             {#each profiles as p (p.id)}
@@ -258,10 +257,10 @@
       <div class="mt-3 flex gap-2">
         <Button onclick={save} disabled={pending}>
           {#if pending}<Loader2 class="mr-1 h-3.5 w-3.5 animate-spin" />{/if}
-          {editingId ? 'Save changes' : 'Create rule'}
+          {editingId ? m.setb_ta_save_changes() : m.setb_ta_create_rule()}
         </Button>
         <Button variant="ghost" onclick={cancelEdit} disabled={pending}>
-          Cancel
+          {m.setb_cancel()}
         </Button>
       </div>
     </section>
@@ -269,7 +268,7 @@
 
   {#if rules.length === 0}
     <p class="rounded-md border border-[var(--border-default)] bg-[var(--surface-muted)] p-4 text-center text-sm text-[var(--text-secondary)]">
-      No approval rules yet.
+      {m.setb_ta_empty()}
     </p>
   {:else}
     <ul class="flex flex-col gap-2">
@@ -280,7 +279,7 @@
               {r.name}
               {#if !r.is_active}
                 <span class="ml-2 rounded bg-[var(--surface-muted)] px-1.5 text-[10px] text-[var(--text-secondary)]">
-                  inactive
+                  {m.setb_ta_inactive()}
                 </span>
               {/if}
             </span>
@@ -296,7 +295,7 @@
             </span>
             {#if (r.approvers || []).length > 0}
               <span class="text-xs text-[var(--text-secondary)]">
-                Explicit: {(r.approvers || []).map(/** @param {{email: string}} p */ (p) => p.email).join(', ')}
+                {m.setb_ta_explicit_prefix()} {(r.approvers || []).map(/** @param {{email: string}} p */ (p) => p.email).join(', ')}
               </span>
             {/if}
           </div>
@@ -307,7 +306,7 @@
               onclick={() => startEdit(r)}
               disabled={pending}
             >
-              <Edit3 class="mr-1 h-3.5 w-3.5" /> Edit
+              <Edit3 class="mr-1 h-3.5 w-3.5" /> {m.setb_edit()}
             </Button>
             <Button
               size="sm"
@@ -315,7 +314,7 @@
               onclick={() => destroy(r.id)}
               disabled={pending}
             >
-              <Trash2 class="mr-1 h-3.5 w-3.5" /> Delete
+              <Trash2 class="mr-1 h-3.5 w-3.5" /> {m.setb_delete()}
             </Button>
           </div>
         </li>

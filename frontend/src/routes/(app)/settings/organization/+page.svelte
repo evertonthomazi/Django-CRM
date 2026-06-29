@@ -11,13 +11,24 @@
     MapPin,
     Hash,
     FileText,
-    Loader2
+    Loader2,
+    Languages
   } from '@lucide/svelte';
   import { PageHeader } from '$lib/components/layout';
   import { Button } from '$lib/components/ui/button/index.js';
   import { Input } from '$lib/components/ui/input/index.js';
   import { Label } from '$lib/components/ui/label/index.js';
   import { CURRENCY_CODES } from '$lib/constants/filters.js';
+  import * as m from '$lib/paraglide/messages';
+  import { setLocale, getLocale } from '$lib/paraglide/runtime';
+
+  // Interface language (Paraglide). Changing it sets a cookie and reloads.
+  let uiLocale = $state(getLocale());
+  function onLocaleChange() {
+    if (uiLocale !== getLocale()) {
+      setLocale(uiLocale);
+    }
+  }
 
   /** @type {{ data: any, form: any }} */
   let { data, form } = $props();
@@ -30,7 +41,7 @@
 
   // Country options with flag emojis
   const countryOptions = [
-    { value: '', label: 'Select Country', flag: '' },
+    { value: '', label: m.set_org_select_country(), flag: '' },
     { value: 'US', label: 'United States', flag: '🇺🇸' },
     { value: 'GB', label: 'United Kingdom', flag: '🇬🇧' },
     { value: 'CA', label: 'Canada', flag: '🇨🇦' },
@@ -68,7 +79,7 @@
   // Handle form result
   $effect(() => {
     if (form?.success) {
-      toast.success('Organization settings updated');
+      toast.success(m.set_org_settings_updated());
       invalidateAll();
     } else if (form?.error) {
       toast.error(form.error);
@@ -106,18 +117,18 @@
 </script>
 
 <svelte:head>
-  <title>Organization Settings - BottleCRM</title>
+  <title>{m.set_org_page_title()}</title>
 </svelte:head>
 
-<PageHeader title="Organization Settings" subtitle="Manage your organization preferences">
+<PageHeader title={m.set_org_settings_title()} subtitle={m.set_org_settings_subtitle()}>
   {#snippet actions()}
     <Button type="submit" form="org-settings-form" disabled={isLoading} class="gap-2">
       {#if isLoading}
         <Loader2 class="h-4 w-4 animate-spin" />
-        Saving...
+        {m.set_org_saving()}
       {:else}
         <Check class="h-4 w-4" />
-        Save Changes
+        {m.set_org_save_changes()}
       {/if}
     </Button>
   {/snippet}
@@ -176,7 +187,7 @@
                   class="text-muted-foreground mb-2 flex items-center gap-2 text-xs font-medium tracking-wider uppercase"
                 >
                   <Building2 class="h-3.5 w-3.5" />
-                  Organization Identity
+                  {m.set_org_identity()}
                 </div>
               </div>
 
@@ -185,7 +196,7 @@
                 <div class="space-y-2">
                   <Label for="name" class="text-muted-foreground flex items-center gap-2 text-sm">
                     <Hash class="h-3.5 w-3.5" />
-                    Organization Name
+                    {m.set_org_name_label()}
                   </Label>
                   <div class="input-glow rounded-lg transition-shadow duration-300">
                     <Input
@@ -193,7 +204,7 @@
                       name="name"
                       type="text"
                       bind:value={formName}
-                      placeholder="Acme Corporation"
+                      placeholder={m.set_org_name_placeholder()}
                       class="h-11 border-[var(--border-default)] bg-[var(--bg-subtle)] text-base transition-colors focus:border-[var(--accent-primary)] focus:bg-transparent"
                     />
                   </div>
@@ -203,7 +214,7 @@
                 <div class="space-y-2">
                   <Label for="domain" class="text-muted-foreground flex items-center gap-2 text-sm">
                     <Globe class="h-3.5 w-3.5" />
-                    Company Domain
+                    {m.set_org_domain_label()}
                   </Label>
                   <div class="input-glow rounded-lg transition-shadow duration-300">
                     <div class="relative flex items-center">
@@ -215,7 +226,7 @@
                         name="domain"
                         type="text"
                         bind:value={formDomain}
-                        placeholder="yourcompany.com"
+                        placeholder={m.set_org_domain_placeholder()}
                         class="h-11 border-[var(--border-default)] bg-[var(--bg-subtle)] pl-10 text-base transition-colors focus:border-[var(--accent-primary)] focus:bg-transparent"
                       />
                     </div>
@@ -230,7 +241,7 @@
                   class="text-muted-foreground flex items-center gap-2 text-sm"
                 >
                   <FileText class="h-3.5 w-3.5" />
-                  About Your Organization
+                  {m.set_org_about_label()}
                 </Label>
                 <div class="input-glow rounded-lg transition-shadow duration-300">
                   <textarea
@@ -238,7 +249,7 @@
                     name="description"
                     rows="3"
                     bind:value={formDescription}
-                    placeholder="Brief description of your organization, industry, and what you do..."
+                    placeholder={m.set_org_about_placeholder()}
                     class="border-input ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex min-h-[100px] w-full resize-none rounded-lg border bg-[var(--bg-subtle)] px-4 py-3 text-base transition-colors focus:border-[var(--accent-primary)] focus:bg-transparent focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                   ></textarea>
                 </div>
@@ -268,11 +279,11 @@
                   class="text-muted-foreground mb-2 flex items-center gap-2 text-xs font-medium tracking-wider uppercase"
                 >
                   <Globe class="h-3.5 w-3.5" />
-                  Regional Settings
+                  {m.set_org_regional_settings()}
                 </div>
-                <h3 class="text-lg font-semibold">Currency & Locale</h3>
+                <h3 class="text-lg font-semibold">{m.set_org_currency_locale()}</h3>
                 <p class="text-muted-foreground text-sm">
-                  Configure default currency and regional preferences
+                  {m.set_org_currency_locale_desc()}
                 </p>
               </div>
             </div>
@@ -285,7 +296,7 @@
                   class="text-muted-foreground flex items-center gap-2 text-sm"
                 >
                   <Banknote class="h-3.5 w-3.5" />
-                  Default Currency
+                  {m.set_org_default_currency()}
                 </Label>
                 <div class="input-glow rounded-lg transition-shadow duration-300">
                   <div class="relative">
@@ -302,7 +313,7 @@
                   </div>
                 </div>
                 <p class="text-muted-foreground text-xs">
-                  Applied to opportunities, invoices, and financial reports
+                  {m.set_org_currency_help()}
                 </p>
               </div>
 
@@ -313,7 +324,7 @@
                   class="text-muted-foreground flex items-center gap-2 text-sm"
                 >
                   <MapPin class="h-3.5 w-3.5" />
-                  Default Country
+                  {m.set_org_default_country()}
                 </Label>
                 <div class="input-glow rounded-lg transition-shadow duration-300">
                   <div class="relative">
@@ -330,7 +341,34 @@
                   </div>
                 </div>
                 <p class="text-muted-foreground text-xs">
-                  Used for addresses, date formats, and locale settings
+                  {m.set_org_country_help()}
+                </p>
+              </div>
+
+              <!-- Interface Language -->
+              <div class="space-y-3">
+                <Label
+                  for="ui_language"
+                  class="text-muted-foreground flex items-center gap-2 text-sm"
+                >
+                  <Languages class="h-3.5 w-3.5" />
+                  {m.settings_interface_language()}
+                </Label>
+                <div class="input-glow rounded-lg transition-shadow duration-300">
+                  <div class="relative">
+                    <select
+                      id="ui_language"
+                      bind:value={uiLocale}
+                      onchange={onLocaleChange}
+                      class="custom-select border-input h-12 w-full cursor-pointer rounded-lg border bg-[var(--bg-subtle)] px-4 text-base transition-colors focus:border-[var(--accent-primary)] focus:bg-transparent focus:ring-2 focus:ring-[var(--accent-primary-subtle)] focus:outline-none"
+                    >
+                      <option value="en">{m.lang_english()}</option>
+                      <option value="pt-br">{m.lang_portuguese()}</option>
+                    </select>
+                  </div>
+                </div>
+                <p class="text-muted-foreground text-xs">
+                  {m.settings_interface_language_help()}
                 </p>
               </div>
             </div>
@@ -344,7 +382,7 @@
                 <div class="relative">
                   <div class="mb-3 flex items-center gap-2">
                     <Sparkles class="h-4 w-4 text-[var(--accent-secondary)]" />
-                    <span class="text-muted-foreground text-sm font-medium">Currency Preview</span>
+                    <span class="text-muted-foreground text-sm font-medium">{m.set_org_currency_preview()}</span>
                   </div>
                   <div class="flex items-baseline gap-3">
                     <span class="text-gradient text-4xl font-bold tracking-tight md:text-5xl">
@@ -360,7 +398,7 @@
                     </span>
                   </div>
                   <div class="text-muted-foreground mt-2 text-sm">
-                    Sample: {new Intl.NumberFormat('en-US', {
+                    {m.set_org_currency_sample()}: {new Intl.NumberFormat('en-US', {
                       style: 'currency',
                       currency: formCurrency
                     }).format(12345.67)}
@@ -381,10 +419,10 @@
         <div class="flex items-center gap-6">
           <div class="flex items-center gap-2">
             <div class="h-2 w-2 rounded-full bg-[var(--status-success)]"></div>
-            <span class="text-muted-foreground text-sm">Settings synced</span>
+            <span class="text-muted-foreground text-sm">{m.set_org_settings_synced()}</span>
           </div>
           <div class="text-muted-foreground text-sm">
-            Last updated: {new Date().toLocaleDateString('en-US', {
+            {m.set_org_last_updated()}: {new Date().toLocaleDateString('en-US', {
               month: 'short',
               day: 'numeric',
               year: 'numeric'
@@ -399,10 +437,10 @@
         >
           {#if isLoading}
             <Loader2 class="h-4 w-4 animate-spin" />
-            Saving...
+            {m.set_org_saving()}
           {:else}
             <Check class="h-4 w-4" />
-            Save All Changes
+            {m.set_org_save_all_changes()}
           {/if}
         </Button>
       </div>

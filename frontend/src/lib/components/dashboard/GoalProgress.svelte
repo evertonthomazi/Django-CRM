@@ -5,6 +5,7 @@
   import { orgSettings } from '$lib/stores/org.js';
   import { resolve } from '$app/paths';
   import { getStatusColor, getProgressColor } from '$lib/utils/goals.js';
+  import * as m from '$lib/paraglide/messages';
 
   /** @type {{ goals?: any[] }} */
   let { goals = [] } = $props();
@@ -23,7 +24,7 @@
         <Trophy class="size-5 text-amber-500" />
       </div>
       <h2 class="text-base font-semibold tracking-tight text-[var(--text-primary)]">
-        Goal Progress
+        {m.dash_goal_progress()}
       </h2>
     </div>
     <a
@@ -37,12 +38,12 @@
 
   {#if goals.length === 0}
     <div class="py-6 text-center">
-      <p class="mb-2 text-sm text-[var(--text-tertiary)]">No active goals</p>
+      <p class="mb-2 text-sm text-[var(--text-tertiary)]">{m.dash_no_active_goals()}</p>
       <a
         href={resolve('/goals')}
         class="text-xs font-medium text-[var(--color-primary-default)] hover:underline"
       >
-        Create a goal
+        {m.dash_create_goal()}
       </a>
     </div>
   {:else}

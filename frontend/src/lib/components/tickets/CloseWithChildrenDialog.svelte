@@ -5,6 +5,7 @@
   import { Loader2 } from '@lucide/svelte';
   import { Button } from '$lib/components/ui/button/index.js';
   import * as Dialog from '$lib/components/ui/dialog/index.js';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * Tier 3 parent/child: confirm closing a parent ticket, with an explicit
@@ -74,15 +75,17 @@
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        toast.error(body?.error || 'Close failed');
+        toast.error(body?.error || m.tktc_close_failed());
         return;
       }
       const data = await res.json();
       const n = (data.cascaded_case_ids || []).length;
       toast.success(
         n > 0
-          ? `Ticket closed; ${n} child ticket${n === 1 ? '' : 's'} cascaded.`
-          : 'Ticket closed.'
+          ? n === 1
+            ? m.tktc_closed_cascaded_one({ n })
+            : m.tktc_closed_cascaded_many({ n })
+          : m.tktc_ticket_closed()
       );
       open = false;
       await invalidateAll();
@@ -98,10 +101,12 @@
 >
   <Dialog.Content class="sm:max-w-lg">
     <Dialog.Header>
-      <Dialog.Title>Close ticket with children</Dialog.Title>
+      <Dialog.Title>{m.tktc_close_with_children_title()}</Dialog.Title>
       <Dialog.Description>
-        Close <strong>{ticketSubject}</strong>{childCount > 0
-          ? ` and review the ${childCount} linked child ticket${childCount === 1 ? '' : 's'} below.`
+        {m.tktc_close_desc_prefix()} <strong>{ticketSubject}</strong>{childCount > 0
+          ? childCount === 1
+            ? m.tktc_close_desc_review_one({ n: childCount })
+            : m.tktc_close_desc_review_many({ n: childCount })
           : '.'}
       </Dialog.Description>
     </Dialog.Header>
@@ -109,12 +114,14 @@
     <div class="space-y-3">
       {#if loading}
         <div class="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-          <Loader2 class="h-3.5 w-3.5 animate-spin" /> Inspecting ticket tree…
+          <Loader2 class="h-3.5 w-3.5 animate-spin" /> {m.tktc_inspecting_tree()}
         </div>
       {:else if openDescendants.length > 0}
         <div class="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm dark:border-amber-900/40 dark:bg-amber-900/20">
           <p class="mb-1 font-medium text-amber-900 dark:text-amber-100">
-            {openDescendants.length} open child ticket{openDescendants.length === 1 ? '' : 's'}:
+            {openDescendants.length === 1
+              ? m.tktc_open_children_one({ n: openDescendants.length })
+              : m.tktc_open_children_many({ n: openDescendants.length })}
           </p>
           <ul class="space-y-0.5 text-xs">
             {#each openDescendants as d (d.id)}
@@ -127,7 +134,7 @@
         </div>
       {:else if childCount > 0}
         <p class="text-xs text-[var(--text-secondary)]">
-          All linked children are already closed. Cascade is a no-op.
+          {m.tktc_all_children_closed()}
         </p>
       {/if}
 
@@ -139,22 +146,22 @@
           disabled={openDescendants.length === 0}
         />
         <span>
-          <span class="font-medium">Also close all open children</span>
+          <span class="font-medium">{m.tktc_close_all_children()}</span>
           <span class="block text-xs text-[var(--text-secondary)]">
-            Adds a "PARENT_CLOSED_CASCADE" audit row to each child.
+            {m.tktc_cascade_audit_note()}
           </span>
         </span>
       </label>
 
       <div class="space-y-1">
         <label for="resolution-comment" class="text-sm font-medium">
-          Resolution comment (optional)
+          {m.tktc_resolution_comment_label()}
         </label>
         <textarea
           id="resolution-comment"
           bind:value={comment}
           rows="3"
-          placeholder="Shared note recorded against each cascaded child"
+          placeholder={m.tktc_resolution_comment_placeholder()}
           class="w-full rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] p-2 text-sm"
         ></textarea>
       </div>
@@ -167,11 +174,11 @@
         onclick={() => (open = false)}
         disabled={submitting}
       >
-        Cancel
+        {m.tktc_cancel()}
       </Button>
       <Button type="button" disabled={submitting} onclick={submit}>
         {#if submitting}<Loader2 class="mr-1 h-3.5 w-3.5 animate-spin" />{/if}
-        Close ticket
+        {m.tktc_close_ticket()}
       </Button>
     </Dialog.Footer>
   </Dialog.Content>

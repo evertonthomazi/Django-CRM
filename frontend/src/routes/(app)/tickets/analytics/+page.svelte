@@ -1,4 +1,5 @@
 <script>
+  import * as m from '$lib/paraglide/messages';
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import { untrack } from 'svelte';
@@ -70,7 +71,7 @@
   }
 </script>
 
-<PageHeader title="Tickets Analytics">
+<PageHeader title={m.tkt_an_heading()}>
   {#snippet titleIcon()}
     <BarChart3 class="size-4" />
   {/snippet}
@@ -79,7 +80,7 @@
       href="/tickets"
       class="text-xs font-medium text-[var(--text-secondary)] hover:underline"
     >
-      ← Back to tickets
+      {m.tkt_an_back_to_tickets()}
     </a>
   {/snippet}
 </PageHeader>
@@ -90,7 +91,7 @@
     class="flex flex-wrap items-end gap-3 rounded-lg border border-[var(--border-default)] bg-[var(--surface-default)] p-4"
   >
     <div>
-      <Label for="from" class="text-xs">From</Label>
+      <Label for="from" class="text-xs">{m.tkt_an_from()}</Label>
       <Input
         id="from"
         type="date"
@@ -99,7 +100,7 @@
       />
     </div>
     <div>
-      <Label for="to" class="text-xs">To</Label>
+      <Label for="to" class="text-xs">{m.tkt_an_to()}</Label>
       <Input
         id="to"
         type="date"
@@ -108,46 +109,46 @@
       />
     </div>
     <div>
-      <Label for="priority" class="text-xs">Priority</Label>
+      <Label for="priority" class="text-xs">{m.tkt_an_priority()}</Label>
       <select
         id="priority"
         bind:value={filters.priority}
         class="h-8 rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] px-2 text-xs"
       >
-        <option value="">All</option>
+        <option value="">{m.tkt_an_all()}</option>
         {#each data.priorities as p (p)}
           <option value={p}>{p}</option>
         {/each}
       </select>
     </div>
     <div>
-      <Label for="agent" class="text-xs">Agent</Label>
+      <Label for="agent" class="text-xs">{m.tkt_an_agent()}</Label>
       <select
         id="agent"
         bind:value={filters.agent}
         class="h-8 rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] px-2 text-xs"
       >
-        <option value="">All</option>
+        <option value="">{m.tkt_an_all()}</option>
         {#each data.formOptions.users as u (u.id)}
           <option value={u.id}>{u.email}</option>
         {/each}
       </select>
     </div>
     <div>
-      <Label for="team" class="text-xs">Team</Label>
+      <Label for="team" class="text-xs">{m.tkt_an_team()}</Label>
       <select
         id="team"
         bind:value={filters.team}
         class="h-8 rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] px-2 text-xs"
       >
-        <option value="">All</option>
+        <option value="">{m.tkt_an_all()}</option>
         {#each data.formOptions.teams as t (t.id)}
           <option value={t.id}>{t.name}</option>
         {/each}
       </select>
     </div>
-    <Button size="sm" onclick={applyFilters}>Apply</Button>
-    <Button size="sm" variant="ghost" onclick={resetFilters}>Reset</Button>
+    <Button size="sm" onclick={applyFilters}>{m.tkt_an_apply()}</Button>
+    <Button size="sm" variant="ghost" onclick={resetFilters}>{m.tkt_an_reset()}</Button>
   </section>
 
   <!-- Tile grid -->
@@ -159,43 +160,43 @@
       <header class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <Clock class="size-4 text-[var(--color-primary-default)]" />
-          <h2 class="text-sm font-semibold">First Response Time</h2>
+          <h2 class="text-sm font-semibold">{m.tkt_an_frt_title()}</h2>
         </div>
         <a
           href={buildExportUrl('frt')}
           download
           class="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
-          <Download class="size-3" /> Export
+          <Download class="size-3" /> {m.tkt_an_export()}
         </a>
       </header>
       <div class="grid grid-cols-3 gap-2">
         <div>
-          <div class="text-xs text-[var(--text-secondary)]">Median</div>
+          <div class="text-xs text-[var(--text-secondary)]">{m.tkt_an_median()}</div>
           <div class="text-lg font-bold tabular-nums">
             {fmtHours(data.metrics.frt.median_hours)}
           </div>
         </div>
         <div>
-          <div class="text-xs text-[var(--text-secondary)]">p90</div>
+          <div class="text-xs text-[var(--text-secondary)]">{m.tkt_an_p90()}</div>
           <div class="text-lg font-bold tabular-nums">
             {fmtHours(data.metrics.frt.p90_hours)}
           </div>
         </div>
         <div>
-          <div class="text-xs text-[var(--text-secondary)]">Tickets</div>
+          <div class="text-xs text-[var(--text-secondary)]">{m.tkt_an_tickets()}</div>
           <div class="text-lg font-bold tabular-nums">{data.metrics.frt.count}</div>
         </div>
       </div>
       <Sparkline
         points={data.metrics.frt.series.map((s) => ({ x: s.bucket, y: s.median }))}
         format={fmtHours}
-        label="FRT median trend"
+        label={m.tkt_an_frt_trend()}
       />
       {#if data.metrics.frt.breach_count > 0}
         <div class="flex items-center gap-2 text-xs text-amber-700">
           <AlertTriangle class="size-3.5" />
-          {data.metrics.frt.breach_count} tickets breached the FRT SLA in this window.
+          {m.tkt_an_frt_breached({ count: data.metrics.frt.breach_count })}
         </div>
       {/if}
     </section>
@@ -207,31 +208,31 @@
       <header class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <Activity class="size-4 text-[var(--color-primary-default)]" />
-          <h2 class="text-sm font-semibold">Mean Time To Resolution</h2>
+          <h2 class="text-sm font-semibold">{m.tkt_an_mttr_title()}</h2>
         </div>
         <a
           href={buildExportUrl('mttr')}
           download
           class="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
-          <Download class="size-3" /> Export
+          <Download class="size-3" /> {m.tkt_an_export()}
         </a>
       </header>
       <div class="grid grid-cols-3 gap-2">
         <div>
-          <div class="text-xs text-[var(--text-secondary)]">Mean</div>
+          <div class="text-xs text-[var(--text-secondary)]">{m.tkt_an_mean()}</div>
           <div class="text-lg font-bold tabular-nums">
             {fmtHours(data.metrics.mttr.mean_hours)}
           </div>
         </div>
         <div>
-          <div class="text-xs text-[var(--text-secondary)]">Median</div>
+          <div class="text-xs text-[var(--text-secondary)]">{m.tkt_an_median()}</div>
           <div class="text-lg font-bold tabular-nums">
             {fmtHours(data.metrics.mttr.median_hours)}
           </div>
         </div>
         <div>
-          <div class="text-xs text-[var(--text-secondary)]">p90</div>
+          <div class="text-xs text-[var(--text-secondary)]">{m.tkt_an_p90()}</div>
           <div class="text-lg font-bold tabular-nums">
             {fmtHours(data.metrics.mttr.p90_hours)}
           </div>
@@ -253,17 +254,17 @@
       <header class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <LineChart class="size-4 text-[var(--color-primary-default)]" />
-          <h2 class="text-sm font-semibold">Backlog Over Time</h2>
+          <h2 class="text-sm font-semibold">{m.tkt_an_backlog_title()}</h2>
         </div>
       </header>
       <Sparkline
         points={data.metrics.backlog.series.map((s) => ({ x: s.date, y: s.open_count }))}
         format={(n) => Math.round(n).toString()}
-        label="Open backlog"
+        label={m.tkt_an_open_backlog()}
       />
       {#if data.metrics.backlog.series.some((s) => s.urgent_count > 0)}
         <div class="text-xs text-[var(--text-secondary)]">
-          Peak Urgent open: <span class="font-semibold text-red-600">
+          {m.tkt_an_peak_urgent()} <span class="font-semibold text-red-600">
             {Math.max(...data.metrics.backlog.series.map((s) => s.urgent_count))}
           </span>
         </div>
@@ -277,34 +278,34 @@
       <header class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <AlertTriangle class="size-4 text-[var(--color-primary-default)]" />
-          <h2 class="text-sm font-semibold">SLA Breach Rate</h2>
+          <h2 class="text-sm font-semibold">{m.tkt_an_sla_title()}</h2>
         </div>
         <a
           href={buildExportUrl('sla', 'frt_breach')}
           download
           class="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-          title="Export FRT-breach tickets"
+          title={m.tkt_an_export_frt_title()}
         >
-          <Download class="size-3" /> Export FRT breaches
+          <Download class="size-3" /> {m.tkt_an_export_frt_breaches()}
         </a>
       </header>
       <div class="grid grid-cols-2 gap-2">
         <div>
-          <div class="text-xs text-[var(--text-secondary)]">FRT breach rate</div>
+          <div class="text-xs text-[var(--text-secondary)]">{m.tkt_an_frt_breach_rate()}</div>
           <div class="text-lg font-bold tabular-nums">
             {fmtPercent(data.metrics.sla.frt_breach_rate)}
           </div>
           <div class="text-xs text-[var(--text-secondary)]">
-            {data.metrics.sla.frt_breach_count}/{data.metrics.sla.total} tickets
+            {m.tkt_an_breach_count({ count: data.metrics.sla.frt_breach_count, total: data.metrics.sla.total })}
           </div>
         </div>
         <div>
-          <div class="text-xs text-[var(--text-secondary)]">Resolution breach rate</div>
+          <div class="text-xs text-[var(--text-secondary)]">{m.tkt_an_resolution_breach_rate()}</div>
           <div class="text-lg font-bold tabular-nums">
             {fmtPercent(data.metrics.sla.resolution_breach_rate)}
           </div>
           <div class="text-xs text-[var(--text-secondary)]">
-            {data.metrics.sla.resolution_breach_count}/{data.metrics.sla.total} tickets
+            {m.tkt_an_breach_count({ count: data.metrics.sla.resolution_breach_count, total: data.metrics.sla.total })}
           </div>
         </div>
       </div>
@@ -325,22 +326,22 @@
     <header class="flex items-center justify-between">
       <div class="flex items-center gap-2">
         <Users class="size-4 text-[var(--color-primary-default)]" />
-        <h2 class="text-sm font-semibold">Per-Agent</h2>
+        <h2 class="text-sm font-semibold">{m.tkt_an_per_agent()}</h2>
       </div>
     </header>
     {#if data.metrics.agents.results.length === 0}
       <div class="p-3 text-center text-xs italic text-[var(--text-secondary)]">
-        No assigned tickets in this window.
+        {m.tkt_an_no_assigned()}
       </div>
     {:else}
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-[var(--border-default)] text-left text-xs text-[var(--text-secondary)]">
-            <th class="py-1.5 font-medium">Agent</th>
-            <th class="py-1.5 text-right font-medium">Handled</th>
-            <th class="py-1.5 text-right font-medium">Avg FRT</th>
-            <th class="py-1.5 text-right font-medium">Breach rate</th>
-            <th class="py-1.5 text-right font-medium">CSAT</th>
+            <th class="py-1.5 font-medium">{m.tkt_an_th_agent()}</th>
+            <th class="py-1.5 text-right font-medium">{m.tkt_an_th_handled()}</th>
+            <th class="py-1.5 text-right font-medium">{m.tkt_an_th_avg_frt()}</th>
+            <th class="py-1.5 text-right font-medium">{m.tkt_an_th_breach_rate()}</th>
+            <th class="py-1.5 text-right font-medium">{m.tkt_an_th_csat()}</th>
           </tr>
         </thead>
         <tbody>
@@ -362,8 +363,7 @@
         </tbody>
       </table>
       <p class="text-[10px] italic text-[var(--text-secondary)]">
-        CSAT averages each agent's responded surveys (1-5 stars) within the
-        active window. Tickets with no survey response are simply excluded.
+        {m.tkt_an_csat_footnote()}
       </p>
     {/if}
   </section>

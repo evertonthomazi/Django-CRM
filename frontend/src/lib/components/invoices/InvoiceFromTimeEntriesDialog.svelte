@@ -5,6 +5,7 @@
   import { Loader2 } from '@lucide/svelte';
   import { Button } from '$lib/components/ui/button/index.js';
   import * as Dialog from '$lib/components/ui/dialog/index.js';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * Picker that turns billable, unbilled, single-currency time entries into
@@ -100,7 +101,7 @@
   async function submit() {
     if (selectedIds.size === 0) return;
     if (selectionMixed) {
-      toast.error('Pick a single currency to invoice.');
+      toast.error(m.invc_toast_single_currency());
       return;
     }
     submitting = true;
@@ -115,11 +116,11 @@
       });
       if (!res.ok) {
         const e = await res.json().catch(() => ({}));
-        toast.error(e?.error || 'Failed to create invoice');
+        toast.error(e?.error || m.invc_toast_create_failed());
         return;
       }
       const body = await res.json();
-      toast.success(`Draft invoice ${body.invoice_number} created.`);
+      toast.success(m.invc_toast_draft_created({ number: body.invoice_number }));
       open = false;
       await goto(`/invoices/${body.invoice_id}`);
     } finally {
@@ -139,21 +140,20 @@
 <Dialog.Root bind:open onOpenChange={(v) => onOpenChange?.(v)}>
   <Dialog.Content class="sm:max-w-2xl">
     <Dialog.Header>
-      <Dialog.Title>Create invoice from time entries</Dialog.Title>
+      <Dialog.Title>{m.invc_dialog_title()}</Dialog.Title>
       <Dialog.Description>
-        Pick an account, then select billable, unbilled time entries. We'll
-        create a new draft invoice with one line per entry.
+        {m.invc_dialog_description()}
       </Dialog.Description>
     </Dialog.Header>
 
     <div class="space-y-3">
       <label class="space-y-1 text-sm">
-        <span class="font-medium">Account</span>
+        <span class="font-medium">{m.invc_label_account()}</span>
         <select
           bind:value={accountId}
           class="w-full rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] p-2 text-sm"
         >
-          <option value="" disabled>Select an account…</option>
+          <option value="" disabled>{m.invc_option_select_account()}</option>
           {#each accounts as a (a.id)}
             <option value={a.id}>{a.name}</option>
           {/each}
@@ -163,11 +163,11 @@
       {#if accountId}
         {#if loadingEntries}
           <div class="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-            <Loader2 class="h-3.5 w-3.5 animate-spin" /> Loading unbilled entries…
+            <Loader2 class="h-3.5 w-3.5 animate-spin" /> {m.invc_loading_entries()}
           </div>
         {:else if entries.length === 0}
           <p class="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm dark:border-amber-900/40 dark:bg-amber-900/20">
-            No unbilled, billable time entries on cases under this account.
+            {m.invc_empty_no_entries()}
           </p>
         {:else}
           {@const grouped = entries.reduce(
@@ -184,7 +184,7 @@
                     onclick={() => selectAllInCurrency(currency)}
                     class="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline"
                   >
-                    Select all in {currency}
+                    {m.invc_select_all_in_currency({ currency })}
                   </button>
                 </header>
                 <ul class="space-y-1.5 text-xs">
@@ -198,7 +198,7 @@
                       />
                       <div class="min-w-0 flex-1">
                         <p class="truncate">
-                          {e.description || 'Untitled session'}
+                          {e.description || m.invc_untitled_session()}
                         </p>
                         <p class="text-[10px] text-[var(--text-secondary)]">
                           {new Date(e.started_at).toLocaleString()} ·
@@ -216,7 +216,7 @@
 
         {#if selectionMixed}
           <p class="rounded-md border border-red-200 bg-red-50 p-2 text-xs text-red-800 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-200">
-            Selection contains multiple currencies. Pick entries from a single currency.
+            {m.invc_warning_mixed_currencies()}
           </p>
         {/if}
       {/if}
@@ -227,7 +227,7 @@
         type="button"
         variant="outline"
         onclick={() => (open = false)}
-        disabled={submitting}>Cancel</Button
+        disabled={submitting}>{m.invc_btn_cancel()}</Button
       >
       <Button
         type="button"
@@ -238,7 +238,7 @@
         onclick={submit}
       >
         {#if submitting}<Loader2 class="mr-1 h-3.5 w-3.5 animate-spin" />{/if}
-        Create draft ({selectedIds.size})
+        {m.invc_btn_create_draft({ count: selectedIds.size })}
       </Button>
     </Dialog.Footer>
   </Dialog.Content>

@@ -1,4 +1,5 @@
 <script>
+  import * as m from '$lib/paraglide/messages';
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import { enhance } from '$app/forms';
@@ -54,7 +55,7 @@
   onMount(() => {
     const from = page.url.searchParams.get('from');
     if (from) {
-      toast.success(`Merged from #${shortId(from)}`);
+      toast.success(m.tkt_detail_toast_merged_from({ id: shortId(from) }));
       const next = new URL(page.url);
       next.searchParams.delete('from');
       history.replaceState(null, '', next.pathname + next.search);
@@ -64,9 +65,7 @@
   /** @type {import('@sveltejs/kit').SubmitFunction} */
   function unmergeEnhance({ cancel }) {
     if (
-      !window.confirm(
-        'Unmerge this ticket? Comments, attachments, and emails moved during the merge will be moved back, and the ticket will be restored to its previous status.'
-      )
+      !window.confirm(m.tkt_detail_unmerge_confirm())
     ) {
       cancel();
       return;
@@ -74,16 +73,16 @@
     return async ({ result, update }) => {
       await update();
       if (result.type === 'success' && /** @type {any} */ (result.data)?.success) {
-        toast.success('Ticket unmerged');
+        toast.success(m.tkt_detail_toast_unmerged());
       } else if (result.type === 'failure') {
-        toast.error(/** @type {any} */ (result.data)?.error || 'Failed to unmerge');
+        toast.error(/** @type {any} */ (result.data)?.error || m.tkt_detail_toast_unmerge_failed());
       }
     };
   }
 </script>
 
 <svelte:head>
-  <title>{c.subject} - Ticket - BottleCRM</title>
+  <title>{m.tkt_detail_page_title({ subject: c.subject })}</title>
 </svelte:head>
 
 <div class="flex flex-col gap-4 p-4">
@@ -94,7 +93,7 @@
       class="inline-flex items-center gap-1 hover:text-[var(--text-primary)]"
     >
       <ChevronLeft class="h-4 w-4" />
-      Tickets
+      {m.tkt_detail_breadcrumb_tickets()}
     </button>
     <span>/</span>
     <span class="font-medium text-[var(--text-primary)]">{c.subject}</span>
@@ -107,13 +106,13 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="flex items-center gap-2">
           <GitMerge class="h-4 w-4" />
-          This ticket was merged into another. New replies should land on the primary.
+          {m.tkt_detail_merged_into_notice()}
         </span>
         <div class="flex flex-wrap items-center gap-2">
           <form method="POST" action="?/unmerge" use:enhance={unmergeEnhance}>
             <Button type="submit" variant="outline" size="sm" class="gap-1">
               <Unlink class="h-4 w-4" />
-              Unmerge
+              {m.tkt_detail_unmerge()}
             </Button>
           </form>
           <Button
@@ -121,7 +120,7 @@
             onclick={() => goto(`/tickets/${c.mergedInto}`)}
             class="gap-1"
           >
-            Open primary
+            {m.tkt_detail_open_primary()}
           </Button>
         </div>
       </div>
@@ -144,10 +143,10 @@
         class="gap-1"
         onclick={() => (mergeOpen = true)}
         disabled={c.status === 'Duplicate' || !!c.mergedInto}
-        title={c.mergedInto ? 'This ticket has already been merged' : 'Merge into another ticket'}
+        title={c.mergedInto ? m.tkt_detail_merge_already() : m.tkt_detail_merge_into()}
       >
         <GitMerge class="h-4 w-4" />
-        Merge
+        {m.tkt_detail_merge()}
       </Button>
       {#if c.childCount > 0 && c.status !== 'Closed'}
         <Button
@@ -155,9 +154,9 @@
           size="sm"
           class="gap-1"
           onclick={() => (cascadeOpen = true)}
-          title="Close this ticket and (optionally) cascade-close children"
+          title={m.tkt_detail_close_with_children_title()}
         >
-          Close with children
+          {m.tkt_detail_close_with_children()}
         </Button>
       {/if}
     </div>
@@ -169,7 +168,7 @@
     >
       <h3 class="mb-2 flex items-center gap-1 text-xs font-medium uppercase tracking-wide text-blue-800 dark:text-blue-200">
         <GitMerge class="h-3 w-3" />
-        Merged from
+        {m.tkt_detail_merged_from()}
       </h3>
       <ul class="space-y-1">
         {#each mergedFromTickets as m (m.id)}
@@ -190,10 +189,10 @@
                 variant="ghost"
                 size="sm"
                 class="h-7 gap-1 px-2 text-xs"
-                title="Move this duplicate's content back to its own ticket"
+                title={m.tkt_detail_unmerge_duplicate_title()}
               >
                 <Unlink class="h-3 w-3" />
-                Unmerge
+                {m.tkt_detail_unmerge()}
               </Button>
             </form>
           </li>
@@ -206,7 +205,7 @@
     <div class="space-y-6">
       {#if c.description}
         <section class="rounded-lg border border-[var(--border-default)] bg-[var(--surface-default)] p-4">
-          <h3 class="mb-2 text-sm font-medium text-[var(--text-secondary)]">Description</h3>
+          <h3 class="mb-2 text-sm font-medium text-[var(--text-secondary)]">{m.tkt_detail_description()}</h3>
           <p class="whitespace-pre-wrap text-sm text-[var(--text-primary)]">{c.description}</p>
         </section>
       {/if}
@@ -244,15 +243,15 @@
         <Tabs.List class="mb-3 grid w-full grid-cols-3 sm:w-[420px]">
           <Tabs.Trigger value="discussion" class="gap-2">
             <MessageSquare class="h-4 w-4" />
-            Discussion
+            {m.tkt_detail_tab_discussion()}
           </Tabs.Trigger>
           <Tabs.Trigger value="time" class="gap-2">
             <Clock class="h-4 w-4" />
-            Time
+            {m.tkt_detail_tab_time()}
           </Tabs.Trigger>
           <Tabs.Trigger value="activity" class="gap-2">
             <History class="h-4 w-4" />
-            Activity
+            {m.tkt_detail_tab_activity()}
           </Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content value="discussion" class="">

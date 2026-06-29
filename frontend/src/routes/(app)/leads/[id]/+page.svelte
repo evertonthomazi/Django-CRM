@@ -44,6 +44,7 @@
   } from '$lib/utils/table-helpers.js';
   import { INDUSTRIES } from '$lib/constants/lead-choices.js';
   import { getCountryName } from '$lib/constants/countries.js';
+  import * as m from '$lib/paraglide/messages';
 
   /** @type {{ data: { lead: any, comments: any[], attachments: any[], tags: any[], users: any[], commentPermission: boolean, customFieldDefinitions: any[], customFieldValues: Record<string, unknown> } }} */
   let { data } = $props();
@@ -73,7 +74,7 @@
       .join(' ')
       .trim() ||
       lead?.email ||
-      'Lead'
+      m.leads_detail_fallback_name()
   );
 
   const sourceLabel = $derived(
@@ -163,20 +164,20 @@
 </script>
 
 <svelte:head>
-  <title>{fullName} · BottleCRM</title>
+  <title>{m.leads_detail_page_title({ name: fullName })}</title>
 </svelte:head>
 
 <PageHeader
   title={fullName}
   subtitle={lead?.title || ''}
-  breadcrumb={[{ label: 'Leads', href: '/leads' }, { label: fullName }]}
+  breadcrumb={[{ label: m.leads_breadcrumb(), href: '/leads' }, { label: fullName }]}
 >
   {#snippet meta()}
     <div
       class="flex flex-wrap items-center gap-3 text-[12px] leading-none text-[color:var(--text-subtle)]"
     >
       {#if lead?.created_at || lead?.created_on}
-        <span>Created {formatRelativeDate(lead.created_at || lead.created_on)}</span>
+        <span>{m.leads_meta_created({ date: formatRelativeDate(lead.created_at || lead.created_on) })}</span>
       {/if}
       {#if lead?.company_name}
         <span>·</span>
@@ -204,25 +205,25 @@
   {#snippet actions()}
     <div class="flex items-center gap-1.5">
       {#if lead?.email}
-        <Button variant="ghost" size="icon" aria-label="Email" href="mailto:{lead.email}">
+        <Button variant="ghost" size="icon" aria-label={m.leads_action_email()} href="mailto:{lead.email}">
           <Mail class="size-4" />
         </Button>
       {/if}
       {#if lead?.phone}
-        <Button variant="ghost" size="icon" aria-label="Call" href="tel:{lead.phone}">
+        <Button variant="ghost" size="icon" aria-label={m.leads_action_call()} href="tel:{lead.phone}">
           <Phone class="size-4" />
         </Button>
       {/if}
-      <Button variant="ghost" size="icon" aria-label="More"><MoreHorizontal class="size-4" /></Button>
+      <Button variant="ghost" size="icon" aria-label={m.leads_action_more()}><MoreHorizontal class="size-4" /></Button>
       <Button
         variant="outline"
         size="sm"
         onclick={() => lead?.id && goto(`/leads/${lead.id}/edit`)}
       >
-        <Pencil class="mr-1.5 size-3.5" /> Edit
+        <Pencil class="mr-1.5 size-3.5" /> {m.leads_edit()}
       </Button>
       <Button variant="default" size="sm">
-        <ArrowRightCircle class="mr-1.5 size-3.5" /> Convert
+        <ArrowRightCircle class="mr-1.5 size-3.5" /> {m.leads_convert()}
       </Button>
     </div>
   {/snippet}
@@ -236,9 +237,9 @@
 <!-- Tabs -->
 <Tabs.Root bind:value={tab} class="px-7 md:px-8">
   <Tabs.List class="">
-    <Tabs.Trigger class="" value="overview">Overview</Tabs.Trigger>
+    <Tabs.Trigger class="" value="overview">{m.leads_tab_overview()}</Tabs.Trigger>
     <Tabs.Trigger class="" value="activity">
-      Activity
+      {m.leads_tab_activity()}
       <span
         class="ml-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[color:var(--bg-elevated)] px-1 text-[10px] tabular-nums text-[color:var(--text-subtle)]"
       >
@@ -246,7 +247,7 @@
       </span>
     </Tabs.Trigger>
     <Tabs.Trigger class="" value="files">
-      Files
+      {m.leads_tab_files()}
       <span
         class="ml-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[color:var(--bg-elevated)] px-1 text-[10px] tabular-nums text-[color:var(--text-subtle)]"
       >
@@ -260,13 +261,13 @@
       <!-- Main column -->
       <div class="flex flex-col gap-6">
         <!-- About card -->
-        <SectionCard title="About">
+        <SectionCard title={m.leads_section_about()}>
             {#if lead?.description}
               <p class="text-[13px] leading-[1.6] whitespace-pre-wrap text-[color:var(--text-muted)]">
                 {lead.description}
               </p>
             {:else}
-              <p class="text-[12px] italic text-[color:var(--text-subtle)]">No description.</p>
+              <p class="text-[12px] italic text-[color:var(--text-subtle)]">{m.leads_no_description()}</p>
             {/if}
           </SectionCard>
 
@@ -276,17 +277,17 @@
             target="Lead"
             definitions={customFieldDefinitions}
             values={customFieldValues}
-            title="Custom Fields"
+            title={m.leads_section_custom_fields()}
           />
         {/if}
 
         <!-- Deal card -->
         {#if hasDeal}
-          <SectionCard title="Deal">
+          <SectionCard title={m.leads_section_deal()}>
               <dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-[12px] sm:grid-cols-3">
                 <div class="flex flex-col gap-1">
                   <dt class="flex items-center gap-1 text-[11px] text-[color:var(--text-subtle)]">
-                    <DollarSign class="size-3" /> Deal Value
+                    <DollarSign class="size-3" /> {m.leads_field_deal_value()}
                   </dt>
                   <dd class="text-[15px] font-medium tabular-nums text-[color:var(--text)]">
                     {lead?.opportunity_amount != null
@@ -296,7 +297,7 @@
                 </div>
                 <div class="flex flex-col gap-1">
                   <dt class="flex items-center gap-1 text-[11px] text-[color:var(--text-subtle)]">
-                    <Target class="size-3" /> Probability
+                    <Target class="size-3" /> {m.leads_field_probability()}
                   </dt>
                   <dd class="text-[color:var(--text)]">
                     {#if probability !== null}
@@ -318,7 +319,7 @@
                 </div>
                 <div class="flex flex-col gap-1">
                   <dt class="flex items-center gap-1 text-[11px] text-[color:var(--text-subtle)]">
-                    <Calendar class="size-3" /> Close Date
+                    <Calendar class="size-3" /> {m.leads_field_close_date()}
                   </dt>
                   <dd class="text-[13px] text-[color:var(--text)]">
                     {lead?.close_date ? formatDate(lead.close_date) : '—'}
@@ -330,7 +331,7 @@
 
         <!-- Contact info card -->
         {#if hasContactLinks}
-          <SectionCard title="Contact">
+          <SectionCard title={m.leads_section_contact()}>
               <dl class="grid grid-cols-1 gap-y-3 text-[12px] sm:grid-cols-2">
                 {#if lead?.email}
                   <div class="flex items-start gap-2">
@@ -339,7 +340,7 @@
                       aria-hidden="true"
                     />
                     <div class="flex min-w-0 flex-col">
-                      <dt class="text-[11px] text-[color:var(--text-subtle)]">Email</dt>
+                      <dt class="text-[11px] text-[color:var(--text-subtle)]">{m.leads_field_email()}</dt>
                       <dd>
                         <a
                           href="mailto:{lead.email}"
@@ -358,7 +359,7 @@
                       aria-hidden="true"
                     />
                     <div class="flex min-w-0 flex-col">
-                      <dt class="text-[11px] text-[color:var(--text-subtle)]">Phone</dt>
+                      <dt class="text-[11px] text-[color:var(--text-subtle)]">{m.leads_field_phone()}</dt>
                       <dd>
                         <a
                           href="tel:{lead.phone}"
@@ -377,7 +378,7 @@
                       aria-hidden="true"
                     />
                     <div class="flex min-w-0 flex-col">
-                      <dt class="text-[11px] text-[color:var(--text-subtle)]">Job Title</dt>
+                      <dt class="text-[11px] text-[color:var(--text-subtle)]">{m.leads_field_job_title()}</dt>
                       <dd class="truncate text-[color:var(--text)]">{lead.job_title}</dd>
                     </div>
                   </div>
@@ -389,7 +390,7 @@
                       aria-hidden="true"
                     />
                     <div class="flex min-w-0 flex-col">
-                      <dt class="text-[11px] text-[color:var(--text-subtle)]">Website</dt>
+                      <dt class="text-[11px] text-[color:var(--text-subtle)]">{m.leads_field_website()}</dt>
                       <dd>
                         <a
                           href={normalizeUrl(lead.website)}
@@ -411,7 +412,7 @@
                       aria-hidden="true"
                     />
                     <div class="flex min-w-0 flex-col">
-                      <dt class="text-[11px] text-[color:var(--text-subtle)]">LinkedIn</dt>
+                      <dt class="text-[11px] text-[color:var(--text-subtle)]">{m.leads_field_linkedin()}</dt>
                       <dd>
                         <a
                           href={normalizeUrl(lead.linkedin_url)}
@@ -432,7 +433,7 @@
 
         <!-- Address card -->
         {#if hasAddress}
-          <SectionCard title="Address">
+          <SectionCard title={m.leads_section_address()}>
               <div class="flex items-start gap-2 text-[12px]">
                 <MapPin
                   class="mt-0.5 size-3.5 shrink-0 text-[color:var(--text-subtle)]"
@@ -448,7 +449,7 @@
         {/if}
 
         <!-- Activity timeline card -->
-        <SectionCard title="Activity" class="px-4 py-2">
+        <SectionCard title={m.leads_section_activity()} class="px-4 py-2">
             <Timeline isEmpty={timelineItems.length === 0}>
               {#each timelineItems as item (item.id)}
                 {#if item.kind === 'comment'}
@@ -459,15 +460,15 @@
                   >
                     {#snippet icon()}<MessageSquare class="size-3.5" />{/snippet}
                     {#snippet text()}
-                      <strong>{item.payload.commented_by_user || 'Someone'}</strong> commented
+                      <strong>{item.payload.commented_by_user || m.leads_someone()}</strong> {m.leads_timeline_commented()}
                     {/snippet}
                   </TimelineItem>
                 {:else if item.kind === 'attachment'}
                   <TimelineItem time={item.ts ? formatRelativeDate(item.ts) : ''}>
                     {#snippet icon()}<Paperclip class="size-3.5" />{/snippet}
                     {#snippet text()}
-                      <strong>{item.payload.created_by_user || 'Someone'}</strong> uploaded
-                      <strong>{item.payload.file_name || 'a file'}</strong>
+                      <strong>{item.payload.created_by_user || m.leads_someone()}</strong> {m.leads_timeline_uploaded()}
+                      <strong>{item.payload.file_name || m.leads_a_file()}</strong>
                     {/snippet}
                   </TimelineItem>
                 {:else}
@@ -476,7 +477,7 @@
                     time={item.ts ? formatRelativeDate(item.ts) : ''}
                   >
                     {#snippet icon()}<Calendar class="size-3.5" />{/snippet}
-                    {#snippet text()}Lead created{/snippet}
+                    {#snippet text()}{m.leads_timeline_created()}{/snippet}
                   </TimelineItem>
                 {/if}
               {/each}
@@ -486,10 +487,10 @@
 
       <!-- Right rail -->
       <div class="flex flex-col gap-6">
-        <SectionCard title="Details">
+        <SectionCard title={m.leads_section_details()}>
             <dl class="grid grid-cols-1 gap-y-3 text-[12px]">
               <div class="flex items-baseline justify-between gap-3">
-                <dt class="text-[color:var(--text-subtle)]">Status</dt>
+                <dt class="text-[color:var(--text-subtle)]">{m.leads_field_status()}</dt>
                 <dd>
                   {#if normalizedStatus}
                     <Badge
@@ -504,7 +505,7 @@
                 </dd>
               </div>
               <div class="flex items-baseline justify-between gap-3">
-                <dt class="text-[color:var(--text-subtle)]">Rating</dt>
+                <dt class="text-[color:var(--text-subtle)]">{m.leads_field_rating()}</dt>
                 <dd>
                   {#if normalizedRating}
                     <Badge
@@ -520,31 +521,31 @@
                 </dd>
               </div>
               <div class="flex items-baseline justify-between gap-3">
-                <dt class="text-[color:var(--text-subtle)]">Source</dt>
+                <dt class="text-[color:var(--text-subtle)]">{m.leads_field_source()}</dt>
                 <dd class="truncate text-right text-[color:var(--text-muted)]">
                   {sourceLabel || '—'}
                 </dd>
               </div>
               <div class="flex items-baseline justify-between gap-3">
-                <dt class="text-[color:var(--text-subtle)]">Industry</dt>
+                <dt class="text-[color:var(--text-subtle)]">{m.leads_field_industry()}</dt>
                 <dd class="truncate text-right text-[color:var(--text-muted)]">
                   {industryLabel || '—'}
                 </dd>
               </div>
               <div class="flex items-baseline justify-between gap-3">
-                <dt class="text-[color:var(--text-subtle)]">Company</dt>
+                <dt class="text-[color:var(--text-subtle)]">{m.leads_field_company()}</dt>
                 <dd class="truncate text-right text-[color:var(--text-muted)]">
                   {lead?.company_name || '—'}
                 </dd>
               </div>
               <div class="flex items-baseline justify-between gap-3">
-                <dt class="text-[color:var(--text-subtle)]">Created by</dt>
+                <dt class="text-[color:var(--text-subtle)]">{m.leads_field_created_by()}</dt>
                 <dd class="truncate text-right text-[color:var(--text-muted)]">
                   {lead?.created_by?.email || '—'}
                 </dd>
               </div>
               <div class="flex items-baseline justify-between gap-3">
-                <dt class="text-[color:var(--text-subtle)]">Updated</dt>
+                <dt class="text-[color:var(--text-subtle)]">{m.leads_field_updated()}</dt>
                 <dd class="truncate text-right text-[color:var(--text-muted)]">
                   {lead?.updated_at ? formatRelativeDate(lead.updated_at) : '—'}
                 </dd>
@@ -553,14 +554,14 @@
           </SectionCard>
 
         <!-- People -->
-        <SectionCard title="People">
+        <SectionCard title={m.leads_section_people()}>
             <div class="flex flex-col gap-3 text-[12px]">
               <div>
                 <div class="mb-1.5 flex items-center gap-1 text-[11px] text-[color:var(--text-subtle)]">
-                  <UserCheck class="size-3" /> Assigned to
+                  <UserCheck class="size-3" /> {m.leads_assigned_to()}
                 </div>
                 {#if assignedUsers.length === 0}
-                  <p class="italic text-[color:var(--text-subtle)]">Unassigned</p>
+                  <p class="italic text-[color:var(--text-subtle)]">{m.leads_unassigned()}</p>
                 {:else}
                   <ul class="flex flex-col gap-1.5">
                     {#each assignedUsers as user (user.id)}
@@ -581,7 +582,7 @@
                   <div
                     class="mb-1.5 flex items-center gap-1 text-[11px] text-[color:var(--text-subtle)]"
                   >
-                    <Users class="size-3" /> Teams
+                    <Users class="size-3" /> {m.leads_field_teams()}
                   </div>
                   <div class="flex flex-wrap gap-1.5">
                     {#each teams as team (team.id)}
@@ -600,11 +601,11 @@
 
         <!-- Dates -->
         {#if lead?.last_contacted || lead?.next_follow_up}
-          <SectionCard title="Dates">
+          <SectionCard title={m.leads_section_dates()}>
               <dl class="grid grid-cols-1 gap-y-3 text-[12px]">
                 {#if lead?.last_contacted}
                   <div class="flex items-baseline justify-between gap-3">
-                    <dt class="text-[color:var(--text-subtle)]">Last contact</dt>
+                    <dt class="text-[color:var(--text-subtle)]">{m.leads_last_contact()}</dt>
                     <dd
                       class="truncate text-right text-[color:var(--text-muted)]"
                       title={formatDate(lead.last_contacted)}
@@ -615,7 +616,7 @@
                 {/if}
                 {#if lead?.next_follow_up}
                   <div class="flex items-baseline justify-between gap-3">
-                    <dt class="text-[color:var(--text-subtle)]">Next follow-up</dt>
+                    <dt class="text-[color:var(--text-subtle)]">{m.leads_next_follow_up()}</dt>
                     <dd
                       class="truncate text-right text-[color:var(--text-muted)]"
                       title={formatDate(lead.next_follow_up)}
@@ -628,9 +629,9 @@
             </SectionCard>
         {/if}
 
-        <SectionCard title="Tags">
+        <SectionCard title={m.leads_field_tags()}>
             {#if tags.length === 0}
-              <p class="text-[12px] italic text-[color:var(--text-subtle)]">No tags.</p>
+              <p class="text-[12px] italic text-[color:var(--text-subtle)]">{m.leads_no_tags()}</p>
             {:else}
               <div class="flex flex-wrap gap-1.5">
                 {#each tags as tag, i (tag.id ?? tag.slug ?? tag.name ?? i)}
@@ -650,7 +651,7 @@
 
   <Tabs.Content class="" value="activity">
     <div class="pt-4 pb-8">
-      <SectionCard title="All activity" class="px-4 py-2">
+      <SectionCard title={m.leads_section_all_activity()} class="px-4 py-2">
           <Timeline isEmpty={timelineItems.length === 0}>
             {#each timelineItems as item (item.id)}
               {#if item.kind === 'comment'}
@@ -661,19 +662,19 @@
                 >
                   {#snippet icon()}<MessageSquare class="size-3.5" />{/snippet}
                   {#snippet text()}<strong
-                      >{item.payload.commented_by_user || 'Someone'}</strong
-                    > commented{/snippet}
+                      >{item.payload.commented_by_user || m.leads_someone()}</strong
+                    > {m.leads_timeline_commented()}{/snippet}
                 </TimelineItem>
               {:else if item.kind === 'attachment'}
                 <TimelineItem time={item.ts ? formatRelativeDate(item.ts) : ''}>
                   {#snippet icon()}<Paperclip class="size-3.5" />{/snippet}
-                  {#snippet text()}<strong>{item.payload.created_by_user || 'Someone'}</strong>
-                    uploaded <strong>{item.payload.file_name || 'a file'}</strong>{/snippet}
+                  {#snippet text()}<strong>{item.payload.created_by_user || m.leads_someone()}</strong>
+                    {m.leads_timeline_uploaded()} <strong>{item.payload.file_name || m.leads_a_file()}</strong>{/snippet}
                 </TimelineItem>
               {:else}
                 <TimelineItem variant="success" time={item.ts ? formatRelativeDate(item.ts) : ''}>
                   {#snippet icon()}<Calendar class="size-3.5" />{/snippet}
-                  {#snippet text()}Lead created{/snippet}
+                  {#snippet text()}{m.leads_timeline_created()}{/snippet}
                 </TimelineItem>
               {/if}
             {/each}
@@ -684,16 +685,16 @@
 
   <Tabs.Content class="" value="files">
     <div class="pt-4 pb-8">
-      <SectionCard title="Files">
+      <SectionCard title={m.leads_tab_files()}>
           {#if attachments.length === 0}
-            <p class="text-[12px] italic text-[color:var(--text-subtle)]">No files uploaded.</p>
+            <p class="text-[12px] italic text-[color:var(--text-subtle)]">{m.leads_no_files()}</p>
           {:else}
             <ul class="flex flex-col divide-y divide-[color:var(--border-faint)]">
               {#each attachments as a (a.id)}
                 <li class="flex items-center gap-3 py-2.5 text-[12px]">
                   <Paperclip class="size-3.5 shrink-0 text-[color:var(--text-subtle)]" />
                   <span class="flex-1 truncate text-[color:var(--text)]">
-                    {a.file_name || 'File'}
+                    {a.file_name || m.leads_file()}
                   </span>
                   <span class="text-[11px] text-[color:var(--text-subtle)]">
                     {a.created_on ? formatRelativeDate(a.created_on) : ''}

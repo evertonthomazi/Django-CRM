@@ -53,6 +53,8 @@
     KeyRound
   } from '@lucide/svelte';
   import { Bell } from '$lib/components/notifications/index.js';
+  import * as m from '$lib/paraglide/messages';
+  import { setLocale, getLocale } from '$lib/paraglide/runtime';
 
   /**
    * @typedef {Object} Props
@@ -176,56 +178,56 @@
 
   // Five-section IA per spec §4
   const workspaceItems = [
-    { href: '/', label: 'Home', icon: Home, type: 'link', preload: 'off', count: undefined },
-    { href: '/leads', label: 'Pipeline', icon: Activity, type: 'link', preload: 'off', count: undefined }
+    { href: '/', label: m.nav_home(), icon: Home, type: 'link', preload: 'off', count: undefined },
+    { href: '/leads', label: m.nav_pipeline(), icon: Activity, type: 'link', preload: 'off', count: undefined }
   ];
 
   const recordsItems = [
-    { href: '/leads', label: 'Leads', icon: Target, type: 'link', preload: 'off', count: undefined },
-    { href: '/contacts', label: 'Contacts', icon: Users, type: 'link', preload: 'off', count: undefined },
-    { href: '/accounts', label: 'Accounts', icon: Building, type: 'link', preload: 'off', count: undefined },
-    { href: '/opportunities', label: 'Deals', icon: Sparkles, type: 'link', preload: 'off', count: undefined }
+    { href: '/leads', label: m.nav_leads(), icon: Target, type: 'link', preload: 'off', count: undefined },
+    { href: '/contacts', label: m.nav_contacts(), icon: Users, type: 'link', preload: 'off', count: undefined },
+    { href: '/accounts', label: m.nav_accounts(), icon: Building, type: 'link', preload: 'off', count: undefined },
+    { href: '/opportunities', label: m.nav_deals(), icon: Sparkles, type: 'link', preload: 'off', count: undefined }
   ];
 
   const workItems = [
     {
       key: 'tickets',
-      label: 'Tickets',
+      label: m.nav_tickets(),
       icon: Briefcase,
       type: 'dropdown',
       count: undefined,
       children: [
-        { href: '/tickets', label: 'All tickets', icon: Briefcase, preload: 'off', count: undefined },
-        { href: '/tickets/approvals', label: 'Approvals', icon: ShieldCheck, preload: 'off', count: undefined },
-        { href: '/tickets/analytics', label: 'Analytics', icon: BarChart3, preload: 'off', count: undefined },
-        { href: '/solutions', label: 'Knowledge base', icon: BookOpen, preload: 'off', count: undefined }
+        { href: '/tickets', label: m.nav_all_tickets(), icon: Briefcase, preload: 'off', count: undefined },
+        { href: '/tickets/approvals', label: m.nav_approvals(), icon: ShieldCheck, preload: 'off', count: undefined },
+        { href: '/tickets/analytics', label: m.nav_analytics(), icon: BarChart3, preload: 'off', count: undefined },
+        { href: '/solutions', label: m.nav_knowledge_base(), icon: BookOpen, preload: 'off', count: undefined }
       ]
     },
-    { href: '/tasks', label: 'Tasks', icon: CheckSquare, type: 'link', preload: 'off', count: undefined },
-    { href: '/timesheet', label: 'Timesheet', icon: Clock, type: 'link', preload: 'off', count: undefined },
-    { href: '/goals', label: 'Goals', icon: Trophy, type: 'link', preload: 'off', count: undefined }
+    { href: '/tasks', label: m.nav_tasks(), icon: CheckSquare, type: 'link', preload: 'off', count: undefined },
+    { href: '/timesheet', label: m.nav_timesheet(), icon: Clock, type: 'link', preload: 'off', count: undefined },
+    { href: '/goals', label: m.nav_goals(), icon: Trophy, type: 'link', preload: 'off', count: undefined }
   ];
 
   const revenueItems = [
     {
       key: 'invoices',
-      label: 'Invoices',
+      label: m.nav_invoices(),
       icon: FileText,
       type: 'dropdown',
       count: undefined,
       children: [
-        { href: '/invoices', label: 'All Invoices', icon: FileText, preload: 'off', count: undefined },
-        { href: '/invoices/estimates', label: 'Estimates', icon: FileEdit, preload: 'off', count: undefined },
-        { href: '/invoices/products', label: 'Products', icon: Package, preload: 'off', count: undefined },
-        { href: '/invoices/recurring', label: 'Recurring', icon: RefreshCw, preload: 'off', count: undefined },
-        { href: '/invoices/templates', label: 'Templates', icon: FileCode, preload: 'off', count: undefined },
-        { href: '/invoices/reports', label: 'Reports', icon: BarChart3, preload: 'off', count: undefined }
+        { href: '/invoices', label: m.nav_all_invoices(), icon: FileText, preload: 'off', count: undefined },
+        { href: '/invoices/estimates', label: m.nav_estimates(), icon: FileEdit, preload: 'off', count: undefined },
+        { href: '/invoices/products', label: m.nav_products(), icon: Package, preload: 'off', count: undefined },
+        { href: '/invoices/recurring', label: m.nav_recurring(), icon: RefreshCw, preload: 'off', count: undefined },
+        { href: '/invoices/templates', label: m.nav_templates(), icon: FileCode, preload: 'off', count: undefined },
+        { href: '/invoices/reports', label: m.nav_reports(), icon: BarChart3, preload: 'off', count: undefined }
       ]
     }
   ];
 
   const supportItems = [
-    { href: '/support', label: 'Help desk', icon: HelpCircle, type: 'link', preload: 'off', count: undefined }
+    { href: '/support', label: m.nav_help_desk(), icon: HelpCircle, type: 'link', preload: 'off', count: undefined }
   ];
 
   // Combine for the auto-open-on-active effect (which scans dropdown items)
@@ -299,7 +301,7 @@
       <Sidebar.GroupLabel
         class="mb-1 h-auto px-3 text-[10px] font-semibold leading-none text-[color:var(--sidebar-subtle)] [font-variant:small-caps] [text-transform:lowercase] group-data-[collapsible=icon]:hidden"
       >
-        Workspace
+        {m.nav_section_workspace()}
       </Sidebar.GroupLabel>
       <Sidebar.GroupContent>
         <Sidebar.Menu class="space-y-px">
@@ -442,7 +444,7 @@
       <Sidebar.GroupLabel
         class="mb-1 h-auto px-3 text-[10px] font-semibold leading-none text-[color:var(--sidebar-subtle)] [font-variant:small-caps] [text-transform:lowercase] group-data-[collapsible=icon]:hidden"
       >
-        Records
+        {m.nav_section_records()}
       </Sidebar.GroupLabel>
       <Sidebar.GroupContent>
         <Sidebar.Menu class="space-y-px">
@@ -585,7 +587,7 @@
       <Sidebar.GroupLabel
         class="mb-1 h-auto px-3 text-[10px] font-semibold leading-none text-[color:var(--sidebar-subtle)] [font-variant:small-caps] [text-transform:lowercase] group-data-[collapsible=icon]:hidden"
       >
-        Work
+        {m.nav_section_work()}
       </Sidebar.GroupLabel>
       <Sidebar.GroupContent>
         <Sidebar.Menu class="space-y-px">
@@ -728,7 +730,7 @@
       <Sidebar.GroupLabel
         class="mb-1 h-auto px-3 text-[10px] font-semibold leading-none text-[color:var(--sidebar-subtle)] [font-variant:small-caps] [text-transform:lowercase] group-data-[collapsible=icon]:hidden"
       >
-        Revenue
+        {m.nav_section_revenue()}
       </Sidebar.GroupLabel>
       <Sidebar.GroupContent>
         <Sidebar.Menu class="space-y-px">
@@ -871,7 +873,7 @@
       <Sidebar.GroupLabel
         class="mb-1 h-auto px-3 text-[10px] font-semibold leading-none text-[color:var(--sidebar-subtle)] [font-variant:small-caps] [text-transform:lowercase] group-data-[collapsible=icon]:hidden"
       >
-        Support
+        {m.nav_section_support()}
       </Sidebar.GroupLabel>
       <Sidebar.GroupContent>
         <Sidebar.Menu class="space-y-px">
@@ -1066,6 +1068,31 @@
             </button>
           {/snippet}
         </Sidebar.MenuButton>
+      </Sidebar.MenuItem>
+
+      <!-- Language switcher (EN / PT-BR) -->
+      <Sidebar.MenuItem class="group-data-[collapsible=icon]:hidden">
+        <div class="flex items-center gap-1 px-2 py-1.5">
+          <span class="mr-1 text-[10px] font-semibold uppercase tracking-wider text-[color:var(--sidebar-subtle)]">
+            {m.lang_switch_label()}
+          </span>
+          <button
+            onclick={() => setLocale('en')}
+            class="rounded-md px-2 py-1 text-[11px] font-medium transition-colors {getLocale() === 'en'
+              ? 'bg-[#ff7a59]/10 text-[#ff7a59]'
+              : 'text-[color:var(--sidebar-muted)] hover:bg-[color:var(--sidebar-accent)] hover:text-[color:var(--sidebar-foreground)]'}"
+          >
+            {m.lang_english()}
+          </button>
+          <button
+            onclick={() => setLocale('pt-br')}
+            class="rounded-md px-2 py-1 text-[11px] font-medium transition-colors {getLocale() === 'pt-br'
+              ? 'bg-[#ff7a59]/10 text-[#ff7a59]'
+              : 'text-[color:var(--sidebar-muted)] hover:bg-[color:var(--sidebar-accent)] hover:text-[color:var(--sidebar-foreground)]'}"
+          >
+            {m.lang_portuguese()}
+          </button>
+        </div>
       </Sidebar.MenuItem>
 
       <!-- User Menu - HubSpot Style -->

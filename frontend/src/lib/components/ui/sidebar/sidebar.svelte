@@ -3,6 +3,7 @@
   import { cn } from '$lib/utils.js';
   import { SIDEBAR_WIDTH_MOBILE } from './constants.js';
   import { useSidebar } from './context.svelte.js';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @type {{
@@ -50,8 +51,8 @@
       {side}
     >
       <Sheet.Header class="sr-only">
-        <Sheet.Title>Sidebar</Sheet.Title>
-        <Sheet.Description>Displays the mobile sidebar.</Sheet.Description>
+        <Sheet.Title>{m.uic_sidebar_title()}</Sheet.Title>
+        <Sheet.Description>{m.uic_sidebar_description()}</Sheet.Description>
       </Sheet.Header>
       <div class="flex h-full w-full flex-col">
         {@render children?.()}

@@ -8,6 +8,7 @@
   import { formatRelativeDate, getInitials } from '$lib/utils/formatting.js';
   import * as api from '$lib/api.js';
   import MentionBody from './MentionBody.svelte';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @type {{
@@ -84,7 +85,7 @@
   // Get commenter display name from email
   function getCommenterName(comment) {
     const email = comment.commented_by?.user_details?.email;
-    if (!email) return 'Unknown';
+    if (!email) return m.uic_comment_unknown();
     // Extract name from email (before @)
     return email.split('@')[0].replace(/[._]/g, ' ');
   }
@@ -142,13 +143,13 @@
         comments = comments.map((c) => (c.id === tempId ? { ...result, comment: commentText } : c));
       }
 
-      toast.success('Comment added');
+      toast.success(m.uic_comment_added());
     } catch (err) {
       // Revert on error
       comments = comments.filter((c) => c.id !== tempId);
       newComment = commentText; // Restore the text
       console.error('Failed to add comment:', err);
-      toast.error(err?.message || 'Failed to add comment');
+      toast.error(err?.message || m.uic_comment_add_failed());
     } finally {
       isSubmitting = false;
     }
@@ -177,12 +178,12 @@
     try {
       const apiModule = getApiModule();
       await apiModule.deleteComment(commentId);
-      toast.success('Comment deleted');
+      toast.success(m.uic_comment_deleted());
     } catch (err) {
       // Revert on error
       comments = originalComments;
       console.error('Failed to delete comment:', err);
-      toast.error(err?.message || 'Failed to delete comment');
+      toast.error(err?.message || m.uic_comment_delete_failed());
     } finally {
       deletingCommentId = null;
       commentToDelete = null;
@@ -294,7 +295,7 @@
   <div class="flex items-center justify-between">
     <div class="flex items-center gap-2 text-sm font-medium text-gray-600 dark:text-gray-400">
       <MessageSquare class="h-4 w-4" />
-      <span>Comments</span>
+      <span>{m.uic_comment_heading()}</span>
       {#if comments.length > 0}
         <span
           class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-400"
@@ -313,8 +314,8 @@
           bind:ref={textareaEl}
           bind:value={newComment}
           placeholder={mentionCandidates.length
-            ? 'Write a comment… type @ to mention'
-            : 'Write a comment...'}
+            ? m.uic_comment_placeholder_mention()
+            : m.uic_comment_placeholder()}
           onkeydown={handleKeyDown}
           oninput={handleInput}
           class="min-h-[80px] resize-none pr-4 pb-8"
@@ -348,13 +349,13 @@
         <div class="absolute right-3 bottom-2 left-3 flex items-center justify-between">
           <span class="text-[10px] text-gray-400 dark:text-gray-500">
             {#if newComment.trim()}
-              Press <kbd
+              {m.uic_comment_press()} <kbd
                 class="rounded border border-gray-200 bg-gray-50 px-1 py-0.5 text-[10px] font-medium dark:border-gray-700 dark:bg-gray-800"
                 >Ctrl</kbd
               >+<kbd
                 class="rounded border border-gray-200 bg-gray-50 px-1 py-0.5 text-[10px] font-medium dark:border-gray-700 dark:bg-gray-800"
                 >Enter</kbd
-              > to send
+              > {m.uic_comment_to_send()}
             {/if}
           </span>
           <Button
@@ -368,7 +369,7 @@
             {:else}
               <Send class="h-3 w-3" />
             {/if}
-            Send
+            {m.uic_comment_send()}
           </Button>
         </div>
       </div>
@@ -385,8 +386,8 @@
       >
         <MessageSquare class="h-5 w-5 text-gray-400 dark:text-gray-600" />
       </div>
-      <p class="mt-3 text-sm font-medium text-gray-500 dark:text-gray-400">No comments yet</p>
-      <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">Be the first to comment</p>
+      <p class="mt-3 text-sm font-medium text-gray-500 dark:text-gray-400">{m.uic_comment_empty()}</p>
+      <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">{m.uic_comment_empty_hint()}</p>
     </div>
   {:else}
     <div class="space-y-1">
@@ -427,7 +428,7 @@
                 onclick={() => confirmDelete(comment)}
                 class="absolute top-2 right-2 rounded-md p-1.5 text-gray-400 opacity-0 transition-all group-hover:opacity-100 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/50 dark:hover:text-red-400"
                 disabled={deletingCommentId === comment.id}
-                title="Delete comment"
+                title={m.uic_comment_delete_title()}
               >
                 {#if deletingCommentId === comment.id}
                   <Loader2 class="h-4 w-4 animate-spin" />
@@ -450,10 +451,12 @@
       >
         {#if showAllComments}
           <ChevronUp class="h-4 w-4" />
-          Show less
+          {m.uic_comment_show_less()}
         {:else}
           <ChevronDown class="h-4 w-4" />
-          View all {comments.length} comments
+          {comments.length === 1
+            ? m.uic_comment_view_all_one({ count: comments.length })
+            : m.uic_comment_view_all_other({ count: comments.length })}
         {/if}
       </button>
     {/if}
@@ -464,18 +467,18 @@
 <AlertDialog.Root bind:open={deleteDialogOpen}>
   <AlertDialog.Content>
     <AlertDialog.Header>
-      <AlertDialog.Title>Delete comment</AlertDialog.Title>
+      <AlertDialog.Title>{m.uic_comment_delete_dialog_title()}</AlertDialog.Title>
       <AlertDialog.Description>
-        Are you sure you want to delete this comment? This action cannot be undone.
+        {m.uic_comment_delete_dialog_desc()}
       </AlertDialog.Description>
     </AlertDialog.Header>
     <AlertDialog.Footer>
-      <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+      <AlertDialog.Cancel>{m.uic_comment_cancel()}</AlertDialog.Cancel>
       <AlertDialog.Action
         onclick={handleDeleteComment}
         class="bg-red-600 text-white hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-700"
       >
-        Delete
+        {m.uic_comment_delete()}
       </AlertDialog.Action>
     </AlertDialog.Footer>
   </AlertDialog.Content>

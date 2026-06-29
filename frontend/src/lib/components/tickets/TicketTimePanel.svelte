@@ -13,6 +13,7 @@
   } from '@lucide/svelte';
   import { Button } from '$lib/components/ui/button/index.js';
   import ManualTimeEntryDialog from './ManualTimeEntryDialog.svelte';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * Time-tracking panel for the ticket detail page.
@@ -88,10 +89,10 @@
       });
       if (!res.ok) {
         const e = await res.json().catch(() => ({}));
-        toast.error(e?.error || 'Could not start timer');
+        toast.error(e?.error || m.tktc_timer_start_failed());
         return;
       }
-      toast.success('Timer started.');
+      toast.success(m.tktc_timer_started());
       await load();
       await invalidateAll();
     } finally {
@@ -107,10 +108,10 @@
       });
       if (!res.ok) {
         const e = await res.json().catch(() => ({}));
-        toast.error(e?.error || 'Could not stop timer');
+        toast.error(e?.error || m.tktc_timer_stop_failed());
         return;
       }
-      toast.success('Timer stopped.');
+      toast.success(m.tktc_timer_stopped());
       await load();
       await invalidateAll();
     } finally {
@@ -129,7 +130,7 @@
       });
       if (!res.ok) {
         const e = await res.json().catch(() => ({}));
-        toast.error(e?.error || 'Could not update entry');
+        toast.error(e?.error || m.tktc_entry_update_failed());
         return;
       }
       await load();
@@ -140,7 +141,7 @@
   }
 
   async function deleteEntry(/** @type {string} */ entryId) {
-    if (!confirm('Delete this time entry?')) return;
+    if (!confirm(m.tktc_entry_delete_confirm())) return;
     actionPending = true;
     try {
       const res = await fetch(`/api/time-entries/${entryId}/`, {
@@ -148,7 +149,7 @@
       });
       if (!res.ok) {
         const e = await res.json().catch(() => ({}));
-        toast.error(e?.error || 'Could not delete entry');
+        toast.error(e?.error || m.tktc_entry_delete_failed());
         return;
       }
       await load();
@@ -180,7 +181,7 @@
       entry.profile?.user_details?.email ||
       entry.profile?.email ||
       entry.profile?.id?.slice?.(0, 8) ||
-      'someone'
+      m.tktc_someone()
     );
   }
 </script>
@@ -189,13 +190,13 @@
   <div class="mb-3 flex items-center justify-between gap-2">
     <h3 class="flex items-center gap-2 text-sm font-medium text-[var(--text-primary)]">
       <Clock class="h-4 w-4" />
-      Time
+      {m.tktc_time()}
       <span
         class="ml-2 rounded bg-[var(--surface-muted)] px-2 py-0.5 text-[10px] uppercase text-[var(--text-secondary)]"
       >
         {formatMinutes(totalMinutes)}
         {#if billableMinutes > 0}
-          · {formatMinutes(billableMinutes)} billable
+          · {m.tktc_billable_suffix({ amount: formatMinutes(billableMinutes) })}
         {/if}
       </span>
     </h3>
@@ -209,7 +210,7 @@
           disabled={actionPending}
         >
           <Pause class="h-3.5 w-3.5" />
-          Stop ({formatMinutes(runningMinutes(myRunningEntry))})
+          {m.tktc_timer_stop_btn({ duration: formatMinutes(runningMinutes(myRunningEntry)) })}
         </Button>
       {:else}
         <Button
@@ -219,7 +220,7 @@
           disabled={actionPending}
         >
           <Play class="h-3.5 w-3.5" />
-          Start timer
+          {m.tktc_timer_start_btn()}
         </Button>
       {/if}
       <Button
@@ -229,18 +230,18 @@
         onclick={() => (manualOpen = true)}
       >
         <Plus class="h-3.5 w-3.5" />
-        Log time
+        {m.tktc_log_time()}
       </Button>
     </div>
   </div>
 
   {#if loading}
     <div class="flex items-center gap-2 py-3 text-xs text-[var(--text-secondary)]">
-      <Loader2 class="h-3.5 w-3.5 animate-spin" /> Loading entries…
+      <Loader2 class="h-3.5 w-3.5 animate-spin" /> {m.tktc_loading_entries()}
     </div>
   {:else if entries.length === 0}
     <p class="py-3 text-sm text-[var(--text-secondary)]">
-      No time logged on this ticket yet.
+      {m.tktc_no_time_logged()}
     </p>
   {:else}
     <ul class="divide-y divide-[var(--border-muted)]">
@@ -274,14 +275,14 @@
                 <span
                   class="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] uppercase text-amber-900 dark:bg-amber-900/40 dark:text-amber-100"
                 >
-                  Auto-stopped
+                  {m.tktc_auto_stopped()}
                 </span>
               {/if}
               {#if e.invoice}
                 <span
                   class="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] uppercase text-blue-900 dark:bg-blue-900/40 dark:text-blue-100"
                 >
-                  Invoiced
+                  {m.tktc_invoiced()}
                 </span>
               {/if}
             </div>
@@ -297,10 +298,10 @@
               onclick={() => toggleBillable(e)}
               disabled={actionPending || !!e.invoice}
               title={e.invoice
-                ? 'Already invoiced — billable flag is locked'
+                ? m.tktc_billable_locked()
                 : e.billable
-                  ? 'Mark non-billable'
-                  : 'Mark billable'}
+                  ? m.tktc_mark_non_billable()
+                  : m.tktc_mark_billable()}
               class={`inline-flex h-7 w-7 items-center justify-center rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40 ${e.billable ? 'text-emerald-600 dark:text-emerald-400' : ''}`}
             >
               <DollarSign class="h-3.5 w-3.5" />
@@ -310,7 +311,7 @@
                 type="button"
                 onclick={() => deleteEntry(e.id)}
                 disabled={actionPending}
-                title="Delete"
+                title={m.tktc_delete()}
                 class="inline-flex h-7 w-7 items-center justify-center rounded text-[var(--text-secondary)] hover:text-red-600"
               >
                 <Trash2 class="h-3.5 w-3.5" />

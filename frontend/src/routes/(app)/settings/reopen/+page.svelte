@@ -7,6 +7,7 @@
   import { Button } from '$lib/components/ui/button/index.js';
   import { Input } from '$lib/components/ui/input/index.js';
   import { Label } from '$lib/components/ui/label/index.js';
+  import * as m from '$lib/paraglide/messages';
 
   /** @type {{ data: any, form: any }} */
   let { data, form } = $props();
@@ -27,28 +28,28 @@
   });
 
   const STATUS_OPTIONS = [
-    { value: 'New', label: 'New' },
-    { value: 'Assigned', label: 'Assigned' },
-    { value: 'Pending', label: 'Pending' }
+    { value: 'New', label: m.set_reopen_status_new() },
+    { value: 'Assigned', label: m.set_reopen_status_assigned() },
+    { value: 'Pending', label: m.set_reopen_status_pending() }
   ];
 </script>
 
 <svelte:head>
-  <title>Reopen Policy - Settings - BottleCRM</title>
+  <title>{m.set_reopen_page_title()}</title>
 </svelte:head>
 
 <PageHeader
-  title="Ticket Reopen Policy"
-  subtitle="Auto-reopen closed tickets when the customer replies"
+  title={m.set_reopen_title()}
+  subtitle={m.set_reopen_subtitle()}
 >
   {#snippet actions()}
     <Button type="submit" form="reopen-policy-form" disabled={saving} class="gap-2">
       {#if saving}
         <Loader2 class="h-4 w-4 animate-spin" />
-        Saving…
+        {m.set_reopen_saving()}
       {:else}
         <Check class="h-4 w-4" />
-        Save changes
+        {m.set_reopen_save_changes()}
       {/if}
     </Button>
   {/snippet}
@@ -65,10 +66,10 @@
         await update();
         saving = false;
         if (result.type === 'success') {
-          toast.success('Reopen policy saved');
+          toast.success(m.set_reopen_toast_saved());
           await invalidateAll();
         } else if (result.type === 'failure') {
-          toast.error(form?.error || 'Failed to save policy');
+          toast.error(form?.error || m.set_reopen_toast_failed());
         }
       };
     }}
@@ -85,12 +86,10 @@
         </div>
         <div>
           <h2 class="text-base font-medium text-[var(--text-primary)]">
-            Auto-reopen on customer reply
+            {m.set_reopen_section_title()}
           </h2>
           <p class="text-sm text-[var(--text-secondary)]">
-            When enabled, a closed ticket is automatically reopened if the customer
-            posts a comment within the configured window. Agent comments and internal
-            notes never trigger a reopen.
+            {m.set_reopen_section_desc()}
           </p>
         </div>
       </header>
@@ -104,7 +103,7 @@
           class="h-4 w-4 rounded border-[var(--border-default)] text-[var(--color-primary-default)] focus:ring-2 focus:ring-[var(--color-primary-default)]"
         />
         <Label for="is_enabled" class="cursor-pointer text-sm">
-          Enable automatic reopen
+          {m.set_reopen_enable_label()}
         </Label>
       </div>
       <input type="hidden" name="is_enabled" value={isEnabled ? 'true' : 'false'} />
@@ -112,7 +111,7 @@
       <!-- Window days -->
       <div class="space-y-2">
         <Label for="reopen_window_days" class="text-sm">
-          Reopen window (days)
+          {m.set_reopen_window_label()}
         </Label>
         <Input
           id="reopen_window_days"
@@ -125,15 +124,14 @@
           class="w-32"
         />
         <p class="text-xs text-[var(--text-secondary)]">
-          Replies more than this many days after the ticket was closed will not
-          reopen it. Allowed range: 1–365.
+          {m.set_reopen_window_help()}
         </p>
       </div>
 
       <!-- Reopen-to status -->
       <div class="space-y-2">
         <Label for="reopen_to_status" class="text-sm">
-          Reopen to status
+          {m.set_reopen_to_status_label()}
         </Label>
         <select
           id="reopen_to_status"
@@ -147,8 +145,7 @@
           {/each}
         </select>
         <p class="text-xs text-[var(--text-secondary)]">
-          The status the ticket flips to when reopened. Terminal statuses (Closed,
-          Rejected, Duplicate) are not allowed.
+          {m.set_reopen_to_status_help()}
         </p>
       </div>
 
@@ -162,7 +159,7 @@
           class="h-4 w-4 rounded border-[var(--border-default)] text-[var(--color-primary-default)] focus:ring-2 focus:ring-[var(--color-primary-default)] disabled:opacity-50"
         />
         <Label for="notify_assigned" class="cursor-pointer text-sm">
-          Notify previously assigned agents on reopen
+          {m.set_reopen_notify_label()}
         </Label>
       </div>
       <input

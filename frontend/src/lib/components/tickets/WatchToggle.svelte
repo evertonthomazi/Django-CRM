@@ -4,6 +4,7 @@
   import { toast } from 'svelte-sonner';
   import { Button } from '$lib/components/ui/button/index.js';
   import * as Popover from '$lib/components/ui/popover/index.js';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @type {{
@@ -50,10 +51,10 @@
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       await refresh();
-      toast.success(wasWatching ? 'Stopped watching' : 'Now watching');
+      toast.success(wasWatching ? m.tktc_watch_stopped() : m.tktc_watch_started());
     } catch (err) {
       console.error('watch toggle failed', err);
-      toast.error('Could not update watch state.');
+      toast.error(m.tktc_watch_update_failed());
     } finally {
       busy = false;
     }
@@ -62,10 +63,10 @@
   /** @param {string} via */
   const viaLabel = (via) =>
     ({
-      manual: 'manual',
-      mention: 'mentioned',
-      auto_assignee: 'auto (assignee)',
-      auto_team: 'auto (team)'
+      manual: m.tktc_via_manual(),
+      mention: m.tktc_via_mention(),
+      auto_assignee: m.tktc_via_auto_assignee(),
+      auto_team: m.tktc_via_auto_team()
     })[via] || via;
 </script>
 
@@ -77,7 +78,7 @@
     onclick={toggle}
     disabled={busy}
     aria-pressed={isWatching}
-    title={isWatching ? 'Stop watching this ticket' : 'Watch this ticket'}
+    title={isWatching ? m.tktc_watch_stop_tooltip() : m.tktc_watch_start_tooltip()}
   >
     {#if busy}
       <Loader2 class="h-4 w-4 animate-spin" />
@@ -86,7 +87,7 @@
     {:else}
       <EyeOff class="h-4 w-4" />
     {/if}
-    {isWatching ? 'Watching' : 'Watch'}
+    {isWatching ? m.tktc_watching() : m.tktc_watch()}
   </Button>
 
   <Popover.Root bind:open={popoverOpen}>
@@ -97,8 +98,8 @@
           variant="outline"
           size="sm"
           class="px-2"
-          aria-label="Show watchers"
-          title="Show watchers"
+          aria-label={m.tktc_show_watchers()}
+          title={m.tktc_show_watchers()}
         >
           {watchers.length}
         </Button>
@@ -106,11 +107,11 @@
     </Popover.Trigger>
     <Popover.Content align="end" class="w-72 p-0">
       <div class="border-b border-[var(--border-default)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-        Watchers ({watchers.length})
+        {m.tktc_watchers_heading({ n: watchers.length })}
       </div>
       {#if watchers.length === 0}
         <div class="px-3 py-3 text-sm text-[var(--text-secondary)]">
-          No one is watching this ticket yet.
+          {m.tktc_no_watchers()}
         </div>
       {:else}
         <ul class="max-h-72 divide-y divide-[var(--border-default)] overflow-y-auto">

@@ -16,18 +16,19 @@
   import { GithubIcon as Github } from '$lib/components/icons';
   import { Button } from '$lib/components/ui/button/index.js';
   import PageHeader from '$lib/components/layout/PageHeader.svelte';
+  import * as m from '$lib/paraglide/messages';
 
   /** @type {{ data: import('./$types').PageData }} */
   let { data } = $props();
 </script>
 
 <svelte:head>
-  <title>Support - BottleCRM</title>
+  <title>{m.work_support_page_title()}</title>
 </svelte:head>
 
 <PageHeader
-  title="Help & Support"
-  subtitle="Join thousands of businesses using BottleCRM to manage customer relationships without the enterprise price tag."
+  title={m.work_support_title()}
+  subtitle={m.work_support_subtitle()}
   size="display"
 />
 
@@ -39,12 +40,10 @@
         <Heart class="h-7 w-7" />
       </div>
       <div class="mission-content">
-        <h2>Our Mission</h2>
+        <h2>{m.work_support_mission_title()}</h2>
         <p>
-          BottleCRM addresses the high subscription costs of commercial CRM alternatives by
-          providing a
-          <strong>completely free, open-source, and highly customizable</strong> solution. Clone it, self-host
-          it, and make it yours — forever free.
+          {m.work_support_mission_text_before()}
+          <strong>{m.work_support_mission_text_bold()}</strong> {m.work_support_mission_text_after()}
         </p>
       </div>
       <div class="mission-pattern"></div>
@@ -58,21 +57,20 @@
           <div class="icon-box icon-github">
             <Github class="h-6 w-6" />
           </div>
-          <div class="card-badge">Community</div>
+          <div class="card-badge">{m.work_support_community_badge()}</div>
         </div>
-        <h3>Join the Community</h3>
+        <h3>{m.work_support_community_title()}</h3>
         <p>
-          Collaborate with developers worldwide. Get free support, share ideas, and help shape the
-          future of open-source CRM.
+          {m.work_support_community_text()}
         </p>
         <div class="card-stats">
           <div class="stat">
             <Code2 class="h-4 w-4" />
-            <span>Open Source</span>
+            <span>{m.work_support_stat_open_source()}</span>
           </div>
           <div class="stat">
             <Users class="h-4 w-4" />
-            <span>Active Community</span>
+            <span>{m.work_support_stat_active_community()}</span>
           </div>
         </div>
         <Button
@@ -80,7 +78,7 @@
           onclick={() => window.open('https://github.com/MicroPyramid/Django-CRM', '_blank')}
         >
           <Github class="h-4 w-4" />
-          Visit GitHub
+          {m.work_support_visit_github()}
           <ArrowRight class="ml-auto h-4 w-4 transition-transform group-hover:translate-x-1" />
         </Button>
       </article>
@@ -92,9 +90,9 @@
             <Zap class="h-5 w-5" />
           </div>
         </div>
-        <h3>Professional Support</h3>
+        <h3>{m.work_support_professional_title()}</h3>
         <p>
-          Priority support, hosting assistance, and custom development services from the core team.
+          {m.work_support_professional_text()}
         </p>
         <Button
           variant="outline"
@@ -102,7 +100,7 @@
           onclick={() => (window.location.href = 'mailto:ashwin@micropyramid.com')}
         >
           <Mail class="h-4 w-4" />
-          Contact Team
+          {m.work_support_contact_team()}
         </Button>
       </article>
 
@@ -113,8 +111,8 @@
             <Lightbulb class="h-5 w-5" />
           </div>
         </div>
-        <h3>Feature Requests</h3>
-        <p>Have an idea? Share your requests and help shape the future of BottleCRM.</p>
+        <h3>{m.work_support_feature_title()}</h3>
+        <p>{m.work_support_feature_text()}</p>
         <Button
           variant="outline"
           class="card-action-outline"
@@ -125,7 +123,7 @@
             )}
         >
           <Lightbulb class="h-4 w-4" />
-          Request Feature
+          {m.work_support_request_feature()}
           <ExternalLink class="h-3 w-3" />
         </Button>
       </article>
@@ -137,8 +135,8 @@
             <Bug class="h-5 w-5" />
           </div>
         </div>
-        <h3>Bug Reports</h3>
-        <p>Found an issue? Your feedback helps make the platform more stable for everyone.</p>
+        <h3>{m.work_support_bug_title()}</h3>
+        <p>{m.work_support_bug_text()}</p>
         <Button
           variant="outline"
           class="card-action-outline"
@@ -149,7 +147,7 @@
             )}
         >
           <Bug class="h-4 w-4" />
-          Report Bug
+          {m.work_support_report_bug()}
           <ExternalLink class="h-3 w-3" />
         </Button>
       </article>
@@ -161,12 +159,11 @@
           <div class="icon-box icon-security">
             <Shield class="h-5 w-5" />
           </div>
-          <div class="card-badge badge-security">Critical</div>
+          <div class="card-badge badge-security">{m.work_support_security_badge()}</div>
         </div>
-        <h3>Security Issues</h3>
+        <h3>{m.work_support_security_title()}</h3>
         <p>
-          <strong>Security is our priority.</strong> Report vulnerabilities privately. Never create public
-          issues for security concerns.
+          <strong>{m.work_support_security_text_bold()}</strong> {m.work_support_security_text_after()}
         </p>
         <Button
           variant="destructive"
@@ -176,7 +173,7 @@
               'mailto:ashwin@micropyramid.com?subject=Security%20Issue%20-%20BottleCRM')}
         >
           <Shield class="h-4 w-4" />
-          Report Privately
+          {m.work_support_report_privately()}
         </Button>
       </article>
     </div>
@@ -188,10 +185,9 @@
           <Wrench class="h-8 w-8" />
         </div>
         <div class="banner-text">
-          <h3>Need Custom CRM Development?</h3>
+          <h3>{m.work_support_custom_title()}</h3>
           <p>
-            Tailored solutions including hosting, custom features, integrations, and ongoing support
-            for your specific business needs.
+            {m.work_support_custom_text()}
           </p>
         </div>
         <Button
@@ -202,7 +198,7 @@
               'mailto:ashwin@micropyramid.com?subject=Custom%20CRM%20Development%20Inquiry')}
         >
           <MessageSquareHeart class="h-4 w-4" />
-          Get Custom Quote
+          {m.work_support_get_quote()}
           <ArrowRight class="h-4 w-4" />
         </Button>
       </div>

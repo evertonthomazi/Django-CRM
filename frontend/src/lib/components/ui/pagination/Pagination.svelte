@@ -3,6 +3,7 @@
   import { Button } from '$lib/components/ui/button/index.js';
   import * as Popover from '$lib/components/ui/popover/index.js';
   import { cn } from '$lib/utils.js';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @type {{
@@ -64,15 +65,15 @@
     <!-- Left side: Results summary with refined typography -->
     <div class="flex items-center gap-2">
       <p class="text-muted-foreground text-sm">
-        Showing
+        {m.uic_pagination_showing()}
         <span
           class="bg-muted/50 text-foreground mx-1 inline-flex items-center justify-center rounded-md px-2 py-0.5 font-semibold tabular-nums"
         >
           {startItem}–{endItem}
         </span>
-        of
+        {m.uic_pagination_of()}
         <span class="text-foreground ml-1 font-semibold">{total}</span>
-        results
+        {m.uic_pagination_results()}
       </p>
     </div>
 
@@ -81,7 +82,7 @@
       <!-- Rows per page selector -->
       <div class="flex items-center gap-2">
         <span class="text-muted-foreground/70 text-xs font-medium tracking-wide uppercase"
-          >Rows</span
+          >{m.uic_pagination_rows()}</span
         >
         <Popover.Root bind:open={limitPopoverOpen}>
           <Popover.Trigger asChild class="">
@@ -128,7 +129,7 @@
           type="button"
           disabled={page <= 1}
           onclick={handlePrevious}
-          aria-label="Previous page"
+          aria-label={m.uic_pagination_previous()}
           class="group border-border/60 bg-card/50 text-muted-foreground hover:border-border hover:bg-card hover:text-foreground focus-visible:ring-ring/50 inline-flex h-9 w-9 items-center justify-center rounded-lg border shadow-sm backdrop-blur-sm transition-all duration-150 focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
         >
           <ChevronLeft class="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
@@ -147,7 +148,7 @@
           type="button"
           disabled={page >= totalPages}
           onclick={handleNext}
-          aria-label="Next page"
+          aria-label={m.uic_pagination_next()}
           class="group border-border/60 bg-card/50 text-muted-foreground hover:border-border hover:bg-card hover:text-foreground focus-visible:ring-ring/50 inline-flex h-9 w-9 items-center justify-center rounded-lg border shadow-sm backdrop-blur-sm transition-all duration-150 focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
         >
           <ChevronRight class="h-4 w-4 transition-transform group-hover:translate-x-0.5" />

@@ -11,6 +11,7 @@
   import { FilterBar, SearchInput } from '$lib/components/ui/filter';
   import { Pagination } from '$lib/components/ui/pagination';
   import { Button } from '$lib/components/ui/button';
+  import * as m from '$lib/paraglide/messages';
 
   /** @type {{ data: import('./$types').PageData }} */
   let { data } = $props();
@@ -24,7 +25,7 @@
   const columns = [
     {
       key: 'name',
-      label: 'Name',
+      label: m.inv_tpl_col_name(),
       type: 'text',
       width: 'w-48',
       editable: false,
@@ -32,7 +33,7 @@
     },
     {
       key: 'primaryColor',
-      label: 'Primary Color',
+      label: m.inv_tpl_col_primary_color(),
       type: 'text',
       width: 'w-32',
       canHide: true,
@@ -40,7 +41,7 @@
     },
     {
       key: 'isDefault',
-      label: 'Default',
+      label: m.inv_tpl_col_default(),
       type: 'checkbox',
       width: 'w-24',
       canHide: true,
@@ -48,7 +49,7 @@
     },
     {
       key: 'footerText',
-      label: 'Footer',
+      label: m.inv_tpl_col_footer(),
       type: 'text',
       width: 'w-48',
       canHide: true,
@@ -58,13 +59,18 @@
 
   // Drawer field definitions
   const drawerFields = [
-    { key: 'name', label: 'Name', type: 'text', section: 'core', required: true },
-    { key: 'primaryColor', label: 'Primary Color', type: 'color', section: 'branding' },
-    { key: 'secondaryColor', label: 'Secondary Color', type: 'color', section: 'branding' },
-    { key: 'defaultNotes', label: 'Default Notes', type: 'textarea', section: 'defaults' },
-    { key: 'defaultTerms', label: 'Default Terms', type: 'textarea', section: 'defaults' },
-    { key: 'footerText', label: 'Footer Text', type: 'text', section: 'defaults' },
-    { key: 'isDefault', label: 'Set as Default', type: 'boolean', section: 'settings' }
+    { key: 'name', label: m.inv_tpl_field_name(), type: 'text', section: 'core', required: true },
+    { key: 'primaryColor', label: m.inv_tpl_field_primary_color(), type: 'color', section: 'branding' },
+    {
+      key: 'secondaryColor',
+      label: m.inv_tpl_field_secondary_color(),
+      type: 'color',
+      section: 'branding'
+    },
+    { key: 'defaultNotes', label: m.inv_tpl_field_default_notes(), type: 'textarea', section: 'defaults' },
+    { key: 'defaultTerms', label: m.inv_tpl_field_default_terms(), type: 'textarea', section: 'defaults' },
+    { key: 'footerText', label: m.inv_tpl_field_footer_text(), type: 'text', section: 'defaults' },
+    { key: 'isDefault', label: m.inv_tpl_field_set_default(), type: 'boolean', section: 'settings' }
   ];
 
   // Default visible columns
@@ -227,7 +233,7 @@
   async function handleDelete() {
     if (!selectedTemplate) return;
 
-    if (!confirm('Are you sure you want to delete this template?')) return;
+    if (!confirm(m.inv_tpl_delete_confirm())) return;
 
     formState.templateId = selectedTemplate.id;
     await tick();
@@ -244,11 +250,11 @@
   use:enhance={() => {
     return async ({ result }) => {
       if (result.type === 'success') {
-        toast.success('Template created');
+        toast.success(m.inv_tpl_toast_created());
         closeDrawer();
         invalidateAll();
       } else if (result.type === 'failure') {
-        toast.error(/** @type {string} */ (result.data?.error) || 'Failed to create template');
+        toast.error(/** @type {string} */ (result.data?.error) || m.inv_tpl_toast_create_failed());
       }
     };
   }}
@@ -270,11 +276,11 @@
   use:enhance={() => {
     return async ({ result }) => {
       if (result.type === 'success') {
-        toast.success('Template updated');
+        toast.success(m.inv_tpl_toast_updated());
         closeDrawer();
         invalidateAll();
       } else if (result.type === 'failure') {
-        toast.error(/** @type {string} */ (result.data?.error) || 'Failed to update template');
+        toast.error(/** @type {string} */ (result.data?.error) || m.inv_tpl_toast_update_failed());
       }
     };
   }}
@@ -297,11 +303,11 @@
   use:enhance={() => {
     return async ({ result }) => {
       if (result.type === 'success') {
-        toast.success('Template deleted');
+        toast.success(m.inv_tpl_toast_deleted());
         closeDrawer();
         invalidateAll();
       } else if (result.type === 'failure') {
-        toast.error(/** @type {string} */ (result.data?.error) || 'Failed to delete template');
+        toast.error(/** @type {string} */ (result.data?.error) || m.inv_tpl_toast_delete_failed());
       }
     };
   }}
@@ -312,7 +318,7 @@
 <!-- Page Content -->
 <div class="flex flex-col gap-4 p-6">
   <!-- Header -->
-  <PageHeader title="Invoice Templates">
+  <PageHeader title={m.inv_tpl_page_title()}>
     {#snippet actions()}
       <!-- Back to Invoices -->
       <Button variant="ghost" size="sm" onclick={() => goto('/invoices')}>
@@ -330,7 +336,7 @@
         >
           <path d="M19 12H5M12 19l-7-7 7-7" />
         </svg>
-        Invoices
+        {m.inv_tpl_btn_invoices()}
       </Button>
 
       <!-- Filters Toggle -->
@@ -353,7 +359,7 @@
         >
           <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
         </svg>
-        Filters
+        {m.inv_tpl_btn_filters()}
         {#if activeFiltersCount() > 0}
           <span
             class="rounded-full bg-[var(--color-primary-light)] px-2 py-0.5 text-xs text-[var(--color-primary-default)]"
@@ -379,7 +385,7 @@
           <line x1="12" y1="5" x2="12" y2="19" />
           <line x1="5" y1="12" x2="19" y2="12" />
         </svg>
-        New Template
+        {m.inv_tpl_btn_new()}
       </Button>
     {/snippet}
   </PageHeader>
@@ -393,7 +399,7 @@
   >
     <SearchInput
       value={filters.search}
-      placeholder="Search templates..."
+      placeholder={m.inv_tpl_search_placeholder()}
       onchange={(value) => updateFilters({ ...filters, search: value })}
     />
   </FilterBar>
@@ -407,8 +413,8 @@
         >
           <span class="text-4xl">🎨</span>
         </div>
-        <h3 class="text-lg font-medium text-[var(--text-primary)]">No templates yet</h3>
-        <p class="text-sm text-[var(--text-secondary)]">Create your first invoice template</p>
+        <h3 class="text-lg font-medium text-[var(--text-primary)]">{m.inv_tpl_empty_title()}</h3>
+        <p class="text-sm text-[var(--text-secondary)]">{m.inv_tpl_empty_desc()}</p>
       </div>
     {/snippet}
     {#snippet cellContent(row, column)}
@@ -417,7 +423,7 @@
           <span
             class="inline-flex items-center rounded-full bg-[var(--color-primary-light)] px-2 py-0.5 text-xs font-medium text-[var(--color-primary-default)]"
           >
-            Default
+            {m.inv_tpl_badge_default()}
           </span>
         {:else}
           <span class="text-[var(--text-tertiary)]">-</span>
@@ -453,8 +459,8 @@
   data={drawerFormData}
   columns={drawerFields}
   titleKey="name"
-  titlePlaceholder="New Template"
-  headerLabel="Invoice Template"
+  titlePlaceholder={m.inv_tpl_drawer_title_placeholder()}
+  headerLabel={m.inv_tpl_drawer_header_label()}
   mode={drawerMode}
   onFieldChange={handleFieldChange}
   onDelete={handleDelete}
@@ -462,9 +468,9 @@
 >
   {#snippet footerActions()}
     <div class="flex w-full items-center justify-end gap-2">
-      <Button variant="outline" onclick={closeDrawer}>Cancel</Button>
+      <Button variant="outline" onclick={closeDrawer}>{m.inv_tpl_btn_cancel()}</Button>
       <Button onclick={handleDrawerSave}>
-        {drawerMode === 'create' ? 'Create Template' : 'Save Changes'}
+        {drawerMode === 'create' ? m.inv_tpl_btn_create() : m.inv_tpl_btn_save_changes()}
       </Button>
     </div>
   {/snippet}
@@ -472,7 +478,7 @@
   {#snippet activitySection()}
     {#if selectedTemplate}
       <div class="border-t pt-4">
-        <h4 class="text-muted-foreground mb-3 text-sm font-medium">Preview</h4>
+        <h4 class="text-muted-foreground mb-3 text-sm font-medium">{m.inv_tpl_preview_title()}</h4>
         <div
           class="rounded-lg border p-4"
           style="background: linear-gradient(135deg, {selectedTemplate.primaryColor}22, {selectedTemplate.secondaryColor}22);"

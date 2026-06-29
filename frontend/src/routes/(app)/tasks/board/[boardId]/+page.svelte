@@ -2,6 +2,7 @@
   import { enhance } from '$app/forms';
   import { invalidateAll } from '$app/navigation';
   import PageHeader from '$lib/components/layout/PageHeader.svelte';
+  import * as m from '$lib/paraglide/messages';
 
   export let data;
 
@@ -104,7 +105,7 @@
 <PageHeader
   title={data.board.name}
   subtitle={data.board.description || ''}
-  breadcrumb={[{ label: 'Tasks', href: '/tasks' }, { label: data.board.name }]}
+  breadcrumb={[{ label: m.tasks_breadcrumb_tasks(), href: '/tasks' }, { label: data.board.name }]}
 />
 
 <div class="board-container">
@@ -114,7 +115,7 @@
         class="kanban-column"
         class:drag-over={dragOverColumn === column.id}
         role="region"
-        aria-label="{column.name} column"
+        aria-label={m.tasks_board_column_aria({ name: column.name })}
         on:dragover={(e) => handleDragOver(e, column.id)}
         on:dragleave={handleDragLeave}
         on:drop={(e) => handleDrop(e, column.id)}
@@ -131,7 +132,7 @@
               class:completed={task.isCompleted}
               class:overdue={task.isOverdue}
               role="listitem"
-              aria-label="Task: {task.title}"
+              aria-label={m.tasks_board_task_aria({ title: task.title })}
               draggable="true"
               on:dragstart={(e) => handleDragStart(e, task, column.id)}
               on:dragend={handleDragEnd}
@@ -187,31 +188,31 @@
                 type="text"
                 name="title"
                 bind:value={newTaskTitle}
-                placeholder="Task title"
+                placeholder={m.tasks_board_task_title_placeholder()}
                 required
               />
               <textarea
                 name="description"
                 bind:value={newTaskDescription}
-                placeholder="Description (optional)"
+                placeholder={m.tasks_board_description_placeholder()}
                 rows="2"
               ></textarea>
               <select name="priority" bind:value={newTaskPriority}>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="urgent">Urgent</option>
+                <option value="low">{m.tasks_priority_low()}</option>
+                <option value="medium">{m.tasks_priority_medium()}</option>
+                <option value="high">{m.tasks_priority_high()}</option>
+                <option value="urgent">{m.tasks_priority_urgent()}</option>
               </select>
               <div class="form-actions">
-                <button type="submit" class="btn-primary">Add Task</button>
+                <button type="submit" class="btn-primary">{m.tasks_add_task()}</button>
                 <button type="button" class="btn-secondary" on:click={cancelAddingTask}
-                  >Cancel</button
+                  >{m.tasks_cancel()}</button
                 >
               </div>
             </form>
           {:else}
             <button class="add-task-btn" on:click={() => startAddingTask(column.id)}>
-              + Add Task
+              {m.tasks_board_add_task_plus()}
             </button>
           {/if}
         </div>
@@ -239,20 +240,20 @@
             type="text"
             name="name"
             bind:value={newColumnName}
-            placeholder="Column name"
+            placeholder={m.tasks_board_column_name_placeholder()}
             required
           />
           <input type="color" name="color" bind:value={newColumnColor} />
           <div class="form-actions">
-            <button type="submit" class="btn-primary">Add</button>
+            <button type="submit" class="btn-primary">{m.tasks_add()}</button>
             <button type="button" class="btn-secondary" on:click={() => (showAddColumn = false)}
-              >Cancel</button
+              >{m.tasks_cancel()}</button
             >
           </div>
         </form>
       {:else}
         <button class="add-column-btn" on:click={() => (showAddColumn = true)}>
-          + Add Column
+          {m.tasks_board_add_column_plus()}
         </button>
       {/if}
     </div>

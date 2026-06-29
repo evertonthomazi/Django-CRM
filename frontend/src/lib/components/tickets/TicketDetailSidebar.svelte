@@ -1,5 +1,6 @@
 <script>
   import { Clock, AlertTriangle, PauseCircle } from '@lucide/svelte';
+  import * as m from '$lib/paraglide/messages';
 
   /** @type {{ ticketItem: any, formOptions: any }} */
   let { ticketItem, formOptions } = $props();
@@ -22,30 +23,29 @@
   const showResolution = $derived(
     !!sla.resolutionDeadline && !sla.resolvedAt
   );
-  const tooltip =
-    'Counted in business hours. Excludes weekends, holidays, and time spent waiting on customer.';
+  const tooltip = m.tktc_sla_tooltip();
 </script>
 
 <aside class="space-y-4">
   <section class="rounded-lg border border-[var(--border-default)] bg-[var(--surface-default)] p-4">
-    <h3 class="mb-3 text-sm font-medium text-[var(--text-secondary)]">Properties</h3>
+    <h3 class="mb-3 text-sm font-medium text-[var(--text-secondary)]">{m.tktc_properties()}</h3>
     <dl class="space-y-2 text-sm">
       <div class="flex justify-between gap-2">
-        <dt class="text-[var(--text-secondary)]">Account</dt>
+        <dt class="text-[var(--text-secondary)]">{m.tktc_account()}</dt>
         <dd class="text-right text-[var(--text-primary)]">{ticketItem.account?.name || '—'}</dd>
       </div>
       <div class="flex justify-between gap-2">
-        <dt class="text-[var(--text-secondary)]">Assigned to</dt>
+        <dt class="text-[var(--text-secondary)]">{m.tktc_assigned_to()}</dt>
         <dd class="text-right text-[var(--text-primary)]">
-          {ticketItem.assignedTo.map((a) => a.name).join(', ') || 'Unassigned'}
+          {ticketItem.assignedTo.map((a) => a.name).join(', ') || m.tktc_unassigned()}
         </dd>
       </div>
       <div class="flex justify-between gap-2">
-        <dt class="text-[var(--text-secondary)]">Created</dt>
+        <dt class="text-[var(--text-secondary)]">{m.tktc_created()}</dt>
         <dd class="text-right text-[var(--text-primary)]">{fmt(ticketItem.createdAt)}</dd>
       </div>
       <div class="flex justify-between gap-2">
-        <dt class="text-[var(--text-secondary)]">Closed on</dt>
+        <dt class="text-[var(--text-secondary)]">{m.tktc_closed_on()}</dt>
         <dd class="text-right text-[var(--text-primary)]">{fmt(ticketItem.closedOn)}</dd>
       </div>
     </dl>
@@ -62,13 +62,13 @@
           class="text-[10px] font-normal italic text-[var(--text-secondary)]"
           title={tooltip}
         >
-          (business hours)
+          {m.tktc_business_hours()}
         </span>
       </h3>
       <dl class="space-y-2 text-sm">
         {#if showFirstResponse}
           <div class="flex justify-between gap-2">
-            <dt class="text-[var(--text-secondary)]">First response by</dt>
+            <dt class="text-[var(--text-secondary)]">{m.tktc_first_response_by()}</dt>
             <dd
               class="text-right {sla.firstResponseBreached
                 ? 'text-[var(--color-danger-default)]'
@@ -88,7 +88,7 @@
         {/if}
         {#if showResolution}
           <div class="flex justify-between gap-2">
-            <dt class="text-[var(--text-secondary)]">Resolve by</dt>
+            <dt class="text-[var(--text-secondary)]">{m.tktc_resolve_by()}</dt>
             <dd
               class="text-right {sla.resolutionBreached
                 ? 'text-[var(--color-danger-default)]'
@@ -108,7 +108,7 @@
         {/if}
         {#if isPending}
           <p class="pt-1 text-xs italic text-[var(--text-secondary)]">
-            Paused — counter resumes when status leaves Pending.
+            {m.tktc_sla_paused()}
           </p>
         {/if}
       </dl>
@@ -117,7 +117,7 @@
 
   {#if ticketItem.tags?.length}
     <section class="rounded-lg border border-[var(--border-default)] bg-[var(--surface-default)] p-4">
-      <h3 class="mb-2 text-sm font-medium text-[var(--text-secondary)]">Tags</h3>
+      <h3 class="mb-2 text-sm font-medium text-[var(--text-secondary)]">{m.tktc_tags()}</h3>
       <div class="flex flex-wrap gap-1">
         {#each ticketItem.tags as tag}
           <span class="rounded-md bg-[var(--surface-sunken)] px-2 py-0.5 text-xs">{tag.name}</span>

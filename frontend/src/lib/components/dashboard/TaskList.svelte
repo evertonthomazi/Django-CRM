@@ -2,6 +2,7 @@
   import { Badge } from '$lib/components/ui/badge/index.js';
   import { Button } from '$lib/components/ui/button/index.js';
   import { Circle, CheckCircle2, ChevronRight, ListTodo } from '@lucide/svelte';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @typedef {Object} Task
@@ -148,7 +149,7 @@
       >
         <ListTodo class="size-4 text-[var(--color-primary-default)]" />
       </div>
-      <h3 class="text-sm font-semibold tracking-tight text-[var(--text-primary)]">My Tasks</h3>
+      <h3 class="text-sm font-semibold tracking-tight text-[var(--text-primary)]">{m.dash_my_tasks()}</h3>
     </div>
     <Button variant="ghost" size="sm" href="/tasks" class="gap-1 text-xs font-medium">
       View all
@@ -189,8 +190,8 @@
         >
           <ListTodo class="size-6 text-[var(--text-tertiary)]" />
         </div>
-        <p class="text-sm font-medium text-[var(--text-secondary)]">No tasks found</p>
-        <p class="text-xs text-[var(--text-tertiary)]">All caught up!</p>
+        <p class="text-sm font-medium text-[var(--text-secondary)]">{m.dash_no_tasks_found()}</p>
+        <p class="text-xs text-[var(--text-tertiary)]">{m.dash_all_caught_up()}</p>
       </div>
     {:else}
       <div class="divide-y divide-[var(--border-default)]/30">

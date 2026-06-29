@@ -13,14 +13,15 @@
   import { Button } from '$lib/components/ui/button';
   import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
   import { formatCurrency } from '$lib/utils/formatting.js';
+  import * as m from '$lib/paraglide/messages';
 
   /** @type {{ data: import('./$types').PageData }} */
   let { data } = $props();
 
   // Status options
   const STATUS_OPTIONS = [
-    { value: 'true', label: 'Active' },
-    { value: 'false', label: 'Inactive' }
+    { value: 'true', label: m.inv_prod_status_active() },
+    { value: 'false', label: m.inv_prod_status_inactive() }
   ];
 
   /**
@@ -32,7 +33,7 @@
   const columns = [
     {
       key: 'name',
-      label: 'Name',
+      label: m.inv_prod_col_name(),
       type: 'text',
       width: 'w-48',
       editable: false,
@@ -40,7 +41,7 @@
     },
     {
       key: 'sku',
-      label: 'SKU',
+      label: m.inv_prod_col_sku(),
       type: 'text',
       width: 'w-28',
       canHide: true,
@@ -48,7 +49,7 @@
     },
     {
       key: 'category',
-      label: 'Category',
+      label: m.inv_prod_col_category(),
       type: 'text',
       width: 'w-32',
       canHide: true,
@@ -56,7 +57,7 @@
     },
     {
       key: 'price',
-      label: 'Price',
+      label: m.inv_prod_col_price(),
       type: 'number',
       width: 'w-28',
       canHide: false,
@@ -64,7 +65,7 @@
     },
     {
       key: 'description',
-      label: 'Description',
+      label: m.inv_prod_col_description(),
       type: 'text',
       width: 'w-64',
       canHide: true,
@@ -74,13 +75,13 @@
 
   // Drawer field definitions
   const drawerFields = [
-    { key: 'name', label: 'Name', type: 'text', section: 'core', required: true },
-    { key: 'sku', label: 'SKU', type: 'text', section: 'core' },
-    { key: 'category', label: 'Category', type: 'text', section: 'core' },
-    { key: 'price', label: 'Price', type: 'number', section: 'pricing' },
-    { key: 'currency', label: 'Currency', type: 'text', section: 'pricing' },
-    { key: 'isActive', label: 'Active', type: 'boolean', section: 'settings' },
-    { key: 'description', label: 'Description', type: 'textarea', section: 'details' }
+    { key: 'name', label: m.inv_prod_field_name(), type: 'text', section: 'core', required: true },
+    { key: 'sku', label: m.inv_prod_field_sku(), type: 'text', section: 'core' },
+    { key: 'category', label: m.inv_prod_field_category(), type: 'text', section: 'core' },
+    { key: 'price', label: m.inv_prod_field_price(), type: 'number', section: 'pricing' },
+    { key: 'currency', label: m.inv_prod_field_currency(), type: 'text', section: 'pricing' },
+    { key: 'isActive', label: m.inv_prod_field_active(), type: 'boolean', section: 'settings' },
+    { key: 'description', label: m.inv_prod_field_description(), type: 'textarea', section: 'details' }
   ];
 
   // Default visible columns
@@ -246,7 +247,7 @@
   async function handleDelete() {
     if (!selectedProduct) return;
 
-    if (!confirm('Are you sure you want to delete this product?')) return;
+    if (!confirm(m.inv_prod_delete_confirm())) return;
 
     formState.productId = selectedProduct.id;
     await tick();
@@ -300,11 +301,11 @@
   use:enhance={() => {
     return async ({ result }) => {
       if (result.type === 'success') {
-        toast.success('Product created');
+        toast.success(m.inv_prod_toast_created());
         closeDrawer();
         invalidateAll();
       } else if (result.type === 'failure') {
-        toast.error(/** @type {string} */ (result.data?.error) || 'Failed to create product');
+        toast.error(/** @type {string} */ (result.data?.error) || m.inv_prod_toast_create_failed());
       }
     };
   }}
@@ -326,11 +327,11 @@
   use:enhance={() => {
     return async ({ result }) => {
       if (result.type === 'success') {
-        toast.success('Product updated');
+        toast.success(m.inv_prod_toast_updated());
         closeDrawer();
         invalidateAll();
       } else if (result.type === 'failure') {
-        toast.error(/** @type {string} */ (result.data?.error) || 'Failed to update product');
+        toast.error(/** @type {string} */ (result.data?.error) || m.inv_prod_toast_update_failed());
       }
     };
   }}
@@ -353,11 +354,11 @@
   use:enhance={() => {
     return async ({ result }) => {
       if (result.type === 'success') {
-        toast.success('Product deleted');
+        toast.success(m.inv_prod_toast_deleted());
         closeDrawer();
         invalidateAll();
       } else if (result.type === 'failure') {
-        toast.error(/** @type {string} */ (result.data?.error) || 'Failed to delete product');
+        toast.error(/** @type {string} */ (result.data?.error) || m.inv_prod_toast_delete_failed());
       }
     };
   }}
@@ -368,7 +369,7 @@
 <!-- Page Content -->
 <div class="flex flex-col gap-4 p-6">
   <!-- Header -->
-  <PageHeader title="Products">
+  <PageHeader title={m.inv_prod_page_title()}>
     {#snippet actions()}
       <!-- Back to Invoices -->
       <Button variant="ghost" size="sm" onclick={() => goto('/invoices')}>
@@ -386,7 +387,7 @@
         >
           <path d="M19 12H5M12 19l-7-7 7-7" />
         </svg>
-        Invoices
+        {m.inv_prod_btn_invoices()}
       </Button>
 
       <!-- Filters Toggle -->
@@ -409,7 +410,7 @@
         >
           <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
         </svg>
-        Filters
+        {m.inv_prod_btn_filters()}
         {#if activeFiltersCount() > 0}
           <span
             class="rounded-full bg-[var(--color-primary-light)] px-2 py-0.5 text-xs text-[var(--color-primary-default)]"
@@ -438,7 +439,7 @@
                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
                 <line x1="9" y1="3" x2="9" y2="21" />
               </svg>
-              Columns
+              {m.inv_prod_btn_columns()}
             </Button>
           {/snippet}
         </DropdownMenu.Trigger>
@@ -472,7 +473,7 @@
           <line x1="12" y1="5" x2="12" y2="19" />
           <line x1="5" y1="12" x2="19" y2="12" />
         </svg>
-        New Product
+        {m.inv_prod_btn_new_product()}
       </Button>
     {/snippet}
   </PageHeader>
@@ -486,13 +487,13 @@
   >
     <SearchInput
       value={filters.search}
-      placeholder="Search products..."
+      placeholder={m.inv_prod_search_placeholder()}
       onchange={(value) => updateFilters({ ...filters, search: value })}
     />
 
     {#if categories.length > 0}
       <SelectFilter
-        label="Category"
+        label={m.inv_prod_filter_category()}
         value={filters.category}
         options={categories}
         onchange={(value) => updateFilters({ ...filters, category: value })}
@@ -500,7 +501,7 @@
     {/if}
 
     <SelectFilter
-      label="Status"
+      label={m.inv_prod_filter_status()}
       value={filters.is_active}
       options={STATUS_OPTIONS}
       onchange={(value) => updateFilters({ ...filters, is_active: value })}
@@ -516,9 +517,9 @@
         >
           <span class="text-4xl">📦</span>
         </div>
-        <h3 class="text-lg font-medium text-[var(--text-primary)]">No products yet</h3>
+        <h3 class="text-lg font-medium text-[var(--text-primary)]">{m.inv_prod_empty_title()}</h3>
         <p class="text-sm text-[var(--text-secondary)]">
-          Create your first product to use in invoices
+          {m.inv_prod_empty_description()}
         </p>
       </div>
     {/snippet}
@@ -548,8 +549,8 @@
   data={drawerFormData}
   columns={drawerFields}
   titleKey="name"
-  titlePlaceholder="New Product"
-  headerLabel="Product"
+  titlePlaceholder={m.inv_prod_drawer_title_placeholder()}
+  headerLabel={m.inv_prod_drawer_header_label()}
   mode={drawerMode}
   onFieldChange={handleFieldChange}
   onDelete={handleDelete}
@@ -557,9 +558,9 @@
 >
   {#snippet footerActions()}
     <div class="flex w-full items-center justify-end gap-2">
-      <Button variant="outline" onclick={closeDrawer}>Cancel</Button>
+      <Button variant="outline" onclick={closeDrawer}>{m.inv_prod_btn_cancel()}</Button>
       <Button onclick={handleDrawerSave}>
-        {drawerMode === 'create' ? 'Create Product' : 'Save Changes'}
+        {drawerMode === 'create' ? m.inv_prod_btn_create_product() : m.inv_prod_btn_save_changes()}
       </Button>
     </div>
   {/snippet}

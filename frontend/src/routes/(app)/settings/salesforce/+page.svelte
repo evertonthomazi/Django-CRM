@@ -10,6 +10,7 @@
   import { Separator } from '$lib/components/ui/separator/index.js';
   import { PageHeader } from '$lib/components/layout';
   import { Cloud, ExternalLink, Trash2, Download, Key } from '@lucide/svelte';
+  import * as m from '$lib/paraglide/messages';
 
   /** @type {{ data: any, form: any }} */
   let { data, form } = $props();
@@ -21,8 +22,8 @@
 
   // Show toast for form results
   $effect(() => {
-    if (form?.connected) toast.success('Salesforce connected successfully');
-    if (form?.disconnected) toast.success('Salesforce disconnected');
+    if (form?.connected) toast.success(m.setb_sf_toast_connected());
+    if (form?.disconnected) toast.success(m.setb_sf_toast_disconnected());
     if (form?.credentialError) toast.error(form.credentialError);
   });
 
@@ -31,7 +32,7 @@
    * @param {string} dateStr
    */
   function formatDate(dateStr) {
-    if (!dateStr) return 'Unknown';
+    if (!dateStr) return m.setb_sf_unknown();
     try {
       return new Date(dateStr).toLocaleDateString('en-US', {
         year: 'numeric',
@@ -47,10 +48,10 @@
 </script>
 
 <svelte:head>
-  <title>Salesforce Integration - BottleCRM</title>
+  <title>{m.setb_sf_page_title()}</title>
 </svelte:head>
 
-<PageHeader title="Salesforce Integration" subtitle="Connect and import data from Salesforce" />
+<PageHeader title={m.setb_sf_header_title()} subtitle={m.setb_sf_header_subtitle()} />
 
 <div class="mx-auto max-w-3xl space-y-6 p-6 md:p-8">
   {#if sfStatus.connected}
@@ -67,10 +68,10 @@
           </div>
           <div>
             <h3 class="text-[16px] font-medium leading-[1.3] text-[color:var(--text-primary)]">
-              Salesforce Connection
+              {m.setb_sf_connection_title()}
             </h3>
             <p class="text-[12px] text-[color:var(--text-muted)]">
-              Your Salesforce org is connected
+              {m.setb_sf_connection_subtitle()}
             </p>
           </div>
         </div>
@@ -79,7 +80,7 @@
         <Badge
           class="border-emerald-200 bg-emerald-100 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400"
         >
-          Connected
+          {m.setb_sf_connected_badge()}
         </Badge>
       {/snippet}
         <div class="space-y-4">
@@ -87,7 +88,7 @@
             <dl class="grid gap-3 sm:grid-cols-2">
               {#if sfStatus.connection?.instance_url}
                 <div>
-                  <dt class="text-muted-foreground text-sm font-medium">Instance URL</dt>
+                  <dt class="text-muted-foreground text-sm font-medium">{m.setb_sf_instance_url()}</dt>
                   <dd class="text-foreground mt-1 text-sm">
                     <a
                       href={sfStatus.connection.instance_url}
@@ -103,13 +104,13 @@
               {/if}
               {#if sfStatus.connection?.connected_by_email}
                 <div>
-                  <dt class="text-muted-foreground text-sm font-medium">Connected By</dt>
+                  <dt class="text-muted-foreground text-sm font-medium">{m.setb_sf_connected_by()}</dt>
                   <dd class="text-foreground mt-1 text-sm">{sfStatus.connection.connected_by_email}</dd>
                 </div>
               {/if}
               {#if sfStatus.connection?.created_at}
                 <div>
-                  <dt class="text-muted-foreground text-sm font-medium">Connected On</dt>
+                  <dt class="text-muted-foreground text-sm font-medium">{m.setb_sf_connected_on()}</dt>
                   <dd class="text-foreground mt-1 text-sm">{formatDate(sfStatus.connection.created_at)}</dd>
                 </div>
               {/if}
@@ -121,7 +122,7 @@
           <div class="flex items-center justify-between">
             <Button variant="outline" href="/settings/salesforce/import" class="gap-2">
               <Download class="size-4" />
-              Import Data
+              {m.setb_sf_import_data()}
             </Button>
             <Button
               variant="outline"
@@ -130,7 +131,7 @@
               type="button"
             >
               <Trash2 class="size-4" />
-              Disconnect
+              {m.setb_sf_disconnect()}
             </Button>
           </div>
         </div>
@@ -148,45 +149,45 @@
             <Key class="size-8 text-blue-600 dark:text-blue-400" />
           </div>
           <h3 class="text-xl font-medium leading-[1.3] text-[color:var(--text-primary)]">
-            Connect to Salesforce
+            {m.setb_sf_connect_title()}
           </h3>
           <p class="mx-auto mt-1 max-w-md text-[13px] text-[color:var(--text-muted)]">
-            Create a Connected App in your Salesforce org and enter the credentials below to connect.
+            {m.setb_sf_connect_desc()}
           </p>
         </div>
       {/snippet}
         <div class="space-y-6">
           <!-- Setup instructions -->
           <div class="bg-muted/50 rounded-lg p-4">
-            <h4 class="text-foreground mb-3 text-sm font-medium">How to create a Connected App:</h4>
+            <h4 class="text-foreground mb-3 text-sm font-medium">{m.setb_sf_how_to_title()}</h4>
             <ol class="text-muted-foreground space-y-2 text-sm">
               <li class="flex gap-2">
                 <span class="text-foreground shrink-0 font-medium">1.</span>
-                <span>Log in to <strong class="text-foreground">Salesforce Setup</strong></span>
+                <span>{m.setb_sf_step1_a()}<strong class="text-foreground">{m.setb_sf_step1_b()}</strong></span>
               </li>
               <li class="flex gap-2">
                 <span class="text-foreground shrink-0 font-medium">2.</span>
-                <span>Go to <strong class="text-foreground">App Manager</strong> &rarr; <strong class="text-foreground">New Connected App</strong></span>
+                <span>{m.setb_sf_step2_a()}<strong class="text-foreground">{m.setb_sf_step2_b()}</strong> &rarr; <strong class="text-foreground">{m.setb_sf_step2_c()}</strong></span>
               </li>
               <li class="flex gap-2">
                 <span class="text-foreground shrink-0 font-medium">3.</span>
-                <span>Enable <strong class="text-foreground">OAuth Settings</strong> and set Callback URL to <code class="bg-muted rounded px-1 text-xs">https://login.salesforce.com/services/oauth2/success</code></span>
+                <span>{m.setb_sf_step3_a()}<strong class="text-foreground">{m.setb_sf_step3_b()}</strong>{m.setb_sf_step3_c()}<code class="bg-muted rounded px-1 text-xs">https://login.salesforce.com/services/oauth2/success</code></span>
               </li>
               <li class="flex gap-2">
                 <span class="text-foreground shrink-0 font-medium">4.</span>
-                <span>Add OAuth scopes: <code class="bg-muted rounded px-1 text-xs">api</code>, <code class="bg-muted rounded px-1 text-xs">refresh_token</code></span>
+                <span>{m.setb_sf_step4_a()}<code class="bg-muted rounded px-1 text-xs">api</code>, <code class="bg-muted rounded px-1 text-xs">refresh_token</code></span>
               </li>
               <li class="flex gap-2">
                 <span class="text-foreground shrink-0 font-medium">5.</span>
-                <span>Check <strong class="text-foreground">Enable Client Credentials Flow</strong></span>
+                <span>{m.setb_sf_step5_a()}<strong class="text-foreground">{m.setb_sf_step5_b()}</strong></span>
               </li>
               <li class="flex gap-2">
                 <span class="text-foreground shrink-0 font-medium">6.</span>
-                <span>Assign a <strong class="text-foreground">Run As</strong> user to the Connected App (required for Client Credentials)</span>
+                <span>{m.setb_sf_step6_a()}<strong class="text-foreground">{m.setb_sf_step6_b()}</strong>{m.setb_sf_step6_c()}</span>
               </li>
               <li class="flex gap-2">
                 <span class="text-foreground shrink-0 font-medium">7.</span>
-                <span>Copy the <strong class="text-foreground">Consumer Key</strong> (Client ID) and <strong class="text-foreground">Consumer Secret</strong> (Client Secret) below</span>
+                <span>{m.setb_sf_step7_a()}<strong class="text-foreground">{m.setb_sf_step7_b()}</strong>{m.setb_sf_step7_c()}<strong class="text-foreground">{m.setb_sf_step7_d()}</strong>{m.setb_sf_step7_e()}</span>
               </li>
             </ol>
           </div>
@@ -203,7 +204,7 @@
           }}>
             <div class="space-y-4">
               <div class="space-y-2">
-                <Label for="login_url">Salesforce My Domain URL</Label>
+                <Label for="login_url">{m.setb_sf_my_domain_url()}</Label>
                 <Input
                   id="login_url"
                   name="login_url"
@@ -213,11 +214,11 @@
                   autocomplete="off"
                 />
                 <p class="text-muted-foreground text-xs">
-                  Find this in Salesforce Setup &rarr; My Domain. Use <code class="bg-muted rounded px-1">https://yourcompany.my.salesforce.com</code>
+                  {m.setb_sf_my_domain_help()}<code class="bg-muted rounded px-1">https://yourcompany.my.salesforce.com</code>
                 </p>
               </div>
               <div class="space-y-2">
-                <Label for="client_id">Client ID (Consumer Key)</Label>
+                <Label for="client_id">{m.setb_sf_client_id()}</Label>
                 <Input
                   id="client_id"
                   name="client_id"
@@ -228,12 +229,12 @@
                 />
               </div>
               <div class="space-y-2">
-                <Label for="client_secret">Client Secret (Consumer Secret)</Label>
+                <Label for="client_secret">{m.setb_sf_client_secret()}</Label>
                 <Input
                   id="client_secret"
                   name="client_secret"
                   type="password"
-                  placeholder="Enter your client secret"
+                  placeholder={m.setb_sf_client_secret_placeholder()}
                   required
                   autocomplete="off"
                 />
@@ -244,44 +245,44 @@
                 class="w-full gap-2 border-0 bg-[var(--color-primary-default)] text-white hover:bg-[var(--color-primary-hover)]"
               >
                 <Cloud class="size-4" />
-                {isConnecting ? 'Connecting to Salesforce...' : 'Connect to Salesforce'}
+                {isConnecting ? m.setb_sf_connecting() : m.setb_sf_connect_button()}
               </Button>
             </div>
           </form>
         </div>
     </SectionCard>
 
-    <SectionCard title="What gets imported?">
+    <SectionCard title={m.setb_sf_what_imported()}>
         <ul class="text-muted-foreground space-y-2 text-sm">
           <li class="flex items-start gap-2">
             <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-blue-500"></span>
             <span
-              ><strong class="text-foreground">Accounts</strong> - Companies and organizations</span
+              ><strong class="text-foreground">{m.setb_sf_obj_accounts()}</strong> - {m.setb_sf_obj_accounts_desc()}</span
             >
           </li>
           <li class="flex items-start gap-2">
             <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-blue-500"></span>
             <span
-              ><strong class="text-foreground">Contacts</strong> - People associated with accounts</span
+              ><strong class="text-foreground">{m.setb_sf_obj_contacts()}</strong> - {m.setb_sf_obj_contacts_desc()}</span
             >
           </li>
           <li class="flex items-start gap-2">
             <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-blue-500"></span>
             <span
-              ><strong class="text-foreground">Opportunities</strong> - Sales deals and pipeline</span
+              ><strong class="text-foreground">{m.setb_sf_obj_opportunities()}</strong> - {m.setb_sf_obj_opportunities_desc()}</span
             >
           </li>
           <li class="flex items-start gap-2">
             <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-blue-500"></span>
-            <span><strong class="text-foreground">Products</strong> - Product catalog</span>
+            <span><strong class="text-foreground">{m.setb_sf_obj_products()}</strong> - {m.setb_sf_obj_products_desc()}</span>
           </li>
           <li class="flex items-start gap-2">
             <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-blue-500"></span>
-            <span><strong class="text-foreground">Orders</strong> - Sales orders</span>
+            <span><strong class="text-foreground">{m.setb_sf_obj_orders()}</strong> - {m.setb_sf_obj_orders_desc()}</span>
           </li>
           <li class="flex items-start gap-2">
             <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-blue-500"></span>
-            <span><strong class="text-foreground">Quotes</strong> - Price quotes and estimates</span
+            <span><strong class="text-foreground">{m.setb_sf_obj_quotes()}</strong> - {m.setb_sf_obj_quotes_desc()}</span
             >
           </li>
         </ul>
@@ -293,9 +294,9 @@
 <Dialog.Root bind:open={disconnectDialogOpen}>
   <Dialog.Content class="sm:max-w-md">
     <Dialog.Header>
-      <Dialog.Title>Disconnect Salesforce</Dialog.Title>
+      <Dialog.Title>{m.setb_sf_disconnect_dialog_title()}</Dialog.Title>
       <Dialog.Description>
-        Are you sure you want to disconnect from Salesforce? Previously imported data will not be deleted.
+        {m.setb_sf_disconnect_dialog_desc()}
       </Dialog.Description>
     </Dialog.Header>
     <form method="POST" action="?/disconnect" use:enhance={() => {
@@ -307,9 +308,9 @@
       };
     }}>
       <div class="flex justify-end gap-2 pt-4">
-        <Button variant="outline" type="button" onclick={() => (disconnectDialogOpen = false)}>Cancel</Button>
+        <Button variant="outline" type="button" onclick={() => (disconnectDialogOpen = false)}>{m.setb_cancel()}</Button>
         <Button variant="destructive" type="submit" disabled={isDisconnecting}>
-          {isDisconnecting ? 'Disconnecting...' : 'Disconnect'}
+          {isDisconnecting ? m.setb_sf_disconnecting() : m.setb_sf_disconnect()}
         </Button>
       </div>
     </form>

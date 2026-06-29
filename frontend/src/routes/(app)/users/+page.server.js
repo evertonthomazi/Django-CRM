@@ -24,8 +24,9 @@
 
 import { error, fail } from '@sveltejs/kit';
 import { env } from '$env/dynamic/public';
+import { env as serverEnv } from '$env/dynamic/private';
 
-const API_BASE_URL = `${env.PUBLIC_DJANGO_API_URL}/api`;
+const API_BASE_URL = `${(serverEnv.INTERNAL_DJANGO_API_URL || env.PUBLIC_DJANGO_API_URL)}/api`;
 
 /**
  * Flatten nested API validation errors into a readable message.

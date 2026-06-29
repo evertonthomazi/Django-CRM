@@ -4,6 +4,7 @@
   import { toast } from 'svelte-sonner';
   import { Plus, X, BookOpen } from '@lucide/svelte';
   import { Button } from '$lib/components/ui/button/index.js';
+  import * as m from '$lib/paraglide/messages';
 
   /** @type {{ ticketId: string, linked: any[], available: any[] }} */
   let { ticketId, linked, available } = $props();
@@ -24,11 +25,11 @@
 <section class="rounded-lg border border-[var(--border-default)] bg-[var(--surface-default)] p-4">
   <div class="mb-3 flex items-center justify-between">
     <h3 class="text-sm font-medium text-[var(--text-secondary)]">
-      Knowledge Base ({linked.length})
+      {m.tktc_kb_heading({ n: linked.length })}
     </h3>
     <Button size="sm" variant="ghost" onclick={() => (pickerOpen = !pickerOpen)}>
       <Plus class="mr-1 h-3 w-3" />
-      Link solution
+      {m.tktc_link_solution()}
     </Button>
   </div>
 
@@ -37,22 +38,22 @@
       <input
         type="text"
         bind:value={search}
-        placeholder="Search published solutions..."
+        placeholder={m.tktc_search_published_solutions()}
         class="mb-2 w-full rounded-md border border-[var(--border-default)] px-2 py-1 text-sm"
       />
       {#if available.length === 0}
         <div class="px-1 py-2 text-xs text-[var(--text-secondary)]">
-          No published solutions yet.
+          {m.tktc_no_published_solutions()}
           <a href="/solutions" class="text-[var(--text-primary)] underline">
-            Visit Knowledge Base
+            {m.tktc_visit_kb()}
           </a>
-          to publish one — only Live articles appear here.
+          {m.tktc_to_publish_one()}
         </div>
       {:else if filteredAvailable.length === 0}
         <p class="px-1 py-2 text-xs text-[var(--text-secondary)]">
           {linkedIds.size > 0 && search === ''
-            ? 'All published solutions are already linked.'
-            : 'No matching solutions.'}
+            ? m.tktc_all_solutions_linked()
+            : m.tktc_no_matching_solutions()}
         </p>
       {:else}
         <ul class="max-h-48 overflow-y-auto">
@@ -65,17 +66,17 @@
                 use:enhance={() =>
                   async ({ result }) => {
                     if (result.type === 'success') {
-                      toast.success('Solution linked');
+                      toast.success(m.tktc_solution_linked());
                       pickerOpen = false;
                       search = '';
                       await invalidateAll();
                     } else {
-                      toast.error('Failed to link');
+                      toast.error(m.tktc_link_failed());
                     }
                   }}
               >
                 <input type="hidden" name="solutionId" value={sol.id} />
-                <Button type="submit" size="sm" variant="outline">Link</Button>
+                <Button type="submit" size="sm" variant="outline">{m.tktc_link()}</Button>
               </form>
             </li>
           {/each}
@@ -87,7 +88,7 @@
   {#if linked.length === 0}
     <div class="flex flex-col items-center gap-1 py-4 text-center">
       <BookOpen class="h-6 w-6 text-[var(--text-tertiary)]" />
-      <p class="text-xs text-[var(--text-secondary)]">No KB articles linked yet.</p>
+      <p class="text-xs text-[var(--text-secondary)]">{m.tktc_no_kb_linked()}</p>
     </div>
   {:else}
     <ul class="space-y-2">
@@ -107,13 +108,13 @@
             use:enhance={() =>
               async ({ result }) => {
                 if (result.type === 'success') {
-                  toast.success('Solution unlinked');
+                  toast.success(m.tktc_solution_unlinked());
                   await invalidateAll();
                 }
               }}
           >
             <input type="hidden" name="solutionId" value={sol.id} />
-            <Button type="submit" size="sm" variant="ghost" aria-label="Unlink">
+            <Button type="submit" size="sm" variant="ghost" aria-label={m.tktc_unlink()}>
               <X class="h-3 w-3" />
             </Button>
           </form>

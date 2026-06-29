@@ -2,6 +2,7 @@
   import { enhance } from '$app/forms';
   import { invalidateAll } from '$app/navigation';
   import { formatCurrency, formatDate } from '$lib/utils/formatting.js';
+  import * as m from '$lib/paraglide/messages';
 
   /** @type {{ data: import('./$types').PageData, form: import('./$types').ActionData }} */
   let { data, form } = $props();
@@ -46,7 +47,7 @@
 </script>
 
 <svelte:head>
-  <title>Estimate #{estimate.estimateNumber} | {estimate.org?.name || 'Estimate'}</title>
+  <title>{m.pub_estimate_label()} #{estimate.estimateNumber} | {estimate.org?.name || m.pub_estimate_label()}</title>
 </svelte:head>
 
 <div
@@ -59,9 +60,9 @@
       <div class="flex items-center justify-between">
         <div>
           <h1 class="text-2xl font-bold" style="color: {primaryColor};">
-            {estimate.org?.name || 'Estimate'}
+            {estimate.org?.name || m.pub_estimate_label()}
           </h1>
-          <p class="text-gray-500">Estimate #{estimate.estimateNumber}</p>
+          <p class="text-gray-500">{m.pub_estimate_label()} #{estimate.estimateNumber}</p>
         </div>
         <button
           onclick={downloadPDF}
@@ -83,7 +84,7 @@
             <polyline points="7 10 12 15 17 10" />
             <line x1="12" y1="15" x2="12" y2="3" />
           </svg>
-          Download PDF
+          {m.pub_estimate_download_pdf()}
         </button>
       </div>
     </div>
@@ -95,9 +96,9 @@
       <div class="rounded-lg border border-green-200 bg-green-50 p-4">
         <p class="text-green-800">
           {#if form.action === 'accepted'}
-            Thank you! You have accepted this estimate. We will be in touch shortly.
+            {m.pub_estimate_msg_accepted()}
           {:else if form.action === 'declined'}
-            You have declined this estimate. Thank you for your response.
+            {m.pub_estimate_msg_declined()}
           {/if}
         </p>
       </div>
@@ -119,7 +120,7 @@
       <div class="border-b bg-gray-50 p-6 sm:p-8">
         <div class="flex flex-col justify-between gap-6 sm:flex-row">
           <div>
-            <h2 class="text-lg font-semibold text-gray-900">Prepared For:</h2>
+            <h2 class="text-lg font-semibold text-gray-900">{m.pub_estimate_prepared_for()}</h2>
             <p class="mt-1 text-gray-700">{estimate.clientName}</p>
             {#if estimate.clientEmail}
               <p class="text-sm text-gray-500">{estimate.clientEmail}</p>
@@ -146,16 +147,16 @@
                 {estimate.status}
               </span>
               <div class="text-sm text-gray-600">
-                <span class="font-medium">Issue Date:</span>
+                <span class="font-medium">{m.pub_estimate_issue_date()}</span>
                 {formatDate(estimate.issueDate)}
               </div>
               {#if estimate.expiryDate}
                 <div class="text-sm text-gray-600">
-                  <span class="font-medium">Valid Until:</span>
+                  <span class="font-medium">{m.pub_estimate_valid_until()}</span>
                   <span class={isExpired() ? 'font-medium text-red-600' : ''}>
                     {formatDate(estimate.expiryDate)}
                     {#if isExpired()}
-                      (Expired)
+                      {m.pub_estimate_expired_badge()}
                     {/if}
                   </span>
                 </div>
@@ -175,10 +176,10 @@
           <table class="w-full">
             <thead>
               <tr class="border-b text-left text-sm text-gray-500">
-                <th class="pb-3 font-medium">Description</th>
-                <th class="pb-3 text-right font-medium">Qty</th>
-                <th class="pb-3 text-right font-medium">Unit Price</th>
-                <th class="pb-3 text-right font-medium">Total</th>
+                <th class="pb-3 font-medium">{m.pub_estimate_col_description()}</th>
+                <th class="pb-3 text-right font-medium">{m.pub_estimate_col_qty()}</th>
+                <th class="pb-3 text-right font-medium">{m.pub_estimate_col_unit_price()}</th>
+                <th class="pb-3 text-right font-medium">{m.pub_estimate_col_total()}</th>
               </tr>
             </thead>
             <tbody>
@@ -202,14 +203,14 @@
         <div class="mt-6 border-t pt-6">
           <div class="flex flex-col items-end gap-2">
             <div class="flex w-full justify-between text-sm sm:w-64">
-              <span class="text-gray-500">Subtotal:</span>
+              <span class="text-gray-500">{m.pub_estimate_subtotal()}</span>
               <span class="text-gray-900"
                 >{formatCurrency(Number(estimate.subtotal), estimate.currency)}</span
               >
             </div>
             {#if Number(estimate.discountAmount) > 0}
               <div class="flex w-full justify-between text-sm sm:w-64">
-                <span class="text-gray-500">Discount:</span>
+                <span class="text-gray-500">{m.pub_estimate_discount()}</span>
                 <span class="text-green-600"
                   >-{formatCurrency(Number(estimate.discountAmount), estimate.currency)}</span
                 >
@@ -217,7 +218,7 @@
             {/if}
             {#if Number(estimate.taxAmount) > 0}
               <div class="flex w-full justify-between text-sm sm:w-64">
-                <span class="text-gray-500">Tax:</span>
+                <span class="text-gray-500">{m.pub_estimate_tax()}</span>
                 <span class="text-gray-900"
                   >{formatCurrency(Number(estimate.taxAmount), estimate.currency)}</span
                 >
@@ -227,7 +228,7 @@
               class="mt-2 flex w-full justify-between border-t pt-2 text-xl font-bold sm:w-64"
               style="color: {primaryColor};"
             >
-              <span>Total:</span>
+              <span>{m.pub_estimate_total()}</span>
               <span>{formatCurrency(Number(estimate.totalAmount), estimate.currency)}</span>
             </div>
           </div>
@@ -237,9 +238,9 @@
       <!-- Accept/Decline Actions -->
       {#if canRespond()}
         <div class="border-t bg-blue-50 p-6 sm:p-8">
-          <h3 class="mb-4 text-lg font-medium text-gray-900">Your Response</h3>
+          <h3 class="mb-4 text-lg font-medium text-gray-900">{m.pub_estimate_response_title()}</h3>
           <p class="mb-6 text-gray-600">
-            Please review this estimate and let us know if you'd like to proceed.
+            {m.pub_estimate_response_subtitle()}
           </p>
           <div class="flex flex-col gap-4 sm:flex-row">
             <form
@@ -259,7 +260,7 @@
                 disabled={isSubmitting}
                 class="w-full rounded-lg bg-green-600 px-6 py-3 font-medium text-white transition-colors hover:bg-green-700 disabled:opacity-50 sm:w-auto"
               >
-                Accept Estimate
+                {m.pub_estimate_accept()}
               </button>
             </form>
             <form
@@ -279,7 +280,7 @@
                 disabled={isSubmitting}
                 class="w-full rounded-lg border border-gray-300 bg-white px-6 py-3 font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50 sm:w-auto"
               >
-                Decline
+                {m.pub_estimate_decline()}
               </button>
             </form>
           </div>
@@ -302,17 +303,17 @@
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
               <polyline points="22 4 12 14.01 9 11.01" />
             </svg>
-            <p class="font-medium text-green-800">You have accepted this estimate. Thank you!</p>
+            <p class="font-medium text-green-800">{m.pub_estimate_accepted_notice()}</p>
           </div>
         </div>
       {:else if estimate.status === 'Declined'}
         <div class="border-t bg-gray-100 p-6 sm:p-8">
-          <p class="text-gray-600">This estimate was declined.</p>
+          <p class="text-gray-600">{m.pub_estimate_declined_notice()}</p>
         </div>
       {:else if isExpired()}
         <div class="border-t bg-orange-50 p-6 sm:p-8">
           <p class="text-orange-800">
-            This estimate has expired. Please contact us if you'd like an updated quote.
+            {m.pub_estimate_expired_notice()}
           </p>
         </div>
       {/if}
@@ -322,13 +323,13 @@
         <div class="border-t bg-gray-50 p-6 sm:p-8">
           {#if estimate.notes}
             <div class="mb-4">
-              <h4 class="mb-2 text-sm font-medium text-gray-700">Notes</h4>
+              <h4 class="mb-2 text-sm font-medium text-gray-700">{m.pub_estimate_notes()}</h4>
               <p class="text-sm whitespace-pre-wrap text-gray-600">{estimate.notes}</p>
             </div>
           {/if}
           {#if estimate.terms}
             <div>
-              <h4 class="mb-2 text-sm font-medium text-gray-700">Terms & Conditions</h4>
+              <h4 class="mb-2 text-sm font-medium text-gray-700">{m.pub_estimate_terms()}</h4>
               <p class="text-sm whitespace-pre-wrap text-gray-600">{estimate.terms}</p>
             </div>
           {/if}
@@ -341,8 +342,8 @@
       {#if footerText}
         <p class="mb-2 italic" style="color: {primaryColor};">{footerText}</p>
       {/if}
-      <p>Thank you for considering our services!</p>
-      <p class="mt-2">If you have any questions about this estimate, please contact us.</p>
+      <p>{m.pub_estimate_footer_thanks()}</p>
+      <p class="mt-2">{m.pub_estimate_footer_questions()}</p>
     </div>
   </div>
 </div>

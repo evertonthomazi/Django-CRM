@@ -44,6 +44,7 @@
   import { TASK_STATUSES as statuses, PRIORITIES as priorities } from '$lib/constants/filters.js';
   import { CrmTable } from '$lib/components/ui/crm-table';
   import { formatRelativeDate } from '$lib/utils/formatting.js';
+  import * as m from '$lib/paraglide/messages';
 
   // Account from URL param (for quick action from account page)
   let accountFromUrl = $state(false);
@@ -54,19 +55,19 @@
   const statusOptions = [
     {
       value: 'New',
-      label: 'New',
+      label: m.tasks_status_new(),
       color:
         'bg-[var(--task-upcoming-bg)] text-[var(--task-upcoming)] dark:bg-[var(--task-upcoming)]/15'
     },
     {
       value: 'In Progress',
-      label: 'In Progress',
+      label: m.tasks_status_in_progress(),
       color:
         'bg-[var(--task-due-today-bg)] text-[var(--task-due-today)] dark:bg-[var(--task-due-today)]/15'
     },
     {
       value: 'Completed',
-      label: 'Completed',
+      label: m.tasks_status_completed(),
       color:
         'bg-[var(--task-completed-bg)] text-[var(--task-completed)] dark:bg-[var(--task-completed)]/15'
     }
@@ -75,19 +76,19 @@
   const priorityOptions = [
     {
       value: 'High',
-      label: 'High',
+      label: m.tasks_priority_high(),
       color:
         'bg-[var(--priority-high-bg)] text-[var(--priority-high)] dark:bg-[var(--priority-high)]/15'
     },
     {
       value: 'Medium',
-      label: 'Medium',
+      label: m.tasks_priority_medium(),
       color:
         'bg-[var(--priority-medium-bg)] text-[var(--priority-medium)] dark:bg-[var(--priority-medium)]/15'
     },
     {
       value: 'Low',
-      label: 'Low',
+      label: m.tasks_priority_low(),
       color:
         'bg-[var(--priority-low-bg)] text-[var(--priority-low)] dark:bg-[var(--priority-low)]/15'
     }
@@ -142,7 +143,7 @@
   const taskColumns = [
     {
       key: 'subject',
-      label: 'Task',
+      label: m.tasks_col_task(),
       type: 'text',
       width: 'w-64',
       canHide: false,
@@ -150,19 +151,19 @@
     },
     {
       key: 'relatedTo',
-      label: 'Related To',
+      label: m.tasks_col_related_to(),
       type: 'relation',
       width: 'w-48',
       relationIcon: 'link',
       editable: false,
       getValue: getRelatedEntity
     },
-    { key: 'dueDate', label: 'Due Date', type: 'date', width: 'w-36', editable: false },
-    { key: 'priority', label: 'Priority', type: 'select', options: priorityOptions, width: 'w-28' },
-    { key: 'status', label: 'Status', type: 'select', options: statusOptions, width: 'w-36' },
+    { key: 'dueDate', label: m.tasks_col_due_date(), type: 'date', width: 'w-36', editable: false },
+    { key: 'priority', label: m.tasks_col_priority(), type: 'select', options: priorityOptions, width: 'w-28' },
+    { key: 'status', label: m.tasks_col_status(), type: 'select', options: statusOptions, width: 'w-36' },
     {
       key: 'assignedTo',
-      label: 'Assigned To',
+      label: m.tasks_col_assigned_to(),
       type: 'relation',
       width: 'w-36',
       relationIcon: 'user',
@@ -177,7 +178,7 @@
     // Hidden by default
     {
       key: 'account',
-      label: 'Account',
+      label: m.tasks_col_account(),
       type: 'relation',
       width: 'w-40',
       relationIcon: 'building',
@@ -187,7 +188,7 @@
     },
     {
       key: 'contacts',
-      label: 'Contacts',
+      label: m.tasks_col_contacts(),
       type: 'relation',
       width: 'w-36',
       relationIcon: 'contact',
@@ -202,7 +203,7 @@
     },
     {
       key: 'teams',
-      label: 'Teams',
+      label: m.tasks_col_teams(),
       type: 'relation',
       width: 'w-36',
       relationIcon: 'users',
@@ -217,7 +218,7 @@
     },
     {
       key: 'tags',
-      label: 'Tags',
+      label: m.tasks_col_tags(),
       type: 'relation',
       width: 'w-32',
       relationIcon: 'tag',
@@ -324,7 +325,7 @@
     if (account) {
       accountNameFromUrl = account.name;
     } else {
-      accountNameFromUrl = 'Unknown Account';
+      accountNameFromUrl = m.tasks_unknown_account();
     }
   }
 
@@ -345,11 +346,14 @@
   const filters = $derived(data.filters || {});
 
   // Status options for filter dropdown
-  const statusFilterOptions = $derived([{ value: '', label: 'All Statuses' }, ...statusOptions]);
+  const statusFilterOptions = $derived([
+    { value: '', label: m.tasks_filter_all_statuses() },
+    ...statusOptions
+  ]);
 
   // Priority options for filter dropdown
   const priorityFilterOptions = $derived([
-    { value: '', label: 'All Priorities' },
+    { value: '', label: m.tasks_filter_all_priorities() },
     ...priorityOptions
   ]);
 
@@ -677,7 +681,7 @@
 
   async function deleteSelectedTask() {
     if (!selectedTaskId) return;
-    if (!confirm('Are you sure you want to delete this task?')) return;
+    if (!confirm(m.tasks_confirm_delete())) return;
     formState.taskId = selectedTaskId;
     await tick();
     deleteForm.requestSubmit();
@@ -717,9 +721,9 @@
           }
           await invalidateAll();
         } else if (result.type === 'failure') {
-          toast.error(result.data?.error || 'Operation failed');
+          toast.error(result.data?.error || m.tasks_toast_operation_failed());
         } else if (result.type === 'error') {
-          toast.error('An unexpected error occurred');
+          toast.error(m.tasks_toast_unexpected_error());
         }
       };
     };
@@ -843,7 +847,7 @@
 
   // Account options for sheet
   const accountOptions = $derived([
-    { value: '', label: 'None' },
+    { value: '', label: m.tasks_option_none() },
     ...accounts.map((/** @type {any} */ a) => ({ value: a.id, label: a.name }))
   ]);
 
@@ -864,19 +868,19 @@
 
   // Opportunity options for drawer
   const opportunityOptions = $derived([
-    { value: '', label: 'None' },
+    { value: '', label: m.tasks_option_none() },
     ...opportunities.map((/** @type {any} */ o) => ({ value: o.id, label: o.name }))
   ]);
 
   // Ticket options for drawer
   const caseOptions = $derived([
-    { value: '', label: 'None' },
+    { value: '', label: m.tasks_option_none() },
     ...cases.map((/** @type {any} */ c) => ({ value: c.id, label: c.name }))
   ]);
 
   // Lead options for drawer
   const leadOptions = $derived([
-    { value: '', label: 'None' },
+    { value: '', label: m.tasks_option_none() },
     ...leads.map((/** @type {any} */ l) => ({ value: l.id, label: l.name }))
   ]);
 
@@ -889,10 +893,10 @@
   // Parent entity fields (account, opportunity, case, lead) are only shown in edit mode
   // Exception: when creating from account quick action, show account as readonly and hide other parent fields
   const drawerColumns = $derived([
-    { key: 'subject', label: 'Subject', type: 'text', icon: FileText },
-    { key: 'status', label: 'Status', type: 'select', icon: Circle, options: statusOptions },
-    { key: 'priority', label: 'Priority', type: 'select', icon: Flag, options: priorityOptions },
-    { key: 'dueDate', label: 'Due Date', type: 'date', icon: Calendar },
+    { key: 'subject', label: m.tasks_field_subject(), type: 'text', icon: FileText },
+    { key: 'status', label: m.tasks_field_status(), type: 'select', icon: Circle, options: statusOptions },
+    { key: 'priority', label: m.tasks_field_priority(), type: 'select', icon: Flag, options: priorityOptions },
+    { key: 'dueDate', label: m.tasks_field_due_date(), type: 'date', icon: Calendar },
     // Parent entity field handling:
     // - In edit mode: show readonly for the existing parent entity
     // - In create mode with accountFromUrl: show account as readonly only
@@ -902,45 +906,47 @@
           const task = localTasks.find((t) => t.id === selectedTaskId);
           if (!task) return [];
           if (task.account)
-            return [{ key: 'accountName', label: 'Account', type: 'readonly', icon: Building2 }];
+            return [
+              { key: 'accountName', label: m.tasks_field_account(), type: 'readonly', icon: Building2 }
+            ];
           if (task.lead)
-            return [{ key: 'leadName', label: 'Lead', type: 'readonly', icon: UserPlus }];
+            return [{ key: 'leadName', label: m.tasks_field_lead(), type: 'readonly', icon: UserPlus }];
           if (task.opportunity)
             return [
-              { key: 'opportunityName', label: 'Opportunity', type: 'readonly', icon: Target }
+              { key: 'opportunityName', label: m.tasks_field_opportunity(), type: 'readonly', icon: Target }
             ];
           if (task.case_)
-            return [{ key: 'caseName', label: 'Ticket', type: 'readonly', icon: Briefcase }];
+            return [{ key: 'caseName', label: m.tasks_field_ticket(), type: 'readonly', icon: Briefcase }];
           return [];
         })()
       : accountFromUrl
         ? [
             {
               key: 'accountDisplay',
-              label: 'Account',
+              label: m.tasks_field_account(),
               type: 'readonly',
               icon: Building2,
-              getValue: () => accountNameFromUrl || 'Loading...'
+              getValue: () => accountNameFromUrl || m.tasks_loading()
             }
           ]
         : []),
     {
       key: 'assignedTo',
-      label: 'Assigned To',
+      label: m.tasks_field_assigned_to(),
       type: 'multiselect',
       icon: User,
       options: userOptions
     },
     {
       key: 'contacts',
-      label: 'Contacts',
+      label: m.tasks_field_contacts(),
       type: 'multiselect',
       icon: Contact,
       options: contactOptions
     },
-    { key: 'teams', label: 'Teams', type: 'multiselect', icon: Users, options: teamOptions },
-    { key: 'tags', label: 'Tags', type: 'multiselect', icon: Tag, options: tagOptions },
-    { key: 'description', label: 'Description', type: 'textarea' }
+    { key: 'teams', label: m.tasks_field_teams(), type: 'multiselect', icon: Users, options: teamOptions },
+    { key: 'tags', label: m.tasks_field_tags(), type: 'multiselect', icon: Tag, options: tagOptions },
+    { key: 'description', label: m.tasks_field_description(), type: 'textarea' }
   ]);
 
   // Drawer form data state
@@ -1106,11 +1112,14 @@
 </script>
 
 <svelte:head>
-  <title>Tasks - BottleCRM</title>
+  <title>{m.tasks_page_title()}</title>
 </svelte:head>
 
 <div class="flex flex-col">
-  <PageHeader title="Tasks" subtitle="{filteredTasks.length} of {tasks.length} tasks">
+  <PageHeader
+    title={m.tasks_heading()}
+    subtitle={m.tasks_subtitle_count({ shown: filteredTasks.length, total: tasks.length })}
+  >
     {#snippet actions()}
       <div class="flex items-center gap-2">
         <!-- Status Filter Chips -->
@@ -1123,7 +1132,7 @@
               ? 'bg-[var(--color-primary-default)] text-white'
               : 'bg-[var(--surface-sunken)] text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'}"
           >
-            All
+            {m.tasks_chip_all()}
             <span
               class="rounded-full px-1.5 py-0.5 text-xs {statusChipFilter === 'ALL'
                 ? 'bg-[var(--color-primary-dark)] text-white/90'
@@ -1140,7 +1149,7 @@
               ? 'bg-[var(--task-due-today)] text-white'
               : 'bg-[var(--surface-sunken)] text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'}"
           >
-            Active
+            {m.tasks_chip_active()}
             <span
               class="rounded-full px-1.5 py-0.5 text-xs {statusChipFilter === 'active'
                 ? 'bg-black/20 text-white/90'
@@ -1157,7 +1166,7 @@
               ? 'bg-[var(--task-completed)] text-white'
               : 'bg-[var(--surface-sunken)] text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'}"
           >
-            Completed
+            {m.tasks_chip_completed()}
             <span
               class="rounded-full px-1.5 py-0.5 text-xs {statusChipFilter === 'completed'
                 ? 'bg-black/20 text-white/90'
@@ -1179,7 +1188,7 @@
             class="h-8 px-3"
           >
             <List class="mr-1.5 h-4 w-4" />
-            List
+            {m.tasks_view_list()}
           </Button>
           <Button
             variant={viewMode === 'kanban' ? 'secondary' : 'ghost'}
@@ -1188,7 +1197,7 @@
             class="h-8 px-3"
           >
             <Columns class="mr-1.5 h-4 w-4" />
-            Board
+            {m.tasks_view_board()}
           </Button>
           <Button
             variant={viewMode === 'calendar' ? 'secondary' : 'ghost'}
@@ -1197,7 +1206,7 @@
             class="h-8 px-3"
           >
             <Calendar class="mr-1.5 h-4 w-4" />
-            Calendar
+            {m.tasks_view_calendar()}
           </Button>
         </div>
 
@@ -1207,7 +1216,7 @@
               {#snippet child({ props })}
                 <Button {...props} variant="outline" size="sm" class="gap-2">
                   <Eye class="h-4 w-4" />
-                  Columns
+                  {m.tasks_columns_button()}
                   {#if columnCounts.visible < columnCounts.total}
                     <span
                       class="rounded-full bg-[var(--color-primary-light)] px-1.5 py-0.5 text-xs font-medium text-[var(--color-primary-default)]"
@@ -1219,7 +1228,7 @@
               {/snippet}
             </DropdownMenu.Trigger>
             <DropdownMenu.Content align="end" class="w-48">
-              <DropdownMenu.Label>Toggle columns</DropdownMenu.Label>
+              <DropdownMenu.Label>{m.tasks_toggle_columns()}</DropdownMenu.Label>
               <DropdownMenu.Separator />
               {#each taskColumns as column (column.key)}
                 <DropdownMenu.CheckboxItem
@@ -1237,12 +1246,15 @@
 
         <Button onclick={() => addNewTask()}>
           <Plus class="mr-2 h-4 w-4" />
-          New Task
+          {m.tasks_new_task()}
         </Button>
       </div>
     {/snippet}
     {#snippet tabs()}
-      <ViewTabs views={[{ id: 'all', label: 'All', count: pagination.total }]} active="all" />
+      <ViewTabs
+        views={[{ id: 'all', label: m.tasks_tab_all(), count: pagination.total }]}
+        active="all"
+      />
     {/snippet}
   </PageHeader>
 
@@ -1251,16 +1263,16 @@
       <SearchInput
         value={filters.search}
         onchange={(value) => updateFilters({ ...filters, search: value })}
-        placeholder="Search tasks..."
+        placeholder={m.tasks_search_placeholder()}
       />
       <SelectFilter
-        label="Priority"
+        label={m.tasks_filter_priority()}
         options={priorityFilterOptions}
         value={filters.priority}
         onchange={(value) => updateFilters({ ...filters, priority: value })}
       />
       <DateRangeFilter
-        label="Due Date"
+        label={m.tasks_filter_due_date()}
         startDate={filters.due_date_gte}
         endDate={filters.due_date_lte}
         onchange={(start, end) =>
@@ -1272,10 +1284,10 @@
         onchange={(ids) => updateFilters({ ...filters, tags: ids })}
       />
       {#if activeFiltersCount > 0}
-        <FilterPill label="Clear all" dashed onclick={clearFilters} />
+        <FilterPill label={m.tasks_clear_all()} dashed onclick={clearFilters} />
       {/if}
       {#snippet meta()}
-        <span>{filteredTasks.length} of {pagination.total} tasks</span>
+        <span>{m.tasks_meta_count({ shown: filteredTasks.length, total: pagination.total })}</span>
       {/snippet}
     </FilterStrip>
     {#if viewMode === 'list'}
@@ -1294,9 +1306,9 @@
             >
               <CheckSquare class="size-8 text-[var(--text-tertiary)]" />
             </div>
-            <h3 class="text-lg font-medium text-[var(--text-primary)]">No tasks found</h3>
+            <h3 class="text-lg font-medium text-[var(--text-primary)]">{m.tasks_empty_title()}</h3>
             <p class="mt-1 text-sm text-[var(--text-secondary)]">
-              Try adjusting your filters or create a new task
+              {m.tasks_empty_subtitle()}
             </p>
           </div>
         {/snippet}
@@ -1345,7 +1357,7 @@
                 onclick={goToToday}
                 class="text-primary-foreground bg-primary-foreground/10 hover:bg-primary-foreground/20"
               >
-                Today
+                {m.tasks_today()}
               </Button>
             </div>
             <!-- Days of Week -->
@@ -1417,14 +1429,16 @@
                 <h3
                   class="truncate text-[16px] font-medium leading-[1.3] text-[color:var(--text-primary)]"
                 >
-                  Tasks for {new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-US', {
-                    weekday: 'long',
-                    month: 'long',
-                    day: 'numeric'
+                  {m.tasks_tasks_for_date({
+                    date: new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-US', {
+                      weekday: 'long',
+                      month: 'long',
+                      day: 'numeric'
+                    })
                   })}
                 </h3>
                 <p class="text-[12px] text-[color:var(--text-muted)]">
-                  {selectedTasks.length} task{selectedTasks.length !== 1 ? 's' : ''}
+                  {m.tasks_task_count({ count: selectedTasks.length })}
                 </p>
               </div>
             {/snippet}
@@ -1480,24 +1494,24 @@
             {:else}
               <div class="py-12 text-center">
                 <Calendar class="text-muted-foreground/50 mx-auto mb-4 h-12 w-12" />
-                <p class="text-muted-foreground text-sm">No tasks scheduled for this date</p>
+                <p class="text-muted-foreground text-sm">{m.tasks_calendar_empty()}</p>
                 <Button onclick={() => addNewTask()} variant="outline" size="sm" class="mt-4">
                   <Plus class="mr-2 h-4 w-4" />
-                  Add Task
+                  {m.tasks_add_task()}
                 </Button>
               </div>
             {/if}
           </SectionCard>
 
           <!-- Monthly Stats -->
-          <SectionCard title="This Month" class="mt-4">
+          <SectionCard title={m.tasks_this_month()} class="mt-4">
             <div class="space-y-2">
               <div class="flex items-center justify-between">
-                <span class="text-muted-foreground text-sm">Total Tasks</span>
+                <span class="text-muted-foreground text-sm">{m.tasks_total_tasks()}</span>
                 <span class="text-foreground font-medium">{totalMonthlyTasks}</span>
               </div>
               <div class="flex items-center justify-between">
-                <span class="text-muted-foreground text-sm">Days with Tasks</span>
+                <span class="text-muted-foreground text-sm">{m.tasks_days_with_tasks()}</span>
                 <span class="text-foreground font-medium">{monthlyTaskDates.length}</span>
               </div>
             </div>
@@ -1524,8 +1538,8 @@
   data={drawerFormData}
   columns={drawerColumns}
   titleKey="subject"
-  titlePlaceholder="Task title"
-  headerLabel={isCreateMode ? 'New Task' : 'Task'}
+  titlePlaceholder={m.tasks_drawer_title_placeholder()}
+  headerLabel={isCreateMode ? m.tasks_new_task() : m.tasks_drawer_header_task()}
   mode={isCreateMode ? 'create' : 'view'}
   onFieldChange={handleDrawerFieldChange}
   onDelete={deleteSelectedTask}
@@ -1535,17 +1549,19 @@
     <!-- Task metadata (only for existing tasks) -->
     {#if selectedTask && !isCreateMode}
       <div class="space-y-2 text-sm">
-        <div class="mb-3 text-[13px] font-medium text-[var(--text-tertiary)]">Details</div>
+        <div class="mb-3 text-[13px] font-medium text-[var(--text-tertiary)]">
+          {m.tasks_details()}
+        </div>
         {#if selectedTask.createdBy}
           <div class="flex items-center gap-2 text-[var(--text-secondary)]">
             <User class="size-3.5" />
-            <span>Created by {selectedTask.createdBy.name}</span>
+            <span>{m.tasks_created_by({ name: selectedTask.createdBy.name })}</span>
           </div>
         {/if}
         {#if selectedTask.createdAt}
           <div class="flex items-center gap-2 text-[var(--text-secondary)]">
             <Clock class="size-3.5" />
-            <span>Created {formatRelativeDate(selectedTask.createdAt)}</span>
+            <span>{m.tasks_created_at({ date: formatRelativeDate(selectedTask.createdAt) })}</span>
           </div>
         {/if}
       </div>
@@ -1556,7 +1572,7 @@
             target="Task"
             definitions={data.customFieldDefinitions || []}
             values={selectedTask.customFields || {}}
-            title="Custom Fields"
+            title={m.tasks_custom_fields()}
             formAction="?/updateTaskCustomFields"
             extraFields={{ taskId: String(selectedTask.id) }}
           />
@@ -1578,22 +1594,22 @@
 
   {#snippet footerActions()}
     {#if isCreateMode}
-      <Button variant="outline" size="sm" onclick={closeTaskSheet}>Cancel</Button>
-      <Button size="sm" onclick={handleDrawerSave}>Create Task</Button>
+      <Button variant="outline" size="sm" onclick={closeTaskSheet}>{m.tasks_cancel()}</Button>
+      <Button size="sm" onclick={handleDrawerSave}>{m.tasks_create_task()}</Button>
     {:else if selectedTask}
-      <Button variant="outline" size="sm" onclick={closeTaskSheet}>Cancel</Button>
+      <Button variant="outline" size="sm" onclick={closeTaskSheet}>{m.tasks_cancel()}</Button>
       {#if isCompleted}
         <Button variant="outline" size="sm" onclick={reopenSelectedTask}>
           <RotateCcw class="mr-2 h-4 w-4" />
-          Reopen
+          {m.tasks_reopen()}
         </Button>
       {:else}
         <Button variant="outline" size="sm" onclick={completeSelectedTask}>
           <CheckCircle2 class="mr-2 h-4 w-4" />
-          Complete
+          {m.tasks_complete()}
         </Button>
       {/if}
-      <Button size="sm" onclick={handleDrawerUpdate}>Save</Button>
+      <Button size="sm" onclick={handleDrawerUpdate}>{m.tasks_save()}</Button>
     {/if}
   {/snippet}
 </CrmDrawer>
@@ -1603,7 +1619,7 @@
   method="POST"
   action="?/create"
   bind:this={createForm}
-  use:enhance={createEnhanceHandler('Task created successfully', true)}
+  use:enhance={createEnhanceHandler(m.tasks_toast_created(), true)}
   class="hidden"
 >
   <input type="hidden" name="subject" value={formState.subject} />
@@ -1625,7 +1641,7 @@
   method="POST"
   action="?/update"
   bind:this={updateForm}
-  use:enhance={createEnhanceHandler('Task updated successfully', true)}
+  use:enhance={createEnhanceHandler(m.tasks_toast_updated(), true)}
   class="hidden"
 >
   <input type="hidden" name="taskId" value={formState.taskId} />
@@ -1648,7 +1664,7 @@
   method="POST"
   action="?/delete"
   bind:this={deleteForm}
-  use:enhance={createEnhanceHandler('Task deleted successfully', true)}
+  use:enhance={createEnhanceHandler(m.tasks_toast_deleted(), true)}
   class="hidden"
 >
   <input type="hidden" name="taskId" value={formState.taskId} />
@@ -1658,7 +1674,7 @@
   method="POST"
   action="?/complete"
   bind:this={completeForm}
-  use:enhance={createEnhanceHandler('Task completed successfully', true)}
+  use:enhance={createEnhanceHandler(m.tasks_toast_completed(), true)}
   class="hidden"
 >
   <input type="hidden" name="taskId" value={formState.taskId} />
@@ -1668,7 +1684,7 @@
   method="POST"
   action="?/reopen"
   bind:this={reopenForm}
-  use:enhance={createEnhanceHandler('Task reopened successfully', true)}
+  use:enhance={createEnhanceHandler(m.tasks_toast_reopened(), true)}
   class="hidden"
 >
   <input type="hidden" name="taskId" value={formState.taskId} />
@@ -1678,7 +1694,7 @@
   method="POST"
   action="?/moveTask"
   bind:this={moveTaskForm}
-  use:enhance={createEnhanceHandler('Task moved successfully', false)}
+  use:enhance={createEnhanceHandler(m.tasks_toast_moved(), false)}
   class="hidden"
 >
   <input type="hidden" name="taskId" value={kanbanFormState.taskId} />

@@ -14,6 +14,7 @@
   import { Button } from '$lib/components/ui/button/index.js';
   import { formatRelativeDate } from '$lib/utils/formatting.js';
   import { notifications } from '$lib/stores/notifications.svelte.js';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @type {{
@@ -41,19 +42,19 @@
 
   /** @param {any} n */
   function verbLabel(n) {
-    if (n.verb === 'case.mentioned') return 'mentioned you';
-    if (n.verb === 'case.assigned') return 'assigned you';
-    if (n.verb === 'case.commented') return 'commented';
-    if (n.verb === 'case.sla_breached') return 'SLA breached';
-    if (n.verb === 'case.escalated') return 'escalated';
-    if (n.verb === 'case.reopened') return 'reopened';
-    if (n.verb === 'case.email_received') return 'received an email';
+    if (n.verb === 'case.mentioned') return m.uib_verb_mentioned();
+    if (n.verb === 'case.assigned') return m.uib_verb_assigned();
+    if (n.verb === 'case.commented') return m.uib_verb_commented();
+    if (n.verb === 'case.sla_breached') return m.uib_verb_sla_breached();
+    if (n.verb === 'case.escalated') return m.uib_verb_escalated();
+    if (n.verb === 'case.reopened') return m.uib_verb_reopened();
+    if (n.verb === 'case.email_received') return m.uib_verb_email_received();
     return n.verb.replace(/^[^.]+\./, '').replace(/_/g, ' ');
   }
 
   /** @param {any} n */
   function actorLabel(n) {
-    return n.actor?.user_details?.email || 'System';
+    return n.actor?.user_details?.email || m.uib_system();
   }
 
   /** @param {any} n */
@@ -69,14 +70,14 @@
 <div
   class="flex w-[360px] max-w-[90vw] flex-col"
   role="dialog"
-  aria-label="Notifications"
+  aria-label={m.uib_notifications()}
 >
   <header
     class="flex items-center justify-between border-b border-[var(--border-default)] px-3 py-2"
   >
     <div class="flex items-center gap-2">
       <Bell class="h-4 w-4 text-[var(--text-secondary)]" />
-      <span class="text-sm font-semibold">Notifications</span>
+      <span class="text-sm font-semibold">{m.uib_notifications()}</span>
       {#if notifications.unread_count > 0}
         <span
           class="rounded-full bg-[var(--color-primary-default)]/10 px-1.5 text-[10px] font-medium text-[var(--color-primary-default)]"
@@ -91,7 +92,7 @@
         class="text-xs text-[var(--color-primary-default)] hover:underline"
         onclick={() => notifications.markAllRead()}
       >
-        Mark all read
+        {m.uib_mark_all_read()}
       </button>
     {/if}
   </header>
@@ -99,12 +100,12 @@
   <div class="max-h-[60vh] min-h-[120px] overflow-y-auto">
     {#if notifications.loading && notifications.notifications.length === 0}
       <div class="flex items-center justify-center py-8 text-sm text-[var(--text-secondary)]">
-        <Loader2 class="mr-2 h-4 w-4 animate-spin" /> Loading…
+        <Loader2 class="mr-2 h-4 w-4 animate-spin" /> {m.uib_loading()}
       </div>
     {:else if notifications.notifications.length === 0}
       <div class="flex flex-col items-center justify-center gap-1 py-8 text-sm text-[var(--text-secondary)]">
         <History class="h-5 w-5 opacity-60" />
-        <span>You're all caught up.</span>
+        <span>{m.uib_all_caught_up()}</span>
       </div>
     {:else}
       <ul class="divide-y divide-[var(--border-default)]">
@@ -143,14 +144,14 @@
               {#if isUnread}
                 <span
                   class="mt-2 h-2 w-2 shrink-0 rounded-full bg-[var(--color-primary-default)]"
-                  aria-label="unread"
+                  aria-label={m.uib_unread()}
                 ></span>
               {/if}
             </button>
             <button
               type="button"
               class="invisible absolute top-2 right-2 rounded-md p-1 text-[var(--text-secondary)] hover:bg-[var(--surface-default)] group-hover:visible"
-              aria-label="Delete notification"
+              aria-label={m.uib_delete_notification()}
               onclick={() => notifications.remove(n.id)}
             >
               <Trash2 class="h-3.5 w-3.5" />

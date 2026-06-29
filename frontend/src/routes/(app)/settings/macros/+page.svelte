@@ -17,6 +17,8 @@
   import { Label } from '$lib/components/ui/label/index.js';
   import { Textarea } from '$lib/components/ui/textarea/index.js';
   import * as Dialog from '$lib/components/ui/dialog/index.js';
+  // Aliased to `t` because `m` is used as the macro loop variable in this file.
+  import * as t from '$lib/paraglide/messages';
 
   /** @type {{ data: any, form: any }} */
   let { data, form } = $props();
@@ -98,12 +100,12 @@
 </script>
 
 <svelte:head>
-  <title>Macros - Settings - BottleCRM</title>
+  <title>{t.set_macros_page_title()}</title>
 </svelte:head>
 
 <PageHeader
-  title="Macros"
-  subtitle="Reusable canned responses agents apply to a ticket comment in one click"
+  title={t.set_macros_title()}
+  subtitle={t.set_macros_subtitle()}
 />
 
 <div class="flex-1 p-4 md:p-6 lg:p-8">
@@ -119,16 +121,16 @@
         </div>
         <div>
           <h2 class="text-base font-medium text-[var(--text-primary)]">
-            New macro
+            {t.set_macros_new_title()}
           </h2>
           <p class="text-sm text-[var(--text-secondary)]">
-            Use placeholders like
+            {t.set_macros_placeholders_intro()}
             {#each PLACEHOLDERS as p, i (p)}
               <code class="rounded bg-[var(--surface-sunken)] px-1 text-xs"
                 >{p}</code
               >{i < PLACEHOLDERS.length - 1 ? ', ' : ''}
             {/each}
-            — they expand at apply-time.
+            {t.set_macros_placeholders_outro()}
           </p>
         </div>
       </header>
@@ -144,10 +146,10 @@
             if (result.type === 'success') {
               newTitle = '';
               newBody = '';
-              toast.success('Macro created');
+              toast.success(t.set_macros_toast_created());
               await invalidateAll();
             } else if (result.type === 'failure') {
-              toast.error(/** @type {any} */ (result.data)?.error || 'Failed to create');
+              toast.error(/** @type {any} */ (result.data)?.error || t.set_macros_toast_create_failed());
             }
           };
         }}
@@ -155,7 +157,7 @@
       >
         <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
           <div class="space-y-1">
-            <Label for="m-title" class="text-sm">Title</Label>
+            <Label for="m-title" class="text-sm">{t.set_macros_field_title()}</Label>
             <Input
               id="m-title"
               name="title"
@@ -163,33 +165,33 @@
               maxlength="255"
               bind:value={newTitle}
               required
-              placeholder="e.g. Greeting"
+              placeholder={t.set_macros_title_placeholder()}
             />
           </div>
           <div class="space-y-1">
-            <Label for="m-scope" class="text-sm">Scope</Label>
+            <Label for="m-scope" class="text-sm">{t.set_macros_field_scope()}</Label>
             <select
               id="m-scope"
               name="scope"
               bind:value={newScope}
               class="w-full rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] px-3 py-2 text-sm focus:ring-2 focus:ring-[var(--color-primary-default)]"
             >
-              <option value="personal">Personal (only you)</option>
+              <option value="personal">{t.set_macros_scope_personal()}</option>
               {#if isAdmin}
-                <option value="org">Org (all agents)</option>
+                <option value="org">{t.set_macros_scope_org()}</option>
               {/if}
             </select>
           </div>
         </div>
         <div class="space-y-1">
-          <Label for="m-body" class="text-sm">Body</Label>
+          <Label for="m-body" class="text-sm">{t.set_macros_field_body()}</Label>
           <Textarea
             id="m-body"
             name="body"
             rows={5}
             bind:value={newBody}
             required
-            placeholder="Hi %customer_name%, this is %agent_name%..."
+            placeholder={t.set_macros_body_placeholder()}
           />
           {#if unknownInNew.length > 0}
             <div
@@ -198,14 +200,13 @@
             >
               <AlertTriangle class="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>
-                Unknown placeholder{unknownInNew.length > 1 ? 's' : ''}:
+                {unknownInNew.length > 1 ? t.set_macros_unknown_label_other() : t.set_macros_unknown_label_one()}:
                 {#each unknownInNew as token, i (token)}
                   <code class="rounded bg-amber-100 px-1 dark:bg-amber-900/40"
                     >{token}</code
                   >{i < unknownInNew.length - 1 ? ', ' : ''}
                 {/each}
-                — these will render literally on the ticket. Check spelling
-                against the supported list above.
+                {t.set_macros_unknown_help_full()}
               </span>
             </div>
           {/if}
@@ -214,10 +215,10 @@
           <Button type="submit" disabled={creating} class="gap-2">
             {#if creating}
               <Loader2 class="h-4 w-4 animate-spin" />
-              Creating…
+              {t.set_macros_creating()}
             {:else}
               <Plus class="h-4 w-4" />
-              Create macro
+              {t.set_macros_create()}
             {/if}
           </Button>
         </div>
@@ -232,17 +233,17 @@
     >
       <header>
         <h2 class="text-base font-medium text-[var(--text-primary)]">
-          Org macros
+          {t.set_macros_org_title()}
         </h2>
         <p class="text-sm text-[var(--text-secondary)]">
-          Visible to every agent in the org. {isAdmin
-            ? 'You can edit and deactivate.'
-            : 'Only admins can edit.'}
+          {t.set_macros_org_desc()} {isAdmin
+            ? t.set_macros_org_desc_admin()
+            : t.set_macros_org_desc_nonadmin()}
         </p>
       </header>
       {#if orgMacros.length === 0}
         <p class="text-sm text-[var(--text-secondary)]">
-          No org macros yet.{isAdmin ? ' Create one above.' : ''}
+          {t.set_macros_org_empty()}{isAdmin ? ' ' + t.set_macros_org_empty_admin() : ''}
         </p>
       {:else}
         <ul
@@ -258,16 +259,16 @@
                     <span
                       class="rounded bg-[var(--surface-sunken)] px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-[var(--text-secondary)]"
                     >
-                      Inactive
+                      {t.set_macros_inactive()}
                     </span>
                   {/if}
                   {#if unknown.length > 0}
                     <span
                       class="inline-flex items-center gap-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-amber-900 dark:bg-amber-900/40 dark:text-amber-200"
-                      title={`Unknown placeholder${unknown.length > 1 ? 's' : ''}: ${unknown.join(', ')}`}
+                      title={`${unknown.length > 1 ? t.set_macros_unknown_label_other() : t.set_macros_unknown_label_one()}: ${unknown.join(', ')}`}
                     >
                       <AlertTriangle class="h-3 w-3" />
-                      Unknown placeholder{unknown.length > 1 ? 's' : ''}
+                      {unknown.length > 1 ? t.set_macros_unknown_label_other() : t.set_macros_unknown_label_one()}
                     </span>
                   {/if}
                 </div>
@@ -284,8 +285,8 @@
                     variant="ghost"
                     size="sm"
                     onclick={() => openEdit(m)}
-                    aria-label="Edit macro"
-                    title="Edit"
+                    aria-label={t.set_macros_edit_aria()}
+                    title={t.set_macros_edit_title()}
                     class="h-7 w-7 p-0"
                   >
                     <Pencil class="h-4 w-4" />
@@ -296,10 +297,10 @@
                     use:enhance={() => async ({ result, update }) => {
                       await update();
                       if (result.type === 'success') {
-                        toast.success('Macro deactivated');
+                        toast.success(t.set_macros_toast_deactivated());
                         await invalidateAll();
                       } else if (result.type === 'failure') {
-                        toast.error(/** @type {any} */ (result.data)?.error || 'Failed to deactivate');
+                        toast.error(/** @type {any} */ (result.data)?.error || t.set_macros_toast_deactivate_failed());
                       }
                     }}
                   >
@@ -308,8 +309,8 @@
                       type="submit"
                       variant="ghost"
                       size="sm"
-                      aria-label="Deactivate macro"
-                      title="Deactivate"
+                      aria-label={t.set_macros_deactivate_aria()}
+                      title={t.set_macros_deactivate_title()}
                       class="h-7 w-7 p-0 text-[var(--text-secondary)] hover:text-[var(--color-danger-default)]"
                     >
                       <Power class="h-4 w-4" />
@@ -328,14 +329,14 @@
     >
       <header>
         <h2 class="text-base font-medium text-[var(--text-primary)]">
-          My macros
+          {t.set_macros_my_title()}
         </h2>
         <p class="text-sm text-[var(--text-secondary)]">
-          Only you can see and use these.
+          {t.set_macros_my_desc()}
         </p>
       </header>
       {#if personalMacros.length === 0}
-        <p class="text-sm text-[var(--text-secondary)]">No personal macros yet.</p>
+        <p class="text-sm text-[var(--text-secondary)]">{t.set_macros_my_empty()}</p>
       {:else}
         <ul
           class="divide-y divide-[var(--border-default)] rounded-md border border-[var(--border-default)]"
@@ -349,10 +350,10 @@
                   {#if unknown.length > 0}
                     <span
                       class="inline-flex items-center gap-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-amber-900 dark:bg-amber-900/40 dark:text-amber-200"
-                      title={`Unknown placeholder${unknown.length > 1 ? 's' : ''}: ${unknown.join(', ')}`}
+                      title={`${unknown.length > 1 ? t.set_macros_unknown_label_other() : t.set_macros_unknown_label_one()}: ${unknown.join(', ')}`}
                     >
                       <AlertTriangle class="h-3 w-3" />
-                      Unknown placeholder{unknown.length > 1 ? 's' : ''}
+                      {unknown.length > 1 ? t.set_macros_unknown_label_other() : t.set_macros_unknown_label_one()}
                     </span>
                   {/if}
                 </div>
@@ -368,8 +369,8 @@
                   variant="ghost"
                   size="sm"
                   onclick={() => openEdit(m)}
-                  aria-label="Edit macro"
-                  title="Edit"
+                  aria-label={t.set_macros_edit_aria()}
+                  title={t.set_macros_edit_title()}
                   class="h-7 w-7 p-0"
                 >
                   <Pencil class="h-4 w-4" />
@@ -380,10 +381,10 @@
                   use:enhance={() => async ({ result, update }) => {
                     await update();
                     if (result.type === 'success') {
-                      toast.success('Macro deleted');
+                      toast.success(t.set_macros_toast_deleted());
                       await invalidateAll();
                     } else if (result.type === 'failure') {
-                      toast.error(/** @type {any} */ (result.data)?.error || 'Failed to delete');
+                      toast.error(/** @type {any} */ (result.data)?.error || t.set_macros_toast_delete_failed());
                     }
                   }}
                 >
@@ -392,8 +393,8 @@
                     type="submit"
                     variant="ghost"
                     size="sm"
-                    aria-label="Delete macro"
-                    title="Delete"
+                    aria-label={t.set_macros_delete_aria()}
+                    title={t.set_macros_delete_title()}
                     class="h-7 w-7 p-0 text-[var(--text-secondary)] hover:text-[var(--color-danger-default)]"
                   >
                     <Trash2 class="h-4 w-4" />
@@ -411,9 +412,9 @@
 <Dialog.Root bind:open={editOpen}>
   <Dialog.Content class="max-w-xl">
     <Dialog.Header>
-      <Dialog.Title>Edit macro</Dialog.Title>
+      <Dialog.Title>{t.set_macros_edit_dialog_title()}</Dialog.Title>
       <Dialog.Description>
-        Changes apply the next time someone inserts this macro.
+        {t.set_macros_edit_dialog_desc()}
       </Dialog.Description>
     </Dialog.Header>
     {#if editing}
@@ -427,10 +428,10 @@
             saving = false;
             if (result.type === 'success') {
               editOpen = false;
-              toast.success('Macro saved');
+              toast.success(t.set_macros_toast_saved());
               await invalidateAll();
             } else if (result.type === 'failure') {
-              toast.error(/** @type {any} */ (result.data)?.error || 'Failed to save');
+              toast.error(/** @type {any} */ (result.data)?.error || t.set_macros_toast_save_failed());
             }
           };
         }}
@@ -438,7 +439,7 @@
       >
         <input type="hidden" name="id" value={editing.id} />
         <div class="space-y-1">
-          <Label for="edit-title" class="text-sm">Title</Label>
+          <Label for="edit-title" class="text-sm">{t.set_macros_field_title()}</Label>
           <Input
             id="edit-title"
             name="title"
@@ -449,7 +450,7 @@
           />
         </div>
         <div class="space-y-1">
-          <Label for="edit-body" class="text-sm">Body</Label>
+          <Label for="edit-body" class="text-sm">{t.set_macros_field_body()}</Label>
           <Textarea
             id="edit-body"
             name="body"
@@ -464,13 +465,13 @@
             >
               <AlertTriangle class="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>
-                Unknown placeholder{unknownInEdit.length > 1 ? 's' : ''}:
+                {unknownInEdit.length > 1 ? t.set_macros_unknown_label_other() : t.set_macros_unknown_label_one()}:
                 {#each unknownInEdit as token, i (token)}
                   <code class="rounded bg-amber-100 px-1 dark:bg-amber-900/40"
                     >{token}</code
                   >{i < unknownInEdit.length - 1 ? ', ' : ''}
                 {/each}
-                — these will render literally on the ticket.
+                {t.set_macros_unknown_help_short()}
               </span>
             </div>
           {/if}
@@ -483,7 +484,7 @@
               bind:checked={editIsActive}
               class="h-4 w-4"
             />
-            <Label for="edit-active" class="text-sm">Active</Label>
+            <Label for="edit-active" class="text-sm">{t.set_macros_active()}</Label>
             <input
               type="hidden"
               name="is_active"
@@ -497,14 +498,14 @@
             variant="outline"
             onclick={() => (editOpen = false)}
           >
-            Cancel
+            {t.set_macros_cancel()}
           </Button>
           <Button type="submit" disabled={saving} class="gap-2">
             {#if saving}
               <Loader2 class="h-4 w-4 animate-spin" />
-              Saving…
+              {t.set_macros_saving()}
             {:else}
-              Save
+              {t.set_macros_save()}
             {/if}
           </Button>
         </Dialog.Footer>

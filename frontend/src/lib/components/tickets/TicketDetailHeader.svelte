@@ -1,5 +1,6 @@
 <script>
   import { Megaphone, Route } from '@lucide/svelte';
+  import * as m from '$lib/paraglide/messages';
 
   /** @type {{ ticketItem: any }} */
   let { ticketItem } = $props();
@@ -45,21 +46,26 @@
       {#if ticketItem.routedByRuleName}
         <span
           class="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-blue-700 dark:border-blue-900/40 dark:bg-blue-900/20 dark:text-blue-200"
-          title="Auto-assigned by rule: {ticketItem.routedByRuleName}"
+          title={m.tktc_auto_assigned_by_rule({ rule: ticketItem.routedByRuleName })}
         >
           <Route class="h-3 w-3" />
-          Auto-assigned: {ticketItem.routedByRuleName}
+          {m.tktc_auto_assigned({ rule: ticketItem.routedByRuleName })}
         </span>
       {/if}
       {#if escalationCount > 0}
         <span
           class="inline-flex items-center gap-1 rounded-md bg-rose-600 px-2 py-0.5 font-medium uppercase tracking-wide text-white"
           title={ticketItem.lastEscalationFiredAt
-            ? `Last escalation fired ${formatTimestamp(ticketItem.lastEscalationFiredAt)} (${escalationCount}x)`
-            : 'Escalated'}
+            ? m.tktc_last_escalation_fired({
+                time: formatTimestamp(ticketItem.lastEscalationFiredAt),
+                count: escalationCount
+              })
+            : m.tktc_escalated()}
         >
           <Megaphone class="h-3 w-3" />
-          Escalated{escalationCount > 1 ? ` ×${escalationCount}` : ''}
+          {escalationCount > 1
+            ? m.tktc_escalated_count({ count: escalationCount })
+            : m.tktc_escalated()}
         </span>
       {/if}
     </div>

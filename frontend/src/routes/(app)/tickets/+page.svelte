@@ -1,4 +1,5 @@
 <script>
+  import * as m from '$lib/paraglide/messages';
   import { enhance } from '$app/forms';
   import { invalidateAll, goto } from '$app/navigation';
   import { page } from '$app/stores';
@@ -65,7 +66,7 @@
   const columns = [
     {
       key: 'subject',
-      label: 'Ticket',
+      label: m.tkt_col_ticket(),
       type: 'text',
       width: 'w-[250px]',
       canHide: false,
@@ -73,7 +74,7 @@
     },
     {
       key: 'account',
-      label: 'Account',
+      label: m.tkt_col_account(),
       type: 'relation',
       relationIcon: 'building',
       width: 'w-40',
@@ -82,23 +83,23 @@
     },
     {
       key: 'priority',
-      label: 'Priority',
+      label: m.tkt_col_priority(),
       type: 'select',
       options: ticketPriorityOptions,
       width: 'w-28'
     },
-    { key: 'status', label: 'Status', type: 'select', options: ticketStatusOptions, width: 'w-28' },
-    { key: 'ticketType', label: 'Type', type: 'select', options: ticketTypeOptions, width: 'w-28' },
+    { key: 'status', label: m.tkt_col_status(), type: 'select', options: ticketStatusOptions, width: 'w-28' },
+    { key: 'ticketType', label: m.tkt_col_type(), type: 'select', options: ticketTypeOptions, width: 'w-28' },
     {
       key: 'owner',
-      label: 'Assigned To',
+      label: m.tkt_col_assigned_to(),
       type: 'relation',
       relationIcon: 'user',
       width: 'w-36',
       editable: false,
       getValue: (/** @type {any} */ row) => row.owner
     },
-    { key: 'createdAt', label: 'Created', type: 'date', width: 'w-32', editable: false }
+    { key: 'createdAt', label: m.tkt_col_created(), type: 'date', width: 'w-32', editable: false }
   ];
 
   // Column visibility state
@@ -212,7 +213,7 @@
     if (account) {
       accountName = account.name;
     } else {
-      accountName = 'Unknown Account';
+      accountName = m.tkt_unknown_account();
     }
   }
 
@@ -260,7 +261,7 @@
 
   // Account options for drawer select
   const accountOptions = $derived([
-    { value: '', label: 'None', color: 'bg-[var(--surface-sunken)] text-[var(--text-secondary)]' },
+    { value: '', label: m.tkt_option_none(), color: 'bg-[var(--surface-sunken)] text-[var(--text-secondary)]' },
     ...accounts.map((/** @type {any} */ a) => ({
       value: a.id,
       label: a.name,
@@ -271,99 +272,99 @@
   // Drawer columns configuration (with icons and multiselect).
   // The drawer is create-only; account is editable except when pre-filled from URL.
   const drawerColumns = $derived([
-    { key: 'subject', label: 'Ticket Title', type: 'text' },
+    { key: 'subject', label: m.tkt_field_ticket_title(), type: 'text' },
     !accountFromUrl
       ? {
           key: 'accountId',
-          label: 'Account',
+          label: m.tkt_col_account(),
           type: 'select',
           icon: Building2,
           options: accountOptions,
-          emptyText: 'No account'
+          emptyText: m.tkt_empty_no_account()
         }
       : accountFromUrl
         ? {
             key: 'accountDisplay',
-            label: 'Account',
+            label: m.tkt_col_account(),
             type: 'readonly',
             icon: Building2,
-            getValue: () => accountName || 'Loading...'
+            getValue: () => accountName || m.tkt_loading()
           }
         : {
             key: 'accountName',
-            label: 'Account',
+            label: m.tkt_col_account(),
             type: 'readonly',
             icon: Building2,
-            emptyText: 'No account'
+            emptyText: m.tkt_empty_no_account()
           },
     {
       key: 'ticketType',
-      label: 'Type',
+      label: m.tkt_col_type(),
       type: 'select',
       icon: Tag,
       options: ticketTypeOptions,
-      emptyText: 'Select type'
+      emptyText: m.tkt_empty_select_type()
     },
     {
       key: 'status',
-      label: 'Status',
+      label: m.tkt_col_status(),
       type: 'select',
       icon: Circle,
       options: ticketStatusOptions
     },
     {
       key: 'priority',
-      label: 'Priority',
+      label: m.tkt_col_priority(),
       type: 'select',
       icon: Flag,
       options: ticketPriorityOptions
     },
     {
       key: 'description',
-      label: 'Description',
+      label: m.tkt_field_description(),
       type: 'textarea',
       icon: FileText,
-      placeholder: 'Describe the ticket...',
-      emptyText: 'No description'
+      placeholder: m.tkt_placeholder_description(),
+      emptyText: m.tkt_empty_no_description()
     },
     {
       key: 'assignedTo',
-      label: 'Assigned To',
+      label: m.tkt_col_assigned_to(),
       type: 'multiselect',
       icon: User,
       options: users.map((/** @type {any} */ u) => ({ id: u.id, name: u.name })),
-      emptyText: 'Unassigned'
+      emptyText: m.tkt_empty_unassigned()
     },
     {
       key: 'teams',
-      label: 'Teams',
+      label: m.tkt_field_teams(),
       type: 'multiselect',
       icon: Users,
       options: teams.map((/** @type {any} */ t) => ({ id: t.id, name: t.name })),
-      emptyText: 'No teams'
+      emptyText: m.tkt_empty_no_teams()
     },
     {
       key: 'contacts',
-      label: 'Contacts',
+      label: m.tkt_field_contacts(),
       type: 'multiselect',
       icon: User,
       options: contacts.map((/** @type {any} */ c) => ({ id: c.id, name: c.name, email: c.email })),
-      emptyText: 'No contacts'
+      emptyText: m.tkt_empty_no_contacts()
     },
     {
       key: 'tags',
-      label: 'Tags',
+      label: m.tkt_field_tags(),
       type: 'multiselect',
       icon: Tag,
       options: tags.map((/** @type {any} */ t) => ({ id: t.id, name: t.name })),
-      emptyText: 'No tags'
+      emptyText: m.tkt_empty_no_tags()
     },
     {
       key: 'closedOn',
-      label: 'Close Date',
+      label: m.tkt_field_close_date(),
       type: 'date',
       icon: Calendar,
-      emptyText: 'Not set'
+      emptyText: m.tkt_empty_not_set()
     }
   ]);
 
@@ -404,18 +405,18 @@
 
   // Status options for filter dropdown
   const statusFilterOptions = $derived([
-    { value: '', label: 'All Statuses' },
+    { value: '', label: m.tkt_filter_all_statuses() },
     ...ticketStatusOptions
   ]);
 
   // Priority options for filter dropdown
   const priorityFilterOptions = $derived([
-    { value: '', label: 'All Priorities' },
+    { value: '', label: m.tkt_filter_all_priorities() },
     ...ticketPriorityOptions
   ]);
 
   // Type options for filter dropdown
-  const typeFilterOptions = $derived([{ value: '', label: 'All Types' }, ...ticketTypeOptions]);
+  const typeFilterOptions = $derived([{ value: '', label: m.tkt_filter_all_types() }, ...ticketTypeOptions]);
 
   // Count active filters (excluding status since it's handled via chips in header)
   const activeFiltersCount = $derived.by(() => {
@@ -554,7 +555,7 @@
    */
   async function handleSave() {
     if (!drawerFormData.subject?.trim()) {
-      toast.error('Ticket title is required');
+      toast.error(m.tkt_toast_title_required());
       return;
     }
 
@@ -595,9 +596,9 @@
           }
           await invalidateAll();
         } else if (result.type === 'failure') {
-          toast.error(result.data?.error || 'Operation failed');
+          toast.error(result.data?.error || m.tkt_toast_operation_failed());
         } else if (result.type === 'error') {
-          toast.error('An unexpected error occurred');
+          toast.error(m.tkt_toast_unexpected_error());
         }
       };
     };
@@ -723,11 +724,11 @@
 </script>
 
 <svelte:head>
-  <title>Tickets - BottleCRM</title>
+  <title>{m.tkt_page_title()}</title>
 </svelte:head>
 
 <div class="flex flex-col">
-  <PageHeader title="Tickets" subtitle="{filteredTickets.length} of {ticketsData.length} tickets">
+  <PageHeader title={m.tkt_heading()} subtitle={m.tkt_subtitle({ shown: filteredTickets.length, total: ticketsData.length })}>
     {#snippet actions()}
       <div class="flex items-center gap-2">
         <TicketStatusChips
@@ -748,20 +749,20 @@
             url.searchParams.delete('page');
             goto(url.pathname + (url.search ? url.search : ''));
           }}
-          title={data.watchingOnly ? 'Show all tickets' : 'Show only tickets you are watching'}
+          title={data.watchingOnly ? m.tkt_watching_show_all() : m.tkt_watching_show_only()}
         >
           <Eye class="h-3.5 w-3.5" />
-          Watching
+          {m.tkt_watching()}
         </Button>
         <Button
           variant="outline"
           size="sm"
           class="gap-1.5"
           onclick={() => goto('/tickets/analytics')}
-          title="Open the analytics dashboard"
+          title={m.tkt_open_analytics()}
         >
           <BarChart3 class="h-3.5 w-3.5" />
-          Analytics
+          {m.tkt_analytics()}
         </Button>
         <div class="bg-border mx-1 h-6 w-px"></div>
         <TicketListActions
@@ -781,7 +782,7 @@
       </div>
     {/snippet}
     {#snippet tabs()}
-      <ViewTabs views={[{ id: 'all', label: 'All', count: pagination.total }]} active="all" />
+      <ViewTabs views={[{ id: 'all', label: m.tkt_tab_all(), count: pagination.total }]} active="all" />
     {/snippet}
   </PageHeader>
 
@@ -790,22 +791,22 @@
       <SearchInput
         value={filters.search}
         onchange={(value) => updateFilters({ ...filters, search: value })}
-        placeholder="Search tickets..."
+        placeholder={m.tkt_search_placeholder()}
       />
       <SelectFilter
-        label="Priority"
+        label={m.tkt_col_priority()}
         options={priorityFilterOptions}
         value={filters.priority}
         onchange={(value) => updateFilters({ ...filters, priority: value })}
       />
       <SelectFilter
-        label="Type"
+        label={m.tkt_col_type()}
         options={typeFilterOptions}
         value={filters.case_type}
         onchange={(value) => updateFilters({ ...filters, case_type: value })}
       />
       <DateRangeFilter
-        label="Created"
+        label={m.tkt_col_created()}
         startDate={filters.created_at_gte}
         endDate={filters.created_at_lte}
         onchange={(start, end) =>
@@ -817,10 +818,10 @@
         onchange={(ids) => updateFilters({ ...filters, tags: ids })}
       />
       {#if activeFiltersCount > 0}
-        <FilterPill label="Clear all" dashed onclick={clearFilters} />
+        <FilterPill label={m.tkt_clear_all()} dashed onclick={clearFilters} />
       {/if}
       {#snippet meta()}
-        <span>{filteredTickets.length} of {pagination.total} tickets</span>
+        <span>{m.tkt_meta_count({ shown: filteredTickets.length, total: pagination.total })}</span>
       {/snippet}
     </FilterStrip>
 
@@ -840,22 +841,26 @@
             <span
               class="ml-2 inline-flex items-center gap-1 rounded-full bg-amber-100 px-1.5 py-0.5 align-middle text-[10px] font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
               title={row.lastEscalationFiredAt
-                ? `Escalated ${row.escalationCount}× — last ${new Date(row.lastEscalationFiredAt).toLocaleString()}`
-                : `Escalated ${row.escalationCount}×`}
+                ? m.tkt_escalated_title_last({ count: row.escalationCount, last: new Date(row.lastEscalationFiredAt).toLocaleString() })
+                : m.tkt_escalated_title({ count: row.escalationCount })}
             >
               <AlertTriangle class="h-3 w-3" />
-              Escalated
+              {m.tkt_badge_escalated()}
             </span>
           {/if}
           {#if column.key === 'subject' && (row.isProblem || row.childCount > 0)}
             <span
               class="ml-2 inline-flex items-center gap-1 rounded-full bg-purple-100 px-1.5 py-0.5 align-middle text-[10px] font-medium text-purple-800 dark:bg-purple-900/30 dark:text-purple-300"
               title={row.isProblem
-                ? `Problem ticket · ${row.childCount} linked child${row.childCount === 1 ? '' : 'ren'}`
-                : `${row.childCount} linked child${row.childCount === 1 ? '' : 'ren'}`}
+                ? (row.childCount === 1
+                    ? m.tkt_problem_title_one({ count: row.childCount })
+                    : m.tkt_problem_title_many({ count: row.childCount }))
+                : (row.childCount === 1
+                    ? m.tkt_linked_children_one({ count: row.childCount })
+                    : m.tkt_linked_children_many({ count: row.childCount }))}
             >
               <Network class="h-3 w-3" />
-              {row.isProblem ? 'Problem' : 'Tree'}
+              {row.isProblem ? m.tkt_badge_problem() : m.tkt_badge_tree()}
             </span>
           {/if}
         {/snippet}
@@ -866,9 +871,9 @@
             >
               <Briefcase class="size-8 text-[var(--text-tertiary)]" />
             </div>
-            <h3 class="text-lg font-medium text-[var(--text-primary)]">No tickets found</h3>
+            <h3 class="text-lg font-medium text-[var(--text-primary)]">{m.tkt_empty_title()}</h3>
             <p class="mt-1 text-sm text-[var(--text-secondary)]">
-              Try adjusting your filters or create a new ticket
+              {m.tkt_empty_subtitle()}
             </p>
           </div>
         {/snippet}
@@ -898,7 +903,7 @@
   onClear={() => (selectedIds = [])}
   actions={[
     {
-      label: 'Mark Closed',
+      label: m.tkt_bulk_mark_closed(),
       onClick: async () => {
         const today = new Date().toISOString().split('T')[0];
         await fetch('?/bulkUpdate', {
@@ -911,14 +916,14 @@
         });
         selectedIds = [];
         await invalidateAll();
-        toast.success('Tickets marked closed');
+        toast.success(m.tkt_toast_marked_closed());
       }
     },
     {
-      label: 'Delete',
+      label: m.tkt_bulk_delete(),
       variant: 'destructive',
       onClick: async () => {
-        if (!confirm(`Delete ${selectedIds.length} ticket(s)?`)) return;
+        if (!confirm(m.tkt_confirm_delete({ count: selectedIds.length }))) return;
         await fetch('?/bulkDelete', {
           method: 'POST',
           headers: { 'x-sveltekit-action': 'true' },
@@ -926,7 +931,7 @@
         });
         selectedIds = [];
         await invalidateAll();
-        toast.success('Tickets deleted');
+        toast.success(m.tkt_toast_deleted());
       }
     }
   ]}
@@ -946,8 +951,8 @@
   data={drawerFormData}
   columns={drawerColumns}
   titleKey="subject"
-  titlePlaceholder="Ticket title"
-  headerLabel="New Ticket"
+  titlePlaceholder={m.tkt_drawer_title_placeholder()}
+  headerLabel={m.tkt_drawer_new_ticket()}
   onFieldChange={handleDrawerFieldChange}
   onClose={() => drawer.closeAll()}
   loading={drawer.loading}
@@ -955,14 +960,14 @@
 >
   {#snippet footerActions()}
     <Button variant="outline" onclick={() => drawer.closeAll()} disabled={isSubmitting}>
-      Cancel
+      {m.tkt_cancel()}
     </Button>
     <Button onclick={handleSave} disabled={isSubmitting}>
       {#if isSubmitting}
         <Loader2 class="mr-2 h-4 w-4 animate-spin" />
-        Creating...
+        {m.tkt_creating()}
       {:else}
-        Create Ticket
+        {m.tkt_create_ticket()}
       {/if}
     </Button>
   {/snippet}
@@ -975,7 +980,7 @@
   method="POST"
   action="?/create"
   bind:this={createForm}
-  use:enhance={createEnhanceHandler('Ticket created successfully')}
+  use:enhance={createEnhanceHandler(m.tkt_toast_created())}
   class="hidden"
 >
   <input type="hidden" name="title" value={formState.title} />
@@ -995,7 +1000,7 @@
   method="POST"
   action="?/update"
   bind:this={updateForm}
-  use:enhance={createEnhanceHandler('Ticket updated successfully')}
+  use:enhance={createEnhanceHandler(m.tkt_toast_updated())}
   class="hidden"
 >
   <input type="hidden" name="ticketId" value={formState.ticketId} />
@@ -1015,7 +1020,7 @@
   method="POST"
   action="?/moveTicket"
   bind:this={moveTicketForm}
-  use:enhance={createEnhanceHandler('Ticket moved successfully')}
+  use:enhance={createEnhanceHandler(m.tkt_toast_moved())}
   class="hidden"
 >
   <input type="hidden" name="ticketId" value={kanbanFormState.ticketId} />

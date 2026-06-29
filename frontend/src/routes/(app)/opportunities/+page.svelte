@@ -55,6 +55,7 @@
     CURRENCY_CODES
   } from '$lib/constants/filters.js';
   import { orgSettings } from '$lib/stores/org.js';
+  import * as m from '$lib/paraglide/messages';
 
   const STORAGE_KEY = 'opportunities-crm-columns';
 
@@ -67,35 +68,35 @@
   const stageOptions = [
     {
       value: 'PROSPECTING',
-      label: 'Prospecting',
+      label: m.opp_stage_prospecting(),
       color: 'bg-[var(--stage-new-bg)] text-[var(--stage-new)] dark:bg-[var(--stage-new)]/15'
     },
     {
       value: 'QUALIFICATION',
-      label: 'Qualification',
+      label: m.opp_stage_qualification(),
       color:
         'bg-[var(--stage-qualified-bg)] text-[var(--stage-qualified)] dark:bg-[var(--stage-qualified)]/15'
     },
     {
       value: 'PROPOSAL',
-      label: 'Proposal',
+      label: m.opp_stage_proposal(),
       color:
         'bg-[var(--stage-proposal-bg)] text-[var(--stage-proposal)] dark:bg-[var(--stage-proposal)]/15'
     },
     {
       value: 'NEGOTIATION',
-      label: 'Negotiation',
+      label: m.opp_stage_negotiation(),
       color:
         'bg-[var(--stage-negotiation-bg)] text-[var(--stage-negotiation)] dark:bg-[var(--stage-negotiation)]/15'
     },
     {
       value: 'CLOSED_WON',
-      label: 'Won',
+      label: m.opp_stage_won(),
       color: 'bg-[var(--stage-won-bg)] text-[var(--stage-won)] dark:bg-[var(--stage-won)]/15'
     },
     {
       value: 'CLOSED_LOST',
-      label: 'Lost',
+      label: m.opp_stage_lost(),
       color: 'bg-[var(--stage-lost-bg)] text-[var(--stage-lost)] dark:bg-[var(--stage-lost)]/15'
     }
   ];
@@ -131,16 +132,16 @@
   const columns = [
     {
       key: 'name',
-      label: 'Opportunity',
+      label: m.opp_col_opportunity(),
       type: 'text',
       width: 'w-48',
       canHide: false,
       editable: false,
-      emptyText: 'Untitled'
+      emptyText: m.opp_untitled()
     },
     {
       key: 'account',
-      label: 'Account',
+      label: m.opp_col_account(),
       type: 'relation',
       width: 'w-40',
       relationIcon: 'building',
@@ -150,17 +151,17 @@
     },
     {
       key: 'amount',
-      label: 'Amount',
+      label: m.opp_col_amount(),
       type: 'number',
       width: 'w-32',
       editable: false,
       format: (value, row) => formatAmount(value, row?.currency)
     },
-    { key: 'stage', label: 'Stage', type: 'select', options: stageOptions, width: 'w-32' },
-    { key: 'closedOn', label: 'Close Date', type: 'date', width: 'w-36', editable: false },
+    { key: 'stage', label: m.opp_col_stage(), type: 'select', options: stageOptions, width: 'w-32' },
+    { key: 'closedOn', label: m.opp_col_close_date(), type: 'date', width: 'w-36', editable: false },
     {
       key: 'assignedTo',
-      label: 'Assigned To',
+      label: m.opp_col_assigned_to(),
       type: 'relation',
       width: 'w-40',
       relationIcon: 'user',
@@ -176,7 +177,7 @@
     // Hidden by default
     {
       key: 'probability',
-      label: 'Probability',
+      label: m.opp_col_probability(),
       type: 'number',
       width: 'w-28',
       canHide: true,
@@ -185,7 +186,7 @@
     },
     {
       key: 'opportunityType',
-      label: 'Type',
+      label: m.opp_col_type(),
       type: 'select',
       options: typeOptions,
       width: 'w-32',
@@ -193,7 +194,7 @@
     },
     {
       key: 'daysInStage',
-      label: 'Age',
+      label: m.opp_col_age(),
       type: 'text',
       width: 'w-20',
       canHide: true,
@@ -287,7 +288,7 @@
     if (account) {
       accountName = account.name;
     } else {
-      accountName = 'Unknown Account';
+      accountName = m.opp_unknown_account();
     }
   }
 
@@ -306,113 +307,113 @@
 
   // Drawer column definitions for CrmDrawer (derived since some options come from data)
   const drawerColumns = $derived([
-    { key: 'name', label: 'Name', type: 'text' },
+    { key: 'name', label: m.opp_field_name(), type: 'text' },
     // Account field: readonly when pre-filled from URL, select otherwise
     accountFromUrl
       ? {
           key: 'account',
-          label: 'Account',
+          label: m.opp_col_account(),
           type: 'readonly',
           icon: Building2,
-          getValue: () => accountName || 'Loading...'
+          getValue: () => accountName || m.opp_loading()
         }
       : {
           key: 'account',
-          label: 'Account',
+          label: m.opp_col_account(),
           type: 'select',
           icon: Building2,
           options: accountOptions,
-          placeholder: 'Select account'
+          placeholder: m.opp_select_account()
         },
     {
       key: 'stage',
-      label: 'Stage',
+      label: m.opp_col_stage(),
       type: 'select',
       icon: Target,
       options: stageOptions
     },
     {
       key: 'opportunityType',
-      label: 'Type',
+      label: m.opp_col_type(),
       type: 'select',
       icon: Briefcase,
       options: typeOptions,
-      placeholder: 'Select type'
+      placeholder: m.opp_select_type()
     },
     {
       key: 'amount',
-      label: 'Amount',
+      label: m.opp_col_amount(),
       type: 'number',
       icon: DollarSign,
       placeholder: '0'
     },
     {
       key: 'currency',
-      label: 'Currency',
+      label: m.opp_field_currency(),
       type: 'select',
       icon: Banknote,
       options: currencyOptions,
-      placeholder: 'Select currency'
+      placeholder: m.opp_select_currency()
     },
     {
       key: 'probability',
-      label: 'Probability',
+      label: m.opp_col_probability(),
       type: 'number',
       icon: Percent,
       placeholder: '0'
     },
     {
       key: 'closedOn',
-      label: 'Close Date',
+      label: m.opp_col_close_date(),
       type: 'date',
       icon: Calendar
     },
     {
       key: 'leadSource',
-      label: 'Lead Source',
+      label: m.opp_field_lead_source(),
       type: 'select',
       icon: Globe,
       options: sourceOptions,
-      placeholder: 'Select source'
+      placeholder: m.opp_select_source()
     },
     {
       key: 'contacts',
-      label: 'Contacts',
+      label: m.opp_field_contacts(),
       type: 'multiselect',
       icon: Contact,
       options: contactOptions,
-      placeholder: 'Select contacts'
+      placeholder: m.opp_select_contacts()
     },
     {
       key: 'assignedTo',
-      label: 'Assigned To',
+      label: m.opp_col_assigned_to(),
       type: 'multiselect',
       icon: Users,
       options: userOptions,
-      placeholder: 'Select users'
+      placeholder: m.opp_select_users()
     },
     {
       key: 'teams',
-      label: 'Teams',
+      label: m.opp_field_teams(),
       type: 'multiselect',
       icon: Users,
       options: teamOptions,
-      placeholder: 'Select teams'
+      placeholder: m.opp_select_teams()
     },
     {
       key: 'tags',
-      label: 'Tags',
+      label: m.opp_field_tags(),
       type: 'multiselect',
       icon: Tags,
       options: tagOptions,
-      placeholder: 'Select tags'
+      placeholder: m.opp_select_tags()
     },
     {
       key: 'description',
-      label: 'Notes',
+      label: m.opp_field_notes(),
       type: 'textarea',
       icon: FileText,
-      placeholder: 'Add notes...'
+      placeholder: m.opp_notes_placeholder()
     }
   ]);
 
@@ -420,7 +421,7 @@
   const filters = $derived(data.filters || {});
 
   // Stage options for filter dropdown (includes ALL option)
-  const stageFilterOptions = $derived([{ value: '', label: 'All Stages' }, ...stageOptions]);
+  const stageFilterOptions = $derived([{ value: '', label: m.opp_all_stages() }, ...stageOptions]);
 
   // Count active filters (excluding stage since it's handled via chips in header)
   const activeFiltersCount = $derived.by(() => {
@@ -728,14 +729,14 @@
       const result = await response.json();
 
       if (result.type === 'success' || result.data?.success) {
-        toast.success('Changes saved');
+        toast.success(m.opp_toast_changes_saved());
         await invalidateAll();
       } else {
-        toast.error(result.data?.message || 'Failed to save changes');
+        toast.error(result.data?.message || m.opp_toast_save_failed());
       }
     } catch (err) {
       console.error('Error saving field:', err);
-      toast.error('Failed to save changes');
+      toast.error(m.opp_toast_save_failed());
     }
   }
 
@@ -852,15 +853,15 @@
       const result = await response.json();
 
       if (result.type === 'success' || result.data?.success) {
-        toast.success('Opportunity updated');
+        toast.success(m.opp_toast_updated());
         closeDrawer();
         await invalidateAll();
       } else {
-        toast.error(result.data?.message || 'Failed to update opportunity');
+        toast.error(result.data?.message || m.opp_toast_update_failed());
       }
     } catch (err) {
       console.error('Update error:', err);
-      toast.error('An error occurred');
+      toast.error(m.opp_toast_error());
     } finally {
       isLoading = false;
     }
@@ -917,15 +918,15 @@
       const result = await response.json();
 
       if (result.type === 'success' || result.data?.success) {
-        toast.success('Opportunity created');
+        toast.success(m.opp_toast_created());
         closeDrawer();
         await invalidateAll();
       } else {
-        toast.error(result.data?.message || 'Failed to create opportunity');
+        toast.error(result.data?.message || m.opp_toast_create_failed());
       }
     } catch (err) {
       console.error('Create error:', err);
-      toast.error('An error occurred');
+      toast.error(m.opp_toast_error());
     } finally {
       isLoading = false;
     }
@@ -937,7 +938,7 @@
   async function handleMarkWon() {
     if (!selectedRowId) return;
     await saveFieldValue(selectedRowId, 'stage', 'CLOSED_WON');
-    toast.success('Opportunity marked as won!');
+    toast.success(m.opp_toast_marked_won());
   }
 
   /**
@@ -946,7 +947,7 @@
   async function handleMarkLost() {
     if (!selectedRowId) return;
     await saveFieldValue(selectedRowId, 'stage', 'CLOSED_LOST');
-    toast.success('Opportunity marked as lost');
+    toast.success(m.opp_toast_marked_lost());
   }
 
   async function deleteSelectedRow() {
@@ -960,15 +961,15 @@
       const result = await response.json();
 
       if (result.type === 'success' || result.data?.success) {
-        toast.success('Opportunity deleted');
+        toast.success(m.opp_toast_deleted());
         closeDrawer();
         await invalidateAll();
       } else {
-        toast.error(result.data?.message || 'Failed to delete opportunity');
+        toast.error(result.data?.message || m.opp_toast_delete_failed());
       }
     } catch (err) {
       console.error('Delete error:', err);
-      toast.error('An error occurred while deleting');
+      toast.error(m.opp_toast_delete_error());
     } finally {
       isLoading = false;
     }
@@ -1018,7 +1019,7 @@
 
     if (result.type === 'failure' || result.data?.error) {
       // Throw so KanbanBoard can roll back its optimistic move.
-      throw new Error(result.data?.message || 'Failed to move opportunity');
+      throw new Error(result.data?.message || m.opp_toast_move_failed());
     }
     await invalidateAll();
   }
@@ -1103,18 +1104,18 @@
       const result = await response.json();
 
       if (result.type === 'success' || result.data?.success) {
-        toast.success('Product added');
+        toast.success(m.opp_toast_product_added());
         // Reset form
         newLineItemProductId = '';
         newLineItemQty = 1;
         newLineItemPrice = 0;
         await invalidateAll();
       } else {
-        toast.error(result.data?.message || 'Failed to add product');
+        toast.error(result.data?.message || m.opp_toast_product_add_failed());
       }
     } catch (err) {
       console.error('Add line item error:', err);
-      toast.error('An error occurred');
+      toast.error(m.opp_toast_error());
     } finally {
       isAddingLineItem = false;
     }
@@ -1137,14 +1138,14 @@
       const result = await response.json();
 
       if (result.type === 'success' || result.data?.success) {
-        toast.success('Product removed');
+        toast.success(m.opp_toast_product_removed());
         await invalidateAll();
       } else {
-        toast.error(result.data?.message || 'Failed to remove product');
+        toast.error(result.data?.message || m.opp_toast_product_remove_failed());
       }
     } catch (err) {
       console.error('Delete line item error:', err);
-      toast.error('An error occurred');
+      toast.error(m.opp_toast_error());
     } finally {
       isDeletingLineItem = '';
     }
@@ -1166,7 +1167,7 @@
       const result = await response.json();
 
       if (result.type === 'success' || result.data?.success) {
-        toast.success('Invoice created');
+        toast.success(m.opp_toast_invoice_created());
         // Navigate to the new invoice
         if (result.data?.invoiceId) {
           goto(`/invoices/${result.data.invoiceId}`);
@@ -1174,11 +1175,11 @@
           goto('/invoices');
         }
       } else {
-        toast.error(result.data?.message || 'Failed to create invoice');
+        toast.error(result.data?.message || m.opp_toast_invoice_create_failed());
       }
     } catch (err) {
       console.error('Create invoice error:', err);
-      toast.error('An error occurred');
+      toast.error(m.opp_toast_error());
     } finally {
       isLoading = false;
     }
@@ -1186,11 +1187,11 @@
 </script>
 
 <svelte:head>
-  <title>Opportunities - BottleCRM</title>
+  <title>{m.opp_page_title()}</title>
 </svelte:head>
 
 <div class="flex flex-col">
-<PageHeader title="Opportunities" subtitle="Pipeline: {formatCurrency(stats.pipeline)}">
+<PageHeader title={m.opp_heading()} subtitle={m.opp_pipeline_subtitle({ value: formatCurrency(stats.pipeline) })}>
   {#snippet actions()}
     <div class="flex items-center gap-2">
       <!-- Status Filter Chips -->
@@ -1203,7 +1204,7 @@
             ? 'bg-[var(--color-primary-default)] text-white'
             : 'bg-[var(--surface-sunken)] text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'}"
         >
-          All
+          {m.opp_chip_all()}
           <span
             class="rounded-full px-1.5 py-0.5 text-xs {statusChipFilter === 'ALL'
               ? 'bg-[var(--color-primary-dark)] text-white/90'
@@ -1220,7 +1221,7 @@
             ? 'bg-[var(--stage-qualified)] text-white'
             : 'bg-[var(--surface-sunken)] text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'}"
         >
-          Open
+          {m.opp_chip_open()}
           <span
             class="rounded-full px-1.5 py-0.5 text-xs {statusChipFilter === 'open'
               ? 'bg-black/20 text-white/90'
@@ -1237,7 +1238,7 @@
             ? 'bg-[var(--stage-won)] text-white'
             : 'bg-[var(--surface-sunken)] text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'}"
         >
-          Won
+          {m.opp_chip_won()}
           <span
             class="rounded-full px-1.5 py-0.5 text-xs {statusChipFilter === 'won'
               ? 'bg-black/20 text-white/90'
@@ -1254,7 +1255,7 @@
             ? 'bg-[var(--stage-lost)] text-white'
             : 'bg-[var(--surface-sunken)] text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'}"
         >
-          Lost
+          {m.opp_chip_lost()}
           <span
             class="rounded-full px-1.5 py-0.5 text-xs {statusChipFilter === 'lost'
               ? 'bg-black/20 text-white/90'
@@ -1273,7 +1274,7 @@
               : 'bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/30'}"
           >
             <Clock class="h-3.5 w-3.5" />
-            Stale
+            {m.opp_chip_stale()}
             <span
               class="rounded-full px-1.5 py-0.5 text-xs {statusChipFilter === 'stale'
                 ? 'bg-black/20 text-white/90'
@@ -1296,10 +1297,10 @@
           'list'
             ? 'bg-[var(--color-primary-default)] text-white'
             : 'text-[var(--text-secondary)] hover:bg-[var(--surface-sunken)]'}"
-          title="List view"
+          title={m.opp_view_list()}
         >
           <ListIcon class="h-4 w-4" />
-          List
+          {m.opp_view_list()}
         </button>
         <button
           type="button"
@@ -1308,10 +1309,10 @@
           'kanban'
             ? 'bg-[var(--color-primary-default)] text-white'
             : 'text-[var(--text-secondary)] hover:bg-[var(--surface-sunken)]'}"
-          title="Kanban view"
+          title={m.opp_view_kanban()}
         >
           <LayoutGrid class="h-4 w-4" />
-          Kanban
+          {m.opp_view_kanban()}
         </button>
       </div>
 
@@ -1322,7 +1323,7 @@
             {#snippet child({ props })}
               <Button {...props} variant="outline" size="sm" class="gap-2">
                 <Eye class="h-4 w-4" />
-                Columns
+                {m.opp_columns()}
                 {#if visibleColumns.length < columns.length}
                   <span
                     class="rounded-full bg-[var(--color-primary-light)] px-1.5 py-0.5 text-xs font-medium text-[var(--color-primary-default)]"
@@ -1334,7 +1335,7 @@
             {/snippet}
           </DropdownMenu.Trigger>
           <DropdownMenu.Content align="end" class="w-48">
-            <DropdownMenu.Label>Toggle columns</DropdownMenu.Label>
+            <DropdownMenu.Label>{m.opp_toggle_columns()}</DropdownMenu.Label>
             <DropdownMenu.Separator />
             {#each columns as column (column.key)}
               <DropdownMenu.CheckboxItem
@@ -1352,12 +1353,12 @@
 
       <Button onclick={addNewRow} disabled={isLoading}>
         <Plus class="mr-2 h-4 w-4" />
-        New
+        {m.opp_new()}
       </Button>
     </div>
   {/snippet}
   {#snippet tabs()}
-    <ViewTabs views={[{ id: 'all', label: 'All', count: pagination.total }]} active="all" />
+    <ViewTabs views={[{ id: 'all', label: m.opp_tab_all(), count: pagination.total }]} active="all" />
   {/snippet}
 </PageHeader>
 
@@ -1367,17 +1368,17 @@
     <SearchInput
       value={filters.search}
       onchange={(value) => updateFilters({ ...filters, search: value })}
-      placeholder="Search opportunities..."
+      placeholder={m.opp_search_placeholder()}
     />
     <DateRangeFilter
-      label="Close Date"
+      label={m.opp_col_close_date()}
       startDate={filters.closed_on_gte}
       endDate={filters.closed_on_lte}
       onchange={(start, end) =>
         updateFilters({ ...filters, closed_on_gte: start, closed_on_lte: end })}
     />
     <DateRangeFilter
-      label="Created"
+      label={m.opp_filter_created()}
       startDate={filters.created_at_gte}
       endDate={filters.created_at_lte}
       onchange={(start, end) =>
@@ -1389,10 +1390,10 @@
       onchange={(ids) => updateFilters({ ...filters, tags: ids })}
     />
     {#if activeFiltersCount > 0}
-      <FilterPill label="Clear all" dashed onclick={clearFilters} />
+      <FilterPill label={m.opp_clear_all()} dashed onclick={clearFilters} />
     {/if}
     {#snippet meta()}
-      <span>{filteredOpportunities.length} of {pagination.total} opportunities</span>
+      <span>{m.opp_meta_count({ shown: filteredOpportunities.length, total: pagination.total })}</span>
     {/snippet}
   </FilterStrip>
   {#if viewMode === 'kanban'}
@@ -1413,9 +1414,9 @@
       >
         <Target class="size-8 text-[var(--text-tertiary)]" />
       </div>
-      <h3 class="text-lg font-medium text-[var(--text-primary)]">No opportunities found</h3>
+      <h3 class="text-lg font-medium text-[var(--text-primary)]">{m.opp_empty_title()}</h3>
       <p class="mt-1 text-sm text-[var(--text-secondary)]">
-        Try adjusting your filters or create a new opportunity
+        {m.opp_empty_subtitle()}
       </p>
     </div>
   {:else}
@@ -1434,7 +1435,7 @@
           >
             <Target class="size-8 text-[var(--text-tertiary)]" />
           </div>
-          <h3 class="text-lg font-medium text-[var(--text-primary)]">No opportunities found</h3>
+          <h3 class="text-lg font-medium text-[var(--text-primary)]">{m.opp_empty_title()}</h3>
         </div>
       {/snippet}
     </CrmTable>
@@ -1461,8 +1462,8 @@
   data={drawerFormData}
   columns={drawerColumns}
   titleKey="name"
-  titlePlaceholder="Opportunity name"
-  headerLabel="Opportunity"
+  titlePlaceholder={m.opp_title_placeholder()}
+  headerLabel={m.opp_header_label()}
   mode={drawerMode}
   loading={isLoading}
   onFieldChange={handleDrawerFieldChange}
@@ -1476,23 +1477,23 @@
         href={`/opportunities/${selectedRow.id}`}
         class="mb-4 inline-flex items-center gap-1.5 rounded-[var(--r-sm)] border border-[color:var(--border-faint)] bg-[color:var(--bg-elevated)] px-2.5 py-1 text-[11px] font-medium text-[color:var(--text-muted)] transition-colors hover:bg-[color:var(--bg-hover)] hover:text-[color:var(--text)]"
       >
-        Open full detail
+        {m.opp_open_full_detail()}
         <ArrowUpRight class="size-3.5" />
       </a>
       <div class="mb-4">
         <p class="mb-2 text-xs font-medium tracking-wider text-[var(--text-tertiary)] uppercase">
-          Details
+          {m.opp_details()}
         </p>
         <div class="grid grid-cols-2 gap-3 text-sm">
           <div>
-            <p class="text-xs text-[var(--text-tertiary)]">Account</p>
+            <p class="text-xs text-[var(--text-tertiary)]">{m.opp_col_account()}</p>
             <p class="font-medium text-[var(--text-primary)]">
               {selectedRow.account?.name || '-'}
             </p>
           </div>
           {#if selectedRow.createdAt}
             <div>
-              <p class="text-xs text-[var(--text-tertiary)]">Created</p>
+              <p class="text-xs text-[var(--text-tertiary)]">{m.opp_created()}</p>
               <p class="font-medium text-[var(--text-primary)]">
                 {formatRelativeDate(selectedRow.createdAt)}
               </p>
@@ -1500,7 +1501,7 @@
           {/if}
           {#if !isClosed && selectedRow.daysInStage != null}
             <div>
-              <p class="text-xs text-[var(--text-tertiary)]">Days in Stage</p>
+              <p class="text-xs text-[var(--text-tertiary)]">{m.opp_days_in_stage()}</p>
               <p class="font-medium {selectedRow.agingStatus === 'red' ? 'text-red-600' : selectedRow.agingStatus === 'yellow' ? 'text-amber-500' : 'text-green-600'}">
                 {selectedRow.daysInStage}d
               </p>
@@ -1508,7 +1509,7 @@
           {/if}
           {#if isClosed && selectedRow.closedBy}
             <div>
-              <p class="text-xs text-[var(--text-tertiary)]">Closed By</p>
+              <p class="text-xs text-[var(--text-tertiary)]">{m.opp_closed_by()}</p>
               <p class="font-medium text-[var(--text-primary)]">
                 {selectedRow.closedBy.name || '-'}
               </p>
@@ -1516,7 +1517,7 @@
           {/if}
           {#if isClosed && selectedRow.closedOn}
             <div>
-              <p class="text-xs text-[var(--text-tertiary)]">Closed On</p>
+              <p class="text-xs text-[var(--text-tertiary)]">{m.opp_closed_on()}</p>
               <p class="font-medium text-[var(--text-primary)]">
                 {formatDate(selectedRow.closedOn)}
               </p>
@@ -1532,11 +1533,11 @@
             class="flex items-center gap-2 text-xs font-medium tracking-wider text-[var(--text-tertiary)] uppercase"
           >
             <Package class="size-4" />
-            Products
+            {m.opp_products()}
           </p>
           {#if hasLineItems}
             <span class="text-sm font-medium text-[var(--text-primary)]">
-              Total: {formatCurrency(
+              {m.opp_total_label()}: {formatCurrency(
                 selectedRow.lineItemsTotal || 0,
                 selectedRow.currency || 'USD'
               )}
@@ -1553,7 +1554,7 @@
               >
                 <div class="min-w-0 flex-1">
                   <p class="truncate text-sm font-medium text-[var(--text-primary)]">
-                    {item.productName || item.name || 'Custom Item'}
+                    {item.productName || item.name || m.opp_custom_item()}
                   </p>
                   <p class="text-xs text-[var(--text-secondary)]">
                     {item.quantity} x {formatCurrency(
@@ -1596,7 +1597,7 @@
             {/each}
           </div>
         {:else}
-          <p class="mb-4 text-sm text-[var(--text-secondary)]">No products added yet.</p>
+          <p class="mb-4 text-sm text-[var(--text-secondary)]">{m.opp_no_products_yet()}</p>
         {/if}
 
         <!-- Add product form (only if not closed) -->
@@ -1604,7 +1605,7 @@
           <div
             class="space-y-3 rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--surface-sunken)] p-3"
           >
-            <p class="text-xs font-medium text-[var(--text-secondary)]">Add Product</p>
+            <p class="text-xs font-medium text-[var(--text-secondary)]">{m.opp_add_product()}</p>
             <div class="grid grid-cols-1 gap-2">
               <Select.Root
                 type="single"
@@ -1619,13 +1620,13 @@
               >
                 <Select.Trigger class="w-full">
                   {productOptions.find((p) => p.value === newLineItemProductId)?.label ||
-                    'Select product...'}
+                    m.opp_select_product()}
                 </Select.Trigger>
                 <Select.Content class="max-h-60">
                   <div class="sticky top-0 bg-[var(--surface-raised)] p-2">
                     <Input
                       type="text"
-                      placeholder="Search products..."
+                      placeholder={m.opp_search_products()}
                       bind:value={productSearchQuery}
                       class="h-8 text-sm"
                       onclick={(e) => e.stopPropagation()}
@@ -1633,7 +1634,7 @@
                     />
                   </div>
                   {#if filteredProductOptions.length === 0}
-                    <div class="px-3 py-2 text-sm text-gray-500">No products found</div>
+                    <div class="px-3 py-2 text-sm text-gray-500">{m.opp_no_products_found()}</div>
                   {:else}
                     {#each filteredProductOptions as product (product.value)}
                       <Select.Item value={product.value}>
@@ -1649,14 +1650,14 @@
               <div class="flex gap-2">
                 <Input
                   type="number"
-                  placeholder="Qty"
+                  placeholder={m.opp_qty()}
                   bind:value={newLineItemQty}
                   min="1"
                   class="w-20"
                 />
                 <Input
                   type="number"
-                  placeholder="Price"
+                  placeholder={m.opp_price()}
                   bind:value={newLineItemPrice}
                   min="0"
                   step="0.01"
@@ -1691,7 +1692,7 @@
   {#snippet footerActions()}
     {#if drawerMode === 'create'}
       <Button onclick={handleDrawerSave} disabled={isLoading || !drawerFormData.name?.trim()}>
-        {isLoading ? 'Creating...' : 'Create Opportunity'}
+        {isLoading ? m.opp_creating() : m.opp_create_opportunity()}
       </Button>
     {:else}
       {#if !isClosed}
@@ -1702,7 +1703,7 @@
           disabled={isLoading}
         >
           <Trophy class="mr-1.5 size-4" />
-          Mark Won
+          {m.opp_mark_won()}
         </Button>
         <Button
           variant="outline"
@@ -1711,7 +1712,7 @@
           disabled={isLoading}
         >
           <XCircle class="mr-1.5 size-4" />
-          Mark Lost
+          {m.opp_mark_lost()}
         </Button>
       {/if}
       {#if canCreateInvoice}
@@ -1725,32 +1726,32 @@
                 disabled={isLoading}
               >
                 <Receipt class="mr-1.5 size-4" />
-                Create Invoice
+                {m.opp_create_invoice()}
               </Button>
             {/snippet}
           </AlertDialog.Trigger>
           <AlertDialog.Content>
             <AlertDialog.Header>
-              <AlertDialog.Title>Create Invoice</AlertDialog.Title>
+              <AlertDialog.Title>{m.opp_create_invoice()}</AlertDialog.Title>
               <AlertDialog.Description>
-                This will create a new invoice from this opportunity with {lineItems.length} product{lineItems.length ===
-                1
-                  ? ''
-                  : 's'} totaling {formatCurrency(
-                  selectedRow?.lineItemsTotal || 0,
-                  selectedRow?.currency || 'USD'
-                )}.
+                {m.opp_create_invoice_confirm({
+                  count: lineItems.length,
+                  total: formatCurrency(
+                    selectedRow?.lineItemsTotal || 0,
+                    selectedRow?.currency || 'USD'
+                  )
+                })}
               </AlertDialog.Description>
             </AlertDialog.Header>
             <AlertDialog.Footer>
-              <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
-              <AlertDialog.Action onclick={confirmCreateInvoice}>Create Invoice</AlertDialog.Action>
+              <AlertDialog.Cancel>{m.opp_cancel()}</AlertDialog.Cancel>
+              <AlertDialog.Action onclick={confirmCreateInvoice}>{m.opp_create_invoice()}</AlertDialog.Action>
             </AlertDialog.Footer>
           </AlertDialog.Content>
         </AlertDialog.Root>
       {/if}
       <Button onclick={handleDrawerUpdate} disabled={isLoading || !drawerFormData.name?.trim()}>
-        {isLoading ? 'Saving...' : 'Save'}
+        {isLoading ? m.opp_saving() : m.opp_save()}
       </Button>
     {/if}
   {/snippet}

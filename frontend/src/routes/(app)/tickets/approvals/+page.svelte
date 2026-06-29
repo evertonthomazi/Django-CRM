@@ -1,4 +1,5 @@
 <script>
+  import * as m from '$lib/paraglide/messages';
   import { goto, invalidateAll } from '$app/navigation';
   import { page } from '$app/state';
   import { toast } from 'svelte-sonner';
@@ -41,10 +42,10 @@
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        toast.error(body?.error || 'Approve failed');
+        toast.error(body?.error || m.tkt_appr_toast_approve_failed());
         return;
       }
-      toast.success('Approved');
+      toast.success(m.tkt_appr_toast_approved());
       await invalidateAll();
     } finally {
       pending = false;
@@ -54,7 +55,7 @@
   /** @param {string} id */
   async function reject(id) {
     if (!rejectReason.trim()) {
-      toast.error('Reason is required.');
+      toast.error(m.tkt_appr_toast_reason_required());
       return;
     }
     pending = true;
@@ -66,10 +67,10 @@
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        toast.error(body?.error || 'Reject failed');
+        toast.error(body?.error || m.tkt_appr_toast_reject_failed());
         return;
       }
-      toast.success('Rejected');
+      toast.success(m.tkt_appr_toast_rejected());
       rejectingId = null;
       rejectReason = '';
       await invalidateAll();
@@ -80,7 +81,7 @@
 
   /** @param {string} id */
   async function cancel(id) {
-    if (!window.confirm('Cancel this request?')) return;
+    if (!window.confirm(m.tkt_appr_confirm_cancel())) return;
     pending = true;
     try {
       const res = await fetch(`/api/cases/approvals/${id}/cancel/`, {
@@ -88,10 +89,10 @@
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        toast.error(body?.error || 'Cancel failed');
+        toast.error(body?.error || m.tkt_appr_toast_cancel_failed());
         return;
       }
-      toast.success('Cancelled');
+      toast.success(m.tkt_appr_toast_cancelled());
       await invalidateAll();
     } finally {
       pending = false;
@@ -108,13 +109,22 @@
       return 'bg-red-100 text-red-900 dark:bg-red-900/30 dark:text-red-200';
     return 'bg-[var(--surface-muted)] text-[var(--text-secondary)]';
   }
+
+  /** @param {string} state */
+  function stateLabel(state) {
+    if (state === 'pending') return m.tkt_appr_state_pending();
+    if (state === 'approved') return m.tkt_appr_state_approved();
+    if (state === 'rejected') return m.tkt_appr_state_rejected();
+    if (state === 'cancelled') return m.tkt_appr_state_cancelled();
+    return state;
+  }
 </script>
 
 <svelte:head>
-  <title>Approvals - BottleCRM</title>
+  <title>{m.tkt_appr_page_title()}</title>
 </svelte:head>
 
-<PageHeader title="Approvals">
+<PageHeader title={m.tkt_appr_heading()}>
   {#snippet titleIcon()}
     <ShieldCheck class="size-4" />
   {/snippet}
@@ -130,7 +140,7 @@
           ? 'bg-[var(--surface-muted)] font-medium'
           : 'text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]'}"
       >
-        Mine
+        {m.tkt_appr_tab_mine()}
       </button>
       <button
         type="button"
@@ -139,7 +149,7 @@
           ? 'bg-[var(--surface-muted)] font-medium'
           : 'text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]'}"
       >
-        All
+        {m.tkt_appr_tab_all()}
       </button>
     </div>
 
@@ -148,11 +158,11 @@
       onchange={(e) => setState(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}
       class="rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] px-2 py-1 text-xs"
     >
-      <option value="pending">Pending</option>
-      <option value="approved">Approved</option>
-      <option value="rejected">Rejected</option>
-      <option value="cancelled">Cancelled</option>
-      <option value="all">All states</option>
+      <option value="pending">{m.tkt_appr_state_pending()}</option>
+      <option value="approved">{m.tkt_appr_state_approved()}</option>
+      <option value="rejected">{m.tkt_appr_state_rejected()}</option>
+      <option value="cancelled">{m.tkt_appr_state_cancelled()}</option>
+      <option value="all">{m.tkt_appr_state_all()}</option>
     </select>
 
     {#if pending}
@@ -166,7 +176,7 @@
     </p>
   {:else if approvals.length === 0}
     <p class="rounded-md border border-[var(--border-default)] bg-[var(--surface-muted)] p-4 text-center text-sm text-[var(--text-secondary)]">
-      No approvals match this filter.
+      {m.tkt_appr_empty()}
     </p>
   {:else}
     <ul class="flex flex-col gap-2">
@@ -178,22 +188,21 @@
                 href={`/tickets/${a.case_summary?.id}`}
                 class="font-medium hover:underline"
               >
-                {a.case_summary?.name || 'Ticket'}
+                {a.case_summary?.name || m.tkt_appr_fallback_ticket()}
               </a>
               <span class="text-xs text-[var(--text-secondary)]">
-                {a.rule_summary?.name || 'Rule'} · {a.case_summary?.priority}
+                {a.rule_summary?.name || m.tkt_appr_fallback_rule()} · {a.case_summary?.priority}
               </span>
             </div>
             <span
               class={`rounded px-2 py-0.5 text-[10px] font-medium uppercase ${badgeClass(a.state)}`}
             >
-              {a.state}
+              {stateLabel(a.state)}
             </span>
           </div>
 
           <p class="mt-1 text-xs text-[var(--text-secondary)]">
-            Requested by {a.requested_by?.email || 'unknown'} on
-            {new Date(a.created_at).toLocaleDateString()}
+            {m.tkt_appr_requested_by({ email: a.requested_by?.email || m.tkt_appr_unknown(), date: new Date(a.created_at).toLocaleDateString() })}
             {#if a.note}
               — <span class="italic">"{a.note}"</span>
             {/if}
@@ -201,14 +210,14 @@
 
           {#if a.state === 'rejected' && a.reason}
             <p class="mt-1 rounded bg-red-50 p-2 text-xs text-red-900 dark:bg-red-900/30 dark:text-red-200">
-              <strong>Rejected:</strong> {a.reason}
+              <strong>{m.tkt_appr_rejected_label()}</strong> {a.reason}
             </p>
           {/if}
 
           {#if a.state === 'pending'}
             <div class="mt-2 flex flex-wrap gap-2">
               <Button size="sm" disabled={pending} onclick={() => approve(a.id)}>
-                <Check class="mr-1 h-3.5 w-3.5" /> Approve
+                <Check class="mr-1 h-3.5 w-3.5" /> {m.tkt_appr_approve()}
               </Button>
               <Button
                 size="sm"
@@ -216,7 +225,7 @@
                 disabled={pending}
                 onclick={() => (rejectingId = rejectingId === a.id ? null : a.id)}
               >
-                <X class="mr-1 h-3.5 w-3.5" /> Reject
+                <X class="mr-1 h-3.5 w-3.5" /> {m.tkt_appr_reject()}
               </Button>
               {#if a.requested_by?.id === data.currentProfileId || isAdmin}
                 <Button
@@ -225,7 +234,7 @@
                   disabled={pending}
                   onclick={() => cancel(a.id)}
                 >
-                  <Ban class="mr-1 h-3.5 w-3.5" /> Cancel
+                  <Ban class="mr-1 h-3.5 w-3.5" /> {m.tkt_appr_cancel()}
                 </Button>
               {/if}
             </div>
@@ -234,7 +243,7 @@
               <textarea
                 bind:value={rejectReason}
                 rows="2"
-                placeholder="Reason (required)"
+                placeholder={m.tkt_appr_reason_placeholder()}
                 class="mt-2 w-full rounded border border-[var(--border-default)] bg-[var(--surface-default)] p-2 text-xs"
               ></textarea>
               <Button
@@ -244,7 +253,7 @@
                 disabled={pending || !rejectReason.trim()}
                 onclick={() => reject(a.id)}
               >
-                Confirm rejection
+                {m.tkt_appr_confirm_rejection()}
               </Button>
             {/if}
           {/if}

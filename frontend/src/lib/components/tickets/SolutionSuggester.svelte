@@ -4,6 +4,7 @@
   import { Button } from '$lib/components/ui/button/index.js';
   import { Input } from '$lib/components/ui/input/index.js';
   import { BookOpen, Loader2, Plus, Search } from '@lucide/svelte';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * Agent-facing KB suggester. Typeahead over published solutions in the
@@ -42,7 +43,7 @@
       results = data?.results || [];
     } catch (err) {
       console.error(err);
-      toast.error('Failed to load solutions');
+      toast.error(m.tktc_solutions_load_failed());
     } finally {
       loading = false;
     }
@@ -76,7 +77,7 @@
       query = '';
     } catch (err) {
       console.error(err);
-      toast.error('Failed to insert solution');
+      toast.error(m.tktc_solution_insert_failed());
     } finally {
       insertingId = null;
     }
@@ -93,10 +94,10 @@
         size="sm"
         {disabled}
         class="gap-1.5 text-xs"
-        title="Suggest a knowledge-base article"
+        title={m.tktc_solutions_tooltip()}
       >
         <BookOpen class="h-3.5 w-3.5" />
-        Solutions
+        {m.tktc_solutions()}
       </Button>
     {/snippet}
   </Popover.Trigger>
@@ -108,7 +109,7 @@
         />
         <Input
           type="text"
-          placeholder="Search solutions…"
+          placeholder={m.tktc_solutions_search_placeholder()}
           bind:value={query}
           class="h-8 pl-7 text-sm"
         />
@@ -119,11 +120,11 @@
         <div
           class="flex items-center justify-center gap-2 p-4 text-xs text-[var(--text-secondary)]"
         >
-          <Loader2 class="h-3.5 w-3.5 animate-spin" /> Loading…
+          <Loader2 class="h-3.5 w-3.5 animate-spin" /> {m.tktc_loading()}
         </div>
       {:else if results.length === 0}
         <div class="p-4 text-center text-xs text-[var(--text-secondary)]">
-          No published solutions matched.
+          {m.tktc_solutions_none()}
         </div>
       {:else}
         <ul>
@@ -147,14 +148,14 @@
                   class="shrink-0 gap-1 text-xs"
                   disabled={insertingId !== null}
                   onclick={() => insert(s)}
-                  title="Insert this solution into the reply"
+                  title={m.tktc_solution_insert_tooltip()}
                 >
                   {#if insertingId === s.id}
                     <Loader2 class="h-3.5 w-3.5 animate-spin" />
                   {:else}
                     <Plus class="h-3.5 w-3.5" />
                   {/if}
-                  Insert
+                  {m.tktc_insert()}
                 </Button>
               </div>
             </li>

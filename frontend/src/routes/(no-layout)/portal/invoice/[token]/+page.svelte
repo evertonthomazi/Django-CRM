@@ -1,5 +1,6 @@
 <script>
   import { formatCurrency, formatDate } from '$lib/utils/formatting.js';
+  import * as m from '$lib/paraglide/messages';
 
   /** @type {{ data: import('./$types').PageData }} */
   let { data } = $props();
@@ -34,7 +35,7 @@
 </script>
 
 <svelte:head>
-  <title>Invoice #{invoice.invoiceNumber} | {invoice.org?.name || 'Invoice'}</title>
+  <title>{m.pub_invoice_label()} #{invoice.invoiceNumber} | {invoice.org?.name || m.pub_invoice_label()}</title>
 </svelte:head>
 
 <div
@@ -47,9 +48,9 @@
       <div class="flex items-center justify-between">
         <div>
           <h1 class="text-2xl font-bold" style="color: {primaryColor};">
-            {invoice.org?.name || 'Invoice'}
+            {invoice.org?.name || m.pub_invoice_label()}
           </h1>
-          <p class="text-gray-500">Invoice #{invoice.invoiceNumber}</p>
+          <p class="text-gray-500">{m.pub_invoice_label()} #{invoice.invoiceNumber}</p>
         </div>
         <button
           onclick={downloadPDF}
@@ -71,7 +72,7 @@
             <polyline points="7 10 12 15 17 10" />
             <line x1="12" y1="15" x2="12" y2="3" />
           </svg>
-          Download PDF
+          {m.pub_invoice_download_pdf()}
         </button>
       </div>
     </div>
@@ -84,7 +85,7 @@
       <div class="border-b bg-gray-50 p-6 sm:p-8">
         <div class="flex flex-col justify-between gap-6 sm:flex-row">
           <div>
-            <h2 class="text-lg font-semibold text-gray-900">Bill To:</h2>
+            <h2 class="text-lg font-semibold text-gray-900">{m.pub_invoice_bill_to()}</h2>
             <p class="mt-1 text-gray-700">{invoice.clientName}</p>
             {#if invoice.clientEmail}
               <p class="text-sm text-gray-500">{invoice.clientEmail}</p>
@@ -111,11 +112,11 @@
                 {invoice.status.replace('_', ' ')}
               </span>
               <div class="text-sm text-gray-600">
-                <span class="font-medium">Issue Date:</span>
+                <span class="font-medium">{m.pub_invoice_issue_date()}</span>
                 {formatDate(invoice.issueDate)}
               </div>
               <div class="text-sm text-gray-600">
-                <span class="font-medium">Due Date:</span>
+                <span class="font-medium">{m.pub_invoice_due_date()}</span>
                 <span class={invoice.status === 'Overdue' ? 'font-medium text-red-600' : ''}>
                   {formatDate(invoice.dueDate)}
                 </span>
@@ -135,10 +136,10 @@
           <table class="w-full">
             <thead>
               <tr class="border-b text-left text-sm text-gray-500">
-                <th class="pb-3 font-medium">Description</th>
-                <th class="pb-3 text-right font-medium">Qty</th>
-                <th class="pb-3 text-right font-medium">Unit Price</th>
-                <th class="pb-3 text-right font-medium">Total</th>
+                <th class="pb-3 font-medium">{m.pub_invoice_col_description()}</th>
+                <th class="pb-3 text-right font-medium">{m.pub_invoice_col_qty()}</th>
+                <th class="pb-3 text-right font-medium">{m.pub_invoice_col_unit_price()}</th>
+                <th class="pb-3 text-right font-medium">{m.pub_invoice_col_total()}</th>
               </tr>
             </thead>
             <tbody>
@@ -162,14 +163,14 @@
         <div class="mt-6 border-t pt-6">
           <div class="flex flex-col items-end gap-2">
             <div class="flex w-full justify-between text-sm sm:w-64">
-              <span class="text-gray-500">Subtotal:</span>
+              <span class="text-gray-500">{m.pub_invoice_subtotal()}</span>
               <span class="text-gray-900"
                 >{formatCurrency(Number(invoice.subtotal), invoice.currency)}</span
               >
             </div>
             {#if Number(invoice.discountAmount) > 0}
               <div class="flex w-full justify-between text-sm sm:w-64">
-                <span class="text-gray-500">Discount:</span>
+                <span class="text-gray-500">{m.pub_invoice_discount()}</span>
                 <span class="text-green-600"
                   >-{formatCurrency(Number(invoice.discountAmount), invoice.currency)}</span
                 >
@@ -177,7 +178,7 @@
             {/if}
             {#if Number(invoice.taxAmount) > 0}
               <div class="flex w-full justify-between text-sm sm:w-64">
-                <span class="text-gray-500">Tax:</span>
+                <span class="text-gray-500">{m.pub_invoice_tax()}</span>
                 <span class="text-gray-900"
                   >{formatCurrency(Number(invoice.taxAmount), invoice.currency)}</span
                 >
@@ -187,12 +188,12 @@
               class="mt-2 flex w-full justify-between border-t pt-2 text-lg font-semibold sm:w-64"
               style="color: {primaryColor};"
             >
-              <span>Total:</span>
+              <span>{m.pub_invoice_total()}</span>
               <span>{formatCurrency(Number(invoice.totalAmount), invoice.currency)}</span>
             </div>
             {#if Number(invoice.amountPaid) > 0}
               <div class="flex w-full justify-between text-sm sm:w-64">
-                <span class="text-gray-500">Amount Paid:</span>
+                <span class="text-gray-500">{m.pub_invoice_amount_paid()}</span>
                 <span class="text-green-600"
                   >{formatCurrency(Number(invoice.amountPaid), invoice.currency)}</span
                 >
@@ -203,7 +204,7 @@
                 class="mt-2 flex w-full justify-between border-t pt-2 text-lg font-bold sm:w-64"
                 style="color: {secondaryColor};"
               >
-                <span>Amount Due:</span>
+                <span>{m.pub_invoice_amount_due()}</span>
                 <span>{formatCurrency(Number(invoice.amountDue), invoice.currency)}</span>
               </div>
             {/if}
@@ -214,13 +215,13 @@
       <!-- Payment History -->
       {#if invoice.payments && invoice.payments.length > 0}
         <div class="border-t bg-green-50 p-6 sm:p-8">
-          <h3 class="mb-4 text-lg font-medium text-gray-900">Payment History</h3>
+          <h3 class="mb-4 text-lg font-medium text-gray-900">{m.pub_invoice_payment_history()}</h3>
           <div class="space-y-3">
             {#each invoice.payments as payment}
               <div class="flex items-center justify-between text-sm">
                 <div>
                   <span class="text-gray-700">{formatDate(payment.payment_date)}</span>
-                  <span class="ml-2 text-gray-500">via {payment.payment_method}</span>
+                  <span class="ml-2 text-gray-500">{m.pub_invoice_via({ method: payment.payment_method })}</span>
                 </div>
                 <span class="font-medium text-green-600">
                   {formatCurrency(Number(payment.amount), invoice.currency)}
@@ -236,13 +237,13 @@
         <div class="border-t bg-gray-50 p-6 sm:p-8">
           {#if invoice.notes}
             <div class="mb-4">
-              <h4 class="mb-2 text-sm font-medium text-gray-700">Notes</h4>
+              <h4 class="mb-2 text-sm font-medium text-gray-700">{m.pub_invoice_notes()}</h4>
               <p class="text-sm whitespace-pre-wrap text-gray-600">{invoice.notes}</p>
             </div>
           {/if}
           {#if invoice.terms}
             <div>
-              <h4 class="mb-2 text-sm font-medium text-gray-700">Terms & Conditions</h4>
+              <h4 class="mb-2 text-sm font-medium text-gray-700">{m.pub_invoice_terms()}</h4>
               <p class="text-sm whitespace-pre-wrap text-gray-600">{invoice.terms}</p>
             </div>
           {/if}
@@ -255,8 +256,8 @@
       {#if footerText}
         <p class="mb-2 italic" style="color: {primaryColor};">{footerText}</p>
       {/if}
-      <p>Thank you for your business!</p>
-      <p class="mt-2">If you have any questions about this invoice, please contact us.</p>
+      <p>{m.pub_invoice_footer_thanks()}</p>
+      <p class="mt-2">{m.pub_invoice_footer_questions()}</p>
     </div>
   </div>
 </div>

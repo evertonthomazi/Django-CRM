@@ -2,6 +2,7 @@
   import { Badge } from '$lib/components/ui/badge/index.js';
   import { ChevronRight, Trophy, XCircle } from '@lucide/svelte';
   import { formatCurrency } from '$lib/utils/formatting.js';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @typedef {Object} StageData
@@ -134,7 +135,7 @@
           <div class="h-4 w-px bg-[var(--border-default)]/50"></div>
           <span
             class="text-[8px] font-medium tracking-widest text-[var(--text-tertiary)]/50 uppercase"
-            >Closed</span
+            >{m.dash_closed()}</span
           >
           <div class="h-4 w-px bg-[var(--border-default)]/50"></div>
         </div>

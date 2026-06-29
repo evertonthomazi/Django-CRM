@@ -5,6 +5,7 @@
   import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
   import { Button } from '$lib/components/ui/button/index.js';
   import { getInitials } from '$lib/utils/formatting.js';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @typedef {Object} TeamMember
@@ -39,7 +40,7 @@
 
   /** @param {TeamMember} member */
   function getMemberName(member) {
-    return member.user_details?.email?.split('@')[0] || 'User';
+    return member.user_details?.email?.split('@')[0] || m.team_role_user();
   }
 
   /** @param {TeamMember} member */
@@ -61,7 +62,9 @@
           {team.name}
         </h3>
         <p class="text-[12px] text-[color:var(--text-muted)]">
-          {members.length} member{members.length !== 1 ? 's' : ''}
+          {members.length === 1
+            ? m.team_member_count_one({ count: members.length })
+            : m.team_member_count_other({ count: members.length })}
         </p>
       </div>
     </div>
@@ -80,15 +83,14 @@
         </AlertDialog.Trigger>
         <AlertDialog.Content>
           <AlertDialog.Header>
-            <AlertDialog.Title>Delete Team</AlertDialog.Title>
+            <AlertDialog.Title>{m.team_delete_team_title()}</AlertDialog.Title>
             <AlertDialog.Description>
-              Are you sure you want to delete <strong>{team.name}</strong>? This will remove the team
-              from all assigned records. This action cannot be undone.
+              {m.team_delete_team_confirm({ name: team.name })}
             </AlertDialog.Description>
           </AlertDialog.Header>
           <AlertDialog.Footer>
-            <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
-            <Button variant="destructive" onclick={() => onDelete?.(team.id)}>Delete</Button>
+            <AlertDialog.Cancel>{m.team_cancel()}</AlertDialog.Cancel>
+            <Button variant="destructive" onclick={() => onDelete?.(team.id)}>{m.team_delete()}</Button>
           </AlertDialog.Footer>
         </AlertDialog.Content>
       </AlertDialog.Root>
@@ -122,7 +124,7 @@
       {/if}
     </div>
     {#if members.length === 0}
-      <span class="text-muted-foreground text-sm italic">No members assigned</span>
+      <span class="text-muted-foreground text-sm italic">{m.team_no_members_assigned()}</span>
     {/if}
   </div>
 </SectionCard>

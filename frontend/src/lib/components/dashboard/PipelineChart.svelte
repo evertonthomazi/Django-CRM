@@ -1,6 +1,7 @@
 <script>
   import { BarChart3 } from '@lucide/svelte';
   import { formatCurrency } from '$lib/utils/formatting.js';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @typedef {Object} StageData
@@ -63,7 +64,7 @@
       <BarChart3 class="size-4 text-[var(--color-primary-default)]" />
     </div>
     <h3 class="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
-      Pipeline by Stage
+      {m.dash_pipeline_by_stage()}
     </h3>
   </div>
 
@@ -105,7 +106,7 @@
   <div
     class="mt-6 flex items-center justify-between border-t border-[var(--border-default)]/50 pt-4"
   >
-    <span class="text-xs font-medium text-[var(--text-secondary)]">Total Open Pipeline</span>
+    <span class="text-xs font-medium text-[var(--text-secondary)]">{m.dash_total_open_pipeline()}</span>
     <span class="text-lg font-bold tracking-tight text-[var(--text-primary)] tabular-nums">
       {formatCurrency(totalPipeline, currency, true)}
     </span>

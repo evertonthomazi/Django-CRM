@@ -5,6 +5,7 @@
   import Calendar from '$lib/components/ui/calendar/Calendar.svelte';
   import { Button } from '$lib/components/ui/button/index.js';
   import { today, getLocalTimeZone, parseDate } from '@internationalized/date';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @type {{
@@ -20,7 +21,7 @@
     startDate = $bindable(''),
     endDate = $bindable(''),
     label: _label = '',
-    placeholder = 'Select dates',
+    placeholder = m.uic_daterange_placeholder(),
     class: className,
     onchange
   } = $props();
@@ -37,7 +38,7 @@
   /** @type {{ label: string, shortLabel: string, getRange: () => { start: string, end: string } }[]} */
   const presets = [
     {
-      label: 'Today',
+      label: m.uic_daterange_today(),
       shortLabel: 'Today',
       getRange: () => {
         const d = todayDate.toString();
@@ -45,7 +46,7 @@
       }
     },
     {
-      label: 'Last 7 days',
+      label: m.uic_daterange_last_7(),
       shortLabel: '7d',
       getRange: () => ({
         start: todayDate.subtract({ days: 7 }).toString(),
@@ -53,7 +54,7 @@
       })
     },
     {
-      label: 'Last 30 days',
+      label: m.uic_daterange_last_30(),
       shortLabel: '30d',
       getRange: () => ({
         start: todayDate.subtract({ days: 30 }).toString(),
@@ -61,7 +62,7 @@
       })
     },
     {
-      label: 'This month',
+      label: m.uic_daterange_this_month(),
       shortLabel: 'Month',
       getRange: () => ({
         start: todayDate.set({ day: 1 }).toString(),
@@ -69,7 +70,7 @@
       })
     },
     {
-      label: 'Last month',
+      label: m.uic_daterange_last_month(),
       shortLabel: 'Prev',
       getRange: () => {
         const lastMonth = todayDate.subtract({ months: 1 });
@@ -84,7 +85,7 @@
       }
     },
     {
-      label: 'Last 90 days',
+      label: m.uic_daterange_last_90(),
       shortLabel: '90d',
       getRange: () => ({
         start: todayDate.subtract({ days: 90 }).toString(),
@@ -99,8 +100,8 @@
       if (startDate === endDate) return formatDate(startDate);
       return `${formatDateShort(startDate)} - ${formatDateShort(endDate)}`;
     }
-    if (startDate) return `From ${formatDateShort(startDate)}`;
-    return `Until ${formatDateShort(endDate)}`;
+    if (startDate) return m.uic_daterange_from({ date: formatDateShort(startDate) });
+    return m.uic_daterange_until({ date: formatDateShort(endDate) });
   });
 
   /**
@@ -195,7 +196,7 @@
               onclick={(e) => { e.stopPropagation(); e.preventDefault(); handleClear(); }}
               onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); e.preventDefault(); handleClear(); } }}
               class="-mr-1 ml-0.5 flex size-3.5 shrink-0 items-center justify-center rounded-sm hover:bg-[color:var(--violet)]/15"
-              aria-label="Clear filter"
+              aria-label={m.uic_daterange_clear_filter()}
             >
               <X class="size-3" />
             </span>
@@ -223,7 +224,7 @@
             <span
               class="text-muted-foreground/60 text-[10px] font-semibold tracking-wider uppercase"
             >
-              Quick select
+              {m.uic_daterange_quick_select()}
             </span>
           </div>
           {#each presets as preset, i}
@@ -264,7 +265,7 @@
                 </span>
               </div>
             {:else}
-              <span class="text-muted-foreground text-xs">Start date</span>
+              <span class="text-muted-foreground text-xs">{m.uic_daterange_start_date()}</span>
             {/if}
 
             <ArrowRight class="text-muted-foreground/50 h-3 w-3" />
@@ -278,7 +279,7 @@
               </div>
             {:else}
               <span class="text-muted-foreground text-xs">
-                {selectingEnd ? 'Select end' : 'End date'}
+                {selectingEnd ? m.uic_daterange_select_end() : m.uic_daterange_end_date()}
               </span>
             {/if}
           </div>
@@ -292,9 +293,9 @@
             )}
           >
             {#if selectingEnd}
-              <span class="animate-pulse">Click to select end date</span>
+              <span class="animate-pulse">{m.uic_daterange_click_end()}</span>
             {:else}
-              Select start date
+              {m.uic_daterange_select_start()}
             {/if}
           </div>
 

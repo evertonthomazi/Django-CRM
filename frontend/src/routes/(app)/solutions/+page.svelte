@@ -1,4 +1,5 @@
 <script>
+  import * as m from '$lib/paraglide/messages';
   import { goto, invalidateAll } from '$app/navigation';
   import { page } from '$app/state';
   import { enhance } from '$app/forms';
@@ -68,19 +69,33 @@
     }
   }
 
+  /** @param {string} state */
+  function statusLabel(state) {
+    switch (state) {
+      case 'draft':
+        return m.sol_status_draft();
+      case 'reviewed':
+        return m.sol_status_reviewed();
+      case 'approved':
+        return m.sol_status_approved();
+      default:
+        return state;
+    }
+  }
+
   /** @type {import('@sveltejs/kit').SubmitFunction} */
   function handleDelete({ cancel }) {
-    if (!window.confirm('Delete this solution? This cannot be undone.')) {
+    if (!window.confirm(m.sol_confirm_delete())) {
       cancel();
       return;
     }
     return async ({ result, update }) => {
       await update();
       if (result.type === 'success') {
-        toast.success('Solution deleted');
+        toast.success(m.sol_toast_deleted());
         await invalidateAll();
       } else if (result.type === 'failure') {
-        toast.error(/** @type {any} */ (result.data)?.error || 'Delete failed');
+        toast.error(/** @type {any} */ (result.data)?.error || m.sol_toast_delete_failed());
       }
     };
   }
@@ -90,10 +105,10 @@
     return async ({ result, update }) => {
       await update();
       if (result.type === 'success') {
-        toast.success('Published');
+        toast.success(m.sol_toast_published());
         await invalidateAll();
       } else if (result.type === 'failure') {
-        toast.error(/** @type {any} */ (result.data)?.error || 'Publish failed');
+        toast.error(/** @type {any} */ (result.data)?.error || m.sol_toast_publish_failed());
       }
     };
   }
@@ -103,10 +118,10 @@
     return async ({ result, update }) => {
       await update();
       if (result.type === 'success') {
-        toast.success('Unpublished');
+        toast.success(m.sol_toast_unpublished());
         await invalidateAll();
       } else if (result.type === 'failure') {
-        toast.error(/** @type {any} */ (result.data)?.error || 'Unpublish failed');
+        toast.error(/** @type {any} */ (result.data)?.error || m.sol_toast_unpublish_failed());
       }
     };
   }
@@ -116,22 +131,22 @@
 </script>
 
 <svelte:head>
-  <title>Knowledge Base - BottleCRM</title>
+  <title>{m.sol_page_title()}</title>
 </svelte:head>
 
-<PageHeader title="Knowledge Base">
+<PageHeader title={m.sol_kb_title()}>
   {#snippet titleIcon()}
     <BookOpen class="size-4" />
   {/snippet}
   {#snippet meta()}
     <span class="text-xs text-[var(--text-secondary)]">
-      {total} {total === 1 ? 'article' : 'articles'}
+      {total === 1 ? m.sol_article_count_one({ count: total }) : m.sol_article_count_other({ count: total })}
     </span>
   {/snippet}
   {#snippet actions()}
     <Button onclick={() => goto('/solutions/new')} size="sm" class="gap-1">
       <Plus class="h-4 w-4" />
-      New solution
+      {m.sol_new_solution()}
     </Button>
   {/snippet}
 </PageHeader>
@@ -148,41 +163,41 @@
         <input
           type="text"
           bind:value={search}
-          placeholder="Search title or description..."
+          placeholder={m.sol_search_placeholder()}
           class="w-full rounded border border-[var(--border-default)] bg-[var(--surface-default)] py-1.5 pl-8 pr-2 text-sm"
         />
       </div>
-      <Button type="submit" size="sm" variant="outline">Search</Button>
+      <Button type="submit" size="sm" variant="outline">{m.sol_search()}</Button>
     </form>
 
     <div class="flex items-center gap-2">
       <label class="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
-        Status
+        {m.sol_status()}
         <select
           bind:value={statusFilter}
           onchange={() => pushQuery({ status: statusFilter })}
           class="rounded border border-[var(--border-default)] bg-[var(--surface-default)] px-2 py-1 text-sm"
         >
-          <option value="">All</option>
-          <option value="draft">Draft</option>
-          <option value="reviewed">Reviewed</option>
-          <option value="approved">Approved</option>
+          <option value="">{m.sol_filter_all()}</option>
+          <option value="draft">{m.sol_status_draft()}</option>
+          <option value="reviewed">{m.sol_status_reviewed()}</option>
+          <option value="approved">{m.sol_status_approved()}</option>
         </select>
       </label>
       <label class="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
-        Published
+        {m.sol_published()}
         <select
           bind:value={publishedFilter}
           onchange={() => pushQuery({ published: publishedFilter })}
           class="rounded border border-[var(--border-default)] bg-[var(--surface-default)] px-2 py-1 text-sm"
         >
-          <option value="">All</option>
-          <option value="yes">Published</option>
-          <option value="no">Not published</option>
+          <option value="">{m.sol_filter_all()}</option>
+          <option value="yes">{m.sol_status_published()}</option>
+          <option value="no">{m.sol_not_published()}</option>
         </select>
       </label>
       {#if search || statusFilter || publishedFilter}
-        <Button size="sm" variant="ghost" onclick={clearFilters}>Clear</Button>
+        <Button size="sm" variant="ghost" onclick={clearFilters}>{m.sol_clear()}</Button>
       {/if}
     </div>
   </section>
@@ -199,13 +214,13 @@
         <BookOpen class="h-8 w-8 text-[var(--text-tertiary)]" />
         <p class="text-sm text-[var(--text-secondary)]">
           {search || statusFilter || publishedFilter
-            ? 'No solutions match your filters.'
-            : 'No solutions yet. Create one to start building your knowledge base.'}
+            ? m.sol_empty_no_match()
+            : m.sol_empty_none_yet()}
         </p>
         {#if !(search || statusFilter || publishedFilter)}
           <Button onclick={() => goto('/solutions/new')} size="sm" variant="outline" class="mt-2 gap-1">
             <Plus class="h-4 w-4" />
-            Create first solution
+            {m.sol_create_first()}
           </Button>
         {/if}
       </div>
@@ -213,11 +228,11 @@
       <table class="w-full text-sm">
         <thead class="border-b border-[var(--border-default)] bg-[var(--surface-sunken)] text-left text-xs uppercase tracking-wide text-[var(--text-secondary)]">
           <tr>
-            <th class="px-3 py-2 font-medium">Title</th>
-            <th class="px-3 py-2 font-medium">Status</th>
-            <th class="px-3 py-2 font-medium">Published</th>
-            <th class="px-3 py-2 text-right font-medium">Tickets</th>
-            <th class="px-3 py-2 font-medium">Updated</th>
+            <th class="px-3 py-2 font-medium">{m.sol_col_title()}</th>
+            <th class="px-3 py-2 font-medium">{m.sol_col_status()}</th>
+            <th class="px-3 py-2 font-medium">{m.sol_col_published()}</th>
+            <th class="px-3 py-2 text-right font-medium">{m.sol_col_tickets()}</th>
+            <th class="px-3 py-2 font-medium">{m.sol_col_updated()}</th>
             <th class="px-3 py-2 font-medium"></th>
           </tr>
         </thead>
@@ -239,14 +254,14 @@
               </td>
               <td class="px-3 py-2">
                 <span class={`rounded px-2 py-0.5 text-[10px] font-medium uppercase ${statusBadgeClass(sol.status)}`}>
-                  {sol.status}
+                  {statusLabel(sol.status)}
                 </span>
               </td>
               <td class="px-3 py-2">
                 {#if sol.is_published}
                   <span class="inline-flex items-center gap-1 rounded bg-green-100 px-2 py-0.5 text-[10px] font-medium uppercase text-green-900 dark:bg-green-900/30 dark:text-green-200">
                     <CheckCircle2 class="h-3 w-3" />
-                    Live
+                    {m.sol_live()}
                   </span>
                 {:else}
                   <span class="text-xs text-[var(--text-secondary)]">—</span>
@@ -264,28 +279,28 @@
                     size="sm"
                     variant="ghost"
                     onclick={() => goto(`/solutions/${sol.id}`)}
-                    aria-label="Edit"
+                    aria-label={m.sol_edit()}
                   >
                     <Pencil class="h-3.5 w-3.5" />
                   </Button>
                   {#if sol.is_published}
                     <form method="POST" action="?/unpublish" use:enhance={handleUnpublish}>
                       <input type="hidden" name="id" value={sol.id} />
-                      <Button type="submit" size="sm" variant="ghost" aria-label="Unpublish" title="Unpublish">
+                      <Button type="submit" size="sm" variant="ghost" aria-label={m.sol_unpublish()} title={m.sol_unpublish()}>
                         <EyeOff class="h-3.5 w-3.5" />
                       </Button>
                     </form>
                   {:else if sol.status === 'approved'}
                     <form method="POST" action="?/publish" use:enhance={handlePublish}>
                       <input type="hidden" name="id" value={sol.id} />
-                      <Button type="submit" size="sm" variant="ghost" aria-label="Publish" title="Publish">
+                      <Button type="submit" size="sm" variant="ghost" aria-label={m.sol_publish()} title={m.sol_publish()}>
                         <Eye class="h-3.5 w-3.5" />
                       </Button>
                     </form>
                   {/if}
                   <form method="POST" action="?/delete" use:enhance={handleDelete}>
                     <input type="hidden" name="id" value={sol.id} />
-                    <Button type="submit" size="sm" variant="ghost" aria-label="Delete" title="Delete">
+                    <Button type="submit" size="sm" variant="ghost" aria-label={m.sol_delete()} title={m.sol_delete()}>
                       <Trash2 class="h-3.5 w-3.5 text-red-600" />
                     </Button>
                   </form>
@@ -301,7 +316,7 @@
   {#if totalPages > 1}
     <div class="flex items-center justify-between text-xs text-[var(--text-secondary)]">
       <span>
-        Page {pageNum} of {totalPages}
+        {m.sol_pagination({ page: pageNum, total: totalPages })}
       </span>
       <div class="flex items-center gap-2">
         <Button
@@ -310,7 +325,7 @@
           disabled={pageNum <= 1}
           onclick={() => pushQuery({ page: String(pageNum - 1) })}
         >
-          Previous
+          {m.sol_previous()}
         </Button>
         <Button
           size="sm"
@@ -318,7 +333,7 @@
           disabled={pageNum >= totalPages}
           onclick={() => pushQuery({ page: String(pageNum + 1) })}
         >
-          Next
+          {m.sol_next()}
         </Button>
       </div>
     </div>

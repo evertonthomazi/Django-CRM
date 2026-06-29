@@ -1,5 +1,6 @@
 <script>
   import { AlertCircle, Calendar, Phone, Flame, Zap } from '@lucide/svelte';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @typedef {Object} Props
@@ -76,7 +77,7 @@
           <Zap class="size-4 text-[var(--color-primary-default)]" />
         </div>
         <span class="text-xs font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
-          Today's Focus
+          {m.dash_todays_focus()}
         </span>
       </div>
 

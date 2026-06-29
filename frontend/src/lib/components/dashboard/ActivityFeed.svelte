@@ -1,5 +1,6 @@
 <script>
   import { Button } from '$lib/components/ui/button/index.js';
+  import * as m from '$lib/paraglide/messages';
   import {
     Activity,
     Plus,
@@ -146,7 +147,7 @@
         <Activity class="size-4 text-[var(--color-primary-default)]" />
       </div>
       <h3 class="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
-        Recent Activity
+        {m.dash_recent_activity()}
       </h3>
     </div>
     <Button variant="ghost" size="sm" href="/activities" class="gap-1 text-xs font-medium">
@@ -164,8 +165,8 @@
         >
           <Clock class="size-6 text-[var(--text-tertiary)]" />
         </div>
-        <p class="text-sm font-medium text-[var(--text-secondary)]">No recent activity</p>
-        <p class="text-xs text-[var(--text-tertiary)]">Actions will appear here</p>
+        <p class="text-sm font-medium text-[var(--text-secondary)]">{m.dash_no_recent_activity()}</p>
+        <p class="text-xs text-[var(--text-tertiary)]">{m.dash_actions_appear_here()}</p>
       </div>
     {:else}
       <div class="space-y-5">

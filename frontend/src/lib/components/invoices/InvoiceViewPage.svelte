@@ -1,5 +1,6 @@
 <script>
   import { formatCurrency, formatDate } from '$lib/utils/formatting.js';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @typedef {Object} LineItem
@@ -83,18 +84,18 @@
   // Format payment terms for display
   function formatPaymentTerms(terms) {
     const termsMap = {
-      DUE_ON_RECEIPT: 'Due on Receipt',
-      NET_15: 'Net 15',
-      NET_30: 'Net 30',
-      NET_45: 'Net 45',
-      NET_60: 'Net 60',
-      CUSTOM: 'Custom'
+      DUE_ON_RECEIPT: m.invc_terms_due_on_receipt(),
+      NET_15: m.invc_terms_net_15(),
+      NET_30: m.invc_terms_net_30(),
+      NET_45: m.invc_terms_net_45(),
+      NET_60: m.invc_terms_net_60(),
+      CUSTOM: m.invc_terms_custom()
     };
-    return termsMap[terms] || terms || 'Net 30';
+    return termsMap[terms] || terms || m.invc_terms_net_30();
   }
 
   // Get company display name
-  const companyDisplayName = $derived(company?.companyName || company?.name || 'Your Company');
+  const companyDisplayName = $derived(company?.companyName || company?.name || m.invc_default_company_name());
 
   // Format city, state, postcode line
   function formatCityStateZip(city, state, postcode) {
@@ -134,14 +135,14 @@
           <p>{companyCityLine}</p>
         {/if}
         {#if company?.phone}
-          <p>Tel: {company.phone}</p>
+          <p>{m.invc_company_tel()} {company.phone}</p>
         {/if}
         {#if company?.email}
-          <p>Email: <a href="mailto:{company.email}">{company.email}</a></p>
+          <p>{m.invc_company_email()} <a href="mailto:{company.email}">{company.email}</a></p>
         {/if}
         {#if company?.website}
           <p>
-            Web: <a href={company.website} target="_blank" rel="noopener noreferrer"
+            {m.invc_company_web()} <a href={company.website} target="_blank" rel="noopener noreferrer"
               >{company.website.replace(/^https?:\/\//, '')}</a
             >
           </p>
@@ -149,10 +150,10 @@
       </div>
 
       <div class="invoice-branding">
-        <div class="invoice-title">Invoice</div>
+        <div class="invoice-title">{m.invc_title()}</div>
         {#if company?.logoUrl}
           <div class="logo-container">
-            <img src={company.logoUrl} alt="{companyDisplayName} Logo" class="logo" />
+            <img src={company.logoUrl} alt={m.invc_logo_alt({ name: companyDisplayName })} class="logo" />
           </div>
         {:else}
           <div class="logo-container">
@@ -165,7 +166,7 @@
     <!-- Client & Invoice Details Section -->
     <section class="info-section">
       <div class="client-address">
-        <h3>{invoice.clientName || 'Client Name'}</h3>
+        <h3>{invoice.clientName || m.invc_client_name_fallback()}</h3>
         {#if invoice.clientAddressLine}
           <p>{invoice.clientAddressLine}</p>
         {/if}
@@ -180,41 +181,41 @@
       <div class="invoice-meta">
         {#if invoice.invoiceTitle}
           <div class="meta-row">
-            <span class="meta-label">Reference:</span>
+            <span class="meta-label">{m.invc_meta_reference()}</span>
             <span class="meta-value">{invoice.invoiceTitle}</span>
           </div>
         {/if}
         <div class="meta-row">
-          <span class="meta-label">Invoice #:</span>
+          <span class="meta-label">{m.invc_meta_invoice_number()}</span>
           <span class="meta-value">{invoice.invoiceNumber}</span>
         </div>
         {#if invoice.poNumber}
           <div class="meta-row">
-            <span class="meta-label">PO Number:</span>
+            <span class="meta-label">{m.invc_meta_po_number()}</span>
             <span class="meta-value">{invoice.poNumber}</span>
           </div>
         {/if}
         {#if invoice.billingPeriod}
           <div class="meta-row">
-            <span class="meta-label">Billing Period:</span>
+            <span class="meta-label">{m.invc_meta_billing_period()}</span>
             <span class="meta-value">{invoice.billingPeriod}</span>
           </div>
         {/if}
         {#if invoice.paymentTerms}
           <div class="meta-row">
-            <span class="meta-label">Terms:</span>
+            <span class="meta-label">{m.invc_meta_terms()}</span>
             <span class="meta-value">{formatPaymentTerms(invoice.paymentTerms)}</span>
           </div>
         {/if}
         {#if invoice.issueDate}
           <div class="meta-row">
-            <span class="meta-label">Invoice Date:</span>
+            <span class="meta-label">{m.invc_meta_invoice_date()}</span>
             <span class="meta-value">{formatDate(invoice.issueDate)}</span>
           </div>
         {/if}
         {#if invoice.dueDate}
           <div class="meta-row">
-            <span class="meta-label">Due Date:</span>
+            <span class="meta-label">{m.invc_meta_due_date()}</span>
             <span class="meta-value">{formatDate(invoice.dueDate)}</span>
           </div>
         {/if}
@@ -225,10 +226,10 @@
     <table class="line-items-table">
       <thead>
         <tr>
-          <th class="desc-col">Description</th>
-          <th class="qty-col">Quantity</th>
-          <th class="price-col">Price</th>
-          <th class="total-col">Total</th>
+          <th class="desc-col">{m.invc_col_description()}</th>
+          <th class="qty-col">{m.invc_col_quantity()}</th>
+          <th class="price-col">{m.invc_col_price()}</th>
+          <th class="total-col">{m.invc_col_total()}</th>
         </tr>
       </thead>
       <tbody>
@@ -242,7 +243,7 @@
                     <span class="item-desc">{item.description}</span>
                   {/if}
                 {:else}
-                  <span class="item-title">{item.description || 'Item'}</span>
+                  <span class="item-title">{item.description || m.invc_item_fallback()}</span>
                 {/if}
               </td>
               <td class="qty-col">{item.quantity?.toFixed(2) || '1.00'}</td>
@@ -253,7 +254,7 @@
           {/each}
         {:else}
           <tr>
-            <td colspan="4" class="no-items">No line items</td>
+            <td colspan="4" class="no-items">{m.invc_no_line_items()}</td>
           </tr>
         {/if}
       </tbody>
@@ -264,46 +265,46 @@
       <table class="totals-table">
         <tbody>
           <tr>
-            <td class="totals-label">Subtotal</td>
+            <td class="totals-label">{m.invc_totals_subtotal()}</td>
             <td class="totals-value"
               >{formatCurrency(Number(invoice.subtotal || 0), invoice.currency)}</td
             >
           </tr>
           <tr>
-            <td class="totals-label">Shipping</td>
+            <td class="totals-label">{m.invc_totals_shipping()}</td>
             <td class="totals-value">
               {formatCurrency(Number(invoice.shippingAmount || 0), invoice.currency)}
             </td>
           </tr>
           {#if Number(invoice.discountAmount || 0) > 0}
             <tr>
-              <td class="totals-label">Discount</td>
+              <td class="totals-label">{m.invc_totals_discount()}</td>
               <td class="totals-value"
                 >-{formatCurrency(Number(invoice.discountAmount), invoice.currency)}</td
               >
             </tr>
           {/if}
           <tr>
-            <td class="totals-label">Tax</td>
+            <td class="totals-label">{m.invc_totals_tax()}</td>
             <td class="totals-value">
               {formatCurrency(Number(invoice.taxAmount || 0), invoice.currency)}
             </td>
           </tr>
           <tr class="grand-total">
-            <td class="totals-label">Total</td>
+            <td class="totals-label">{m.invc_totals_total()}</td>
             <td class="totals-value"
               >{formatCurrency(Number(invoice.totalAmount || 0), invoice.currency)}</td
             >
           </tr>
           {#if Number(invoice.amountPaid || 0) > 0}
             <tr>
-              <td class="totals-label">Amount Paid</td>
+              <td class="totals-label">{m.invc_totals_amount_paid()}</td>
               <td class="totals-value paid"
                 >-{formatCurrency(Number(invoice.amountPaid), invoice.currency)}</td
               >
             </tr>
             <tr class="amount-due">
-              <td class="totals-label">Amount Due</td>
+              <td class="totals-label">{m.invc_totals_amount_due()}</td>
               <td class="totals-value"
                 >{formatCurrency(Number(invoice.amountDue || 0), invoice.currency)}</td
               >
@@ -316,14 +317,14 @@
     <!-- Notes Section -->
     {#if invoice.notes}
       <div class="footer-notes">
-        <h4>Description:</h4>
+        <h4>{m.invc_notes_heading()}</h4>
         <p>{invoice.notes}</p>
       </div>
     {/if}
 
     <!-- Footer Section -->
     <div class="sign-off">
-      <p>Yours Sincerely,</p>
+      <p>{m.invc_sign_off_greeting()}</p>
       <br />
       <p class="sign-company">{companyDisplayName}</p>
       {#if invoice.clientName}
@@ -337,9 +338,9 @@
         <p class="footer-text">{footerText}</p>
       {/if}
       {#if company?.taxId}
-        <p>Tax ID: {company.taxId}</p>
+        <p>{m.invc_tax_id()} {company.taxId}</p>
       {/if}
-      <p>Copyright &copy; {new Date().getFullYear()}. {companyDisplayName}. All rights reserved.</p>
+      <p>{m.invc_copyright({ year: new Date().getFullYear(), company: companyDisplayName })}</p>
     </div>
   </div>
 </div>

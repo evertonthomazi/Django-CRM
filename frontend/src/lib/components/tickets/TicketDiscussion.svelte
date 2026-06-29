@@ -12,6 +12,7 @@
   import MacroPicker from './MacroPicker.svelte';
   import SolutionSuggester from './SolutionSuggester.svelte';
   import { formatRelativeDate, getInitials } from '$lib/utils/formatting.js';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @type {{
@@ -44,7 +45,7 @@
 
   function commenterName(c) {
     const email = c.commented_by?.user_details?.email;
-    if (!email) return 'Unknown';
+    if (!email) return m.tktc_unknown();
     return email.split('@')[0].replace(/[._]/g, ' ');
   }
 
@@ -62,9 +63,9 @@
           else replyText = '';
           await invalidateAll();
         } else if (result.type === 'failure') {
-          toast.error(result.data?.error || 'Failed to add comment');
+          toast.error(result.data?.error || m.tktc_comment_add_failed());
         } else if (result.type === 'error') {
-          toast.error('An unexpected error occurred');
+          toast.error(m.tktc_unexpected_error());
         }
       };
     };
@@ -78,7 +79,7 @@
     <Tabs.List class="mb-4 grid w-full grid-cols-3 sm:w-[480px]">
       <Tabs.Trigger value="replies" class="gap-2">
         <MessageSquare class="h-4 w-4" />
-        Replies
+        {m.tktc_tab_replies()}
         {#if replyCount > 0}
           <span
             class="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 text-xs text-[var(--text-secondary)]"
@@ -89,7 +90,7 @@
       </Tabs.Trigger>
       <Tabs.Trigger value="internal" class="gap-2">
         <Lock class="h-4 w-4" />
-        Internal Notes
+        {m.tktc_tab_internal_notes()}
         {#if internalCount > 0}
           <span
             class="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800 dark:bg-amber-900/40 dark:text-amber-200"
@@ -100,7 +101,7 @@
       </Tabs.Trigger>
       <Tabs.Trigger value="emails" class="gap-2">
         <Mail class="h-4 w-4" />
-        Emails
+        {m.tktc_tab_emails()}
         {#if inboundCount > 0}
           <span
             class="rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-700 dark:bg-blue-900/40 dark:text-blue-200"
@@ -124,7 +125,7 @@
         <MentionTextarea
           bind:value={replyText}
           candidates={mentionCandidates}
-          placeholder="Write a public reply… type @ to mention"
+          placeholder={m.tktc_reply_placeholder()}
           class="min-h-[80px] resize-none"
           disabled={submittingReplies}
         />
@@ -160,14 +161,14 @@
             {:else}
               <Send class="h-3 w-3" />
             {/if}
-            Send reply
+            {m.tktc_send_reply()}
           </Button>
         </div>
       </form>
 
       <ul class="mt-4 space-y-3">
         {#if replies.length === 0}
-          <li class="text-sm text-[var(--text-secondary)]">No replies yet.</li>
+          <li class="text-sm text-[var(--text-secondary)]">{m.tktc_no_replies()}</li>
         {:else}
           {#each replies as c (c.id)}
             <li class="flex gap-3 rounded-md px-2 py-2">
@@ -209,12 +210,12 @@
           class="flex items-center gap-2 text-xs font-medium text-amber-900 dark:text-amber-200"
         >
           <Lock class="h-3 w-3" />
-          Visible to agents only — never shown to customers.
+          {m.tktc_internal_visibility_hint()}
         </div>
         <MentionTextarea
           bind:value={internalText}
           candidates={mentionCandidates}
-          placeholder="Coordinate with your team privately… type @ to mention"
+          placeholder={m.tktc_internal_placeholder()}
           class="min-h-[80px] resize-none border-amber-200 bg-white dark:border-amber-900/40 dark:bg-[var(--surface-default)]"
           disabled={submittingInternal}
         />
@@ -250,7 +251,7 @@
             {:else}
               <Send class="h-3 w-3" />
             {/if}
-            Post internal note
+            {m.tktc_post_internal_note()}
           </Button>
         </div>
       </form>
@@ -258,7 +259,7 @@
       <ul class="mt-4 space-y-3">
         {#if internalNotes.length === 0}
           <li class="text-sm text-[var(--text-secondary)]">
-            No internal notes yet.
+            {m.tktc_no_internal_notes()}
           </li>
         {:else}
           {#each internalNotes as c (c.id)}
@@ -277,9 +278,9 @@
                   </span>
                   <span
                     class="rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-amber-900 uppercase dark:bg-amber-800/60 dark:text-amber-100"
-                    aria-label="Internal note"
+                    aria-label={m.tktc_internal_note_label()}
                   >
-                    Internal
+                    {m.tktc_internal_badge()}
                   </span>
                   <span class="text-xs text-[var(--text-secondary)]">
                     {formatRelativeDate(c.commented_on)}
@@ -297,13 +298,12 @@
 
     <Tabs.Content value="emails" class="">
       <p class="mb-3 text-xs text-[var(--text-secondary)]">
-        Inbound emails routed to this ticket via configured mailboxes. Outbound
-        replies live on the Replies tab.
+        {m.tktc_emails_intro()}
       </p>
       <ul class="space-y-3">
         {#if inboundEmails.length === 0}
           <li class="text-sm text-[var(--text-secondary)]">
-            No inbound emails on this ticket yet.
+            {m.tktc_no_inbound_emails()}
           </li>
         {:else}
           {#each inboundEmails as msg (msg.id)}
@@ -313,10 +313,10 @@
               <div class="flex flex-wrap items-baseline gap-2">
                 <span
                   class="rounded bg-blue-200 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-blue-900 uppercase dark:bg-blue-800/60 dark:text-blue-100"
-                  aria-label="Inbound email"
+                  aria-label={m.tktc_inbound_email_label()}
                 >
                   <Mail class="mr-0.5 inline h-3 w-3" />
-                  Email
+                  {m.tktc_email_badge()}
                 </span>
                 <span class="text-sm font-medium text-[var(--text-primary)]">
                   {msg.from_address}

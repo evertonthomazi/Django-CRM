@@ -4,6 +4,7 @@
   import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
   import { getOptionStyle, getOptionLabel, getOptionBgColor } from '$lib/utils/table-helpers.js';
   import { formatCurrency } from '$lib/utils/formatting.js';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @typedef {Object} ColumnDef
@@ -209,7 +210,7 @@
       {@render emptyState()}
     {:else}
       <div class="flex flex-col items-center justify-center py-16 text-center">
-        <p class="text-muted-foreground text-sm">No items found</p>
+        <p class="text-muted-foreground text-sm">{m.uic_table_no_items()}</p>
       </div>
     {/if}
   {:else}
@@ -220,7 +221,7 @@
             <th class="w-10 px-3 py-2.5">
               <input
                 type="checkbox"
-                aria-label="Select all rows"
+                aria-label={m.uic_table_select_all()}
                 checked={data.length > 0 && selectedIds.length === data.length}
                 indeterminate={selectedIds.length > 0 && selectedIds.length < data.length}
                 onchange={(e) => {
@@ -264,7 +265,7 @@
               <td class="w-10 px-3 py-3" onclick={(e) => e.stopPropagation()}>
                 <input
                   type="checkbox"
-                  aria-label="Select row"
+                  aria-label={m.uic_table_select_row()}
                   checked={selectedIds.includes(row[rowIdKey])}
                   onchange={(e) => {
                     const id = row[rowIdKey];
@@ -307,7 +308,7 @@
                       {#if formattedValue}
                         {formattedValue}
                       {:else}
-                        <span class="text-[color:var(--text-subtle)]">{column.emptyText || 'Empty'}</span>
+                        <span class="text-[color:var(--text-subtle)]">{column.emptyText || m.uic_table_empty()}</span>
                       {/if}
                     </button>
                   {:else}
@@ -315,7 +316,7 @@
                       {#if formattedValue}
                         {formattedValue}
                       {:else}
-                        <span class="text-[color:var(--text-subtle)]">{column.emptyText || 'Empty'}</span>
+                        <span class="text-[color:var(--text-subtle)]">{column.emptyText || m.uic_table_empty()}</span>
                       {/if}
                     </span>
                   {/if}
@@ -338,7 +339,7 @@
                       {#if formattedValue}
                         {formattedValue}
                       {:else}
-                        <span class="text-[color:var(--text-subtle)]">{column.emptyText || 'Empty'}</span>
+                        <span class="text-[color:var(--text-subtle)]">{column.emptyText || m.uic_table_empty()}</span>
                       {/if}
                     </button>
                   {:else}
@@ -346,7 +347,7 @@
                       {#if formattedValue}
                         {formattedValue}
                       {:else}
-                        <span class="text-[color:var(--text-subtle)]">{column.emptyText || 'Empty'}</span>
+                        <span class="text-[color:var(--text-subtle)]">{column.emptyText || m.uic_table_empty()}</span>
                       {/if}
                     </span>
                   {/if}

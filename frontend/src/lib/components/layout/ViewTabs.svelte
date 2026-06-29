@@ -1,4 +1,6 @@
 <script>
+  import * as m from '$lib/paraglide/messages';
+
   /**
    * @type {{
    *   views: { id: string, label: string, count?: number }[],
@@ -9,7 +11,7 @@
   let { views, active = views[0]?.id, onSelect } = $props();
 </script>
 
-<div class="flex items-center gap-1 overflow-x-auto" role="tablist" aria-label="Views">
+<div class="flex items-center gap-1 overflow-x-auto" role="tablist" aria-label={m.uib_views()}>
   {#each views as v (v.id)}
     {@const isActive = v.id === active}
     <button

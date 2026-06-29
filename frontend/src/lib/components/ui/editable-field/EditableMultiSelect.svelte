@@ -4,6 +4,7 @@
   import { Badge } from '$lib/components/ui/badge/index.js';
   import { Skeleton } from '$lib/components/ui/skeleton/index.js';
   import { cn } from '$lib/utils.js';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @typedef {Object} SelectOption
@@ -33,8 +34,8 @@
   let {
     value = [],
     options = [],
-    placeholder = 'Select...',
-    emptyText = 'None selected',
+    placeholder = m.uic_multiselect_placeholder(),
+    emptyText = m.uic_multiselect_empty_selected(),
     disabled = false,
     loading = false,
     error = '',
@@ -145,7 +146,7 @@
                 {#if !disabled}
                   <button
                     type="button"
-                    aria-label="Remove {opt.name}"
+                    aria-label={m.uic_multiselect_remove({ name: opt.name })}
                     class="hover:bg-muted rounded-sm p-0.5"
                     onclick={(e) => removeOption(e, opt.id)}
                   >
@@ -179,8 +180,8 @@
             <input
               type="search"
               bind:value={query}
-              placeholder="Search…"
-              aria-label="Search options"
+              placeholder={m.uic_multiselect_search()}
+              aria-label={m.uic_multiselect_search_options()}
               class="focus:ring-primary/30 placeholder:text-muted-foreground/50 w-full rounded-md border-0 bg-transparent py-1.5 pr-2 pl-7 text-xs outline-none focus:ring-1"
             />
           </div>
@@ -212,18 +213,18 @@
                   class="text-primary hover:bg-primary/10 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium"
                 >
                   <RotateCw class="h-3 w-3" aria-hidden="true" />
-                  Retry
+                  {m.uic_multiselect_retry()}
                 </button>
               {/if}
             </div>
           </div>
         {:else if normalizedOptions.length === 0}
           <div class="text-muted-foreground px-2 py-4 text-center text-sm">
-            No options available
+            {m.uic_multiselect_no_options()}
           </div>
         {:else if filteredOptions.length === 0}
           <div class="text-muted-foreground px-2 py-4 text-center text-xs">
-            No matches for "{query}"
+            {m.uic_multiselect_no_matches({ query })}
           </div>
         {:else}
           <DropdownMenu.CheckboxGroup value={value}>

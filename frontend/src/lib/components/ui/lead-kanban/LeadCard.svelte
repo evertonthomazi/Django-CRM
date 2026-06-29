@@ -1,5 +1,6 @@
 <script>
   import { Building2, AlertCircle } from '@lucide/svelte';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @typedef {Object} Lead
@@ -33,7 +34,7 @@
   };
 
   // Computed values
-  const title = $derived(item.title || item.full_name || item.fullName || 'Untitled Lead');
+  const title = $derived(item.title || item.full_name || item.fullName || m.uib_lead_untitled());
   const company = $derived(item.company_name || item.company || '');
   const amount = $derived(item.opportunity_amount || item.opportunityAmount);
   const currency = $derived(item.currency || 'AED');
@@ -67,7 +68,7 @@
 
   /** @param {any} assignee */
   function getAssigneeName(assignee) {
-    return assignee?.user_details?.email || assignee?.email || 'Unknown';
+    return assignee?.user_details?.email || assignee?.email || m.uib_unknown();
   }
 
   function getAvatarColor(email) {
@@ -107,7 +108,7 @@
 >
   <!-- Rating label strip -->
   {#if labelBg}
-    <div class="mb-1.5 inline-flex h-1.5 w-10 rounded-sm {labelBg}" title="{rating} lead"></div>
+    <div class="mb-1.5 inline-flex h-1.5 w-10 rounded-sm {labelBg}" title={m.uib_rating_lead({ rating })}></div>
   {/if}
 
   <!-- Title -->
@@ -137,10 +138,10 @@
         {#if isOverdue}
           <span
             class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium text-rose-700 dark:text-rose-300"
-            title="Follow-up overdue"
+            title={m.uib_followup_overdue()}
           >
             <AlertCircle class="h-3 w-3" />
-            Overdue
+            {m.uib_overdue()}
           </span>
         {/if}
       </div>

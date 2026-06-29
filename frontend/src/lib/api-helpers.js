@@ -5,9 +5,22 @@
  * Used by SvelteKit server files during migration from Prisma to API.
  */
 
+import { browser } from '$app/environment';
 import { env } from '$env/dynamic/public';
 
-const API_BASE_URL = `${env.PUBLIC_DJANGO_API_URL}/api`;
+// Server-side calls (SSR / form actions) run inside the frontend container,
+// where "localhost" is the container itself — they must reach the backend via
+// the internal Docker service host. The browser keeps using the public URL.
+// `$env/dynamic/private` can't be imported here (this module may be bundled for
+// the browser), so read process.env directly behind the `browser` guard.
+function resolveApiBase() {
+  if (!browser && typeof process !== 'undefined' && process.env.INTERNAL_DJANGO_API_URL) {
+    return process.env.INTERNAL_DJANGO_API_URL;
+  }
+  return env.PUBLIC_DJANGO_API_URL || 'http://localhost:8000';
+}
+
+const API_BASE_URL = `${resolveApiBase()}/api`;
 
 /**
  * @typedef {import('@sveltejs/kit').Cookies} Cookies

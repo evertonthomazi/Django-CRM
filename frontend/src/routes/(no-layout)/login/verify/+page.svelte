@@ -1,12 +1,13 @@
 <script>
   import '../../../../app.css';
   import imgLogo from '$lib/assets/images/logo.png';
+  import * as m from '$lib/paraglide/messages';
 
   let { data } = $props();
 </script>
 
 <svelte:head>
-  <title>Verify Sign-in | BottleCRM</title>
+  <title>{m.pub_verify_title()} | BottleCRM</title>
   <meta name="referrer" content="no-referrer" />
 </svelte:head>
 
@@ -19,11 +20,11 @@
 
     <div class="verify-card">
       {#if data.error}
-        <h1 class="verify-title">Link expired or invalid</h1>
+        <h1 class="verify-title">{m.pub_verify_expired_title()}</h1>
         <p class="verify-message">{data.error}</p>
-        <a href="/login" class="back-link">Back to login</a>
+        <a href="/login" class="back-link">{m.pub_verify_back_to_login()}</a>
       {:else}
-        <h1 class="verify-title">Signing you in...</h1>
+        <h1 class="verify-title">{m.pub_verify_signing_in()}</h1>
         <div class="spinner-large"></div>
       {/if}
     </div>

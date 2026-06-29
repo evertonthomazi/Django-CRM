@@ -1,5 +1,6 @@
 <script>
   import { Search, X } from '@lucide/svelte';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @type {{
@@ -12,7 +13,7 @@
    */
   let {
     value = $bindable(''),
-    placeholder = 'Search...',
+    placeholder = m.uib_search_placeholder(),
     class: className,
     onchange,
     ...restProps
@@ -89,7 +90,7 @@
       type="button"
       onclick={handleClear}
       class="absolute right-1.5 flex size-4 items-center justify-center rounded-sm text-[color:var(--text-subtle)] hover:bg-[color:var(--bg-hover)] hover:text-[color:var(--text-muted)]"
-      aria-label="Clear search"
+      aria-label={m.uib_clear_search()}
     >
       <X class="size-3" />
     </button>

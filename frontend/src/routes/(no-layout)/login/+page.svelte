@@ -5,6 +5,8 @@
   import imgGoogle from '$lib/assets/images/google.svg';
   import imgLogo from '$lib/assets/images/logo.png';
   import { ArrowRight } from '@lucide/svelte';
+  import * as m from '$lib/paraglide/messages';
+  import { setLocale, getLocale } from '$lib/paraglide/runtime';
 
   let { data = {} } = $props();
 
@@ -13,6 +15,11 @@
   let magicLinkSent = $state(false);
   let isSendingLink = $state(false);
   let magicLinkError = $state('');
+
+  let pwEmail = $state('');
+  let pwPassword = $state('');
+  let isLoggingIn = $state(false);
+  let passwordError = $state('');
 
   function handleGoogleLogin() {
     isLoading = true;
@@ -26,16 +33,32 @@
       if (result?.type === 'success') {
         magicLinkSent = true;
       } else if (result?.type === 'failure') {
-        magicLinkError = result.data?.error || 'Something went wrong. Please try again.';
+        magicLinkError = result.data?.error || m.login_generic_error();
       } else if (!result) {
-        magicLinkError = 'Something went wrong. Please try again.';
+        magicLinkError = m.login_generic_error();
+      }
+    };
+  }
+
+  function handlePasswordLogin() {
+    isLoggingIn = true;
+    passwordError = '';
+    return async ({ result, update }) => {
+      isLoggingIn = false;
+      if (result?.type === 'redirect') {
+        // Successful login — follow the redirect to /org
+        await update();
+      } else if (result?.type === 'failure') {
+        passwordError = result.data?.error || m.login_invalid_credentials();
+      } else {
+        passwordError = m.login_invalid_credentials();
       }
     };
   }
 </script>
 
 <svelte:head>
-  <title>Sign in | BottleCRM</title>
+  <title>{m.login_page_title()}</title>
   <meta
     name="description"
     content="Sign in or sign up for BottleCRM to manage your contacts, deals, and grow your business."
@@ -53,7 +76,23 @@
 
     <!-- Login Card -->
     <div class="login-card">
-      <h1 class="login-title">Sign in to your account</h1>
+      <!-- Language switcher -->
+      <div class="lang-switch" role="group" aria-label={m.lang_switch_label()}>
+        <button
+          type="button"
+          class="lang-btn"
+          class:active={getLocale() === 'en'}
+          onclick={() => setLocale('en')}
+        >{m.lang_english()}</button>
+        <button
+          type="button"
+          class="lang-btn"
+          class:active={getLocale() === 'pt-br'}
+          onclick={() => setLocale('pt-br')}
+        >{m.lang_portuguese()}</button>
+      </div>
+
+      <h1 class="login-title">{m.login_title()}</h1>
 
       <!-- Google Sign In -->
       <a
@@ -64,30 +103,30 @@
       >
         {#if isLoading}
           <span class="spinner"></span>
-          <span>Redirecting...</span>
+          <span>{m.login_redirecting()}</span>
         {:else}
           <img src={imgGoogle} alt="" class="google-icon" />
-          <span>Continue with Google</span>
+          <span>{m.login_continue_google()}</span>
         {/if}
       </a>
 
       <!-- Divider -->
       <div class="divider">
-        <span>or</span>
+        <span>{m.login_or()}</span>
       </div>
 
       <!-- Magic Link -->
       {#if magicLinkSent}
         <div class="magic-link-success">
-          <p>Check your email for a sign-in link.</p>
-          <p class="magic-link-hint">The link expires in 10 minutes.</p>
+          <p>{m.login_check_email()}</p>
+          <p class="magic-link-hint">{m.login_link_expires()}</p>
         </div>
       {:else}
-        <form method="POST" use:enhance={handleMagicLink} class="magic-link-form">
+        <form method="POST" action="?/magic" use:enhance={handleMagicLink} class="magic-link-form">
           <input
             type="email"
             name="email"
-            placeholder="Enter your email address"
+            placeholder={m.login_email_placeholder()}
             class="email-input"
             required
             bind:value={email}
@@ -96,9 +135,9 @@
           <button type="submit" class="magic-link-btn" disabled={isSendingLink}>
             {#if isSendingLink}
               <span class="spinner"></span>
-              <span>Sending...</span>
+              <span>{m.login_sending()}</span>
             {:else}
-              <span>Continue with email</span>
+              <span>{m.login_continue_email()}</span>
               <ArrowRight size={16} />
             {/if}
           </button>
@@ -107,18 +146,59 @@
           <p class="magic-link-error">{magicLinkError}</p>
         {/if}
       {/if}
+
+      <!-- Divider -->
+      <div class="divider">
+        <span>or</span>
+      </div>
+
+      <!-- Email + Password -->
+      <form method="POST" action="?/password" use:enhance={handlePasswordLogin} class="magic-link-form">
+        <input
+          type="email"
+          name="email"
+          placeholder={m.login_email_label()}
+          class="email-input"
+          autocomplete="username"
+          required
+          bind:value={pwEmail}
+          disabled={isLoggingIn}
+        />
+        <input
+          type="password"
+          name="password"
+          placeholder={m.login_password_label()}
+          class="email-input"
+          autocomplete="current-password"
+          required
+          bind:value={pwPassword}
+          disabled={isLoggingIn}
+        />
+        <button type="submit" class="magic-link-btn" disabled={isLoggingIn}>
+          {#if isLoggingIn}
+            <span class="spinner"></span>
+            <span>{m.login_signing_in()}</span>
+          {:else}
+            <span>{m.login_signin_password()}</span>
+            <ArrowRight size={16} />
+          {/if}
+        </button>
+      </form>
+      {#if passwordError}
+        <p class="magic-link-error">{passwordError}</p>
+      {/if}
     </div>
 
     <!-- Help Links -->
     <div class="help-section">
-      <p class="help-text">New here? Just enter your email above to get started.</p>
+      <p class="help-text">{m.login_help_new()}</p>
     </div>
 
     <!-- Footer -->
     <footer class="login-footer">
-      <a href="https://bottlecrm.io/privacy-policy">Privacy Policy</a>
+      <a href="https://bottlecrm.io/privacy-policy">{m.login_privacy()}</a>
       <span class="dot"></span>
-      <a href="https://bottlecrm.io/terms">Terms of Service</a>
+      <a href="https://bottlecrm.io/terms">{m.login_terms()}</a>
       <span class="dot"></span>
       <a href="https://github.com/MicroPyramid/Django-CRM" target="_blank" rel="noopener">GitHub</a>
     </footer>
@@ -175,6 +255,37 @@
     box-shadow:
       0 1px 3px rgba(0, 0, 0, 0.08),
       0 4px 12px rgba(0, 0, 0, 0.05);
+  }
+
+  /* Language switcher */
+  .lang-switch {
+    display: flex;
+    justify-content: center;
+    gap: 0.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .lang-btn {
+    background: transparent;
+    border: 1px solid #cbd6e2;
+    border-radius: 6px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8125rem;
+    color: #516f90;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .lang-btn:hover {
+    border-color: #ff7a59;
+    color: #33475b;
+  }
+
+  .lang-btn.active {
+    background: #ff7a59;
+    border-color: #ff7a59;
+    color: #fff;
+    font-weight: 600;
   }
 
   .login-title {

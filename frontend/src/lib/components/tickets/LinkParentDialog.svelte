@@ -4,6 +4,7 @@
   import { Loader2, Link as LinkIcon } from '@lucide/svelte';
   import { Button } from '$lib/components/ui/button/index.js';
   import * as Dialog from '$lib/components/ui/dialog/index.js';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * Tier 3 parent/child: typeahead picker for assigning a parent ticket.
@@ -113,7 +114,7 @@
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        toast.error(body?.error || 'Link failed');
+        toast.error(body?.error || m.tktc_link_failed());
         return;
       }
       onLinked?.({ id: selected.id, name: selected.name });
@@ -133,23 +134,22 @@
     <Dialog.Header>
       <Dialog.Title class="flex items-center gap-2">
         <LinkIcon class="h-4 w-4" />
-        Link this ticket under a parent
+        {m.tktc_link_parent_title()}
       </Dialog.Title>
       <Dialog.Description>
-        Pick the umbrella problem ticket. Tree depth is limited to three levels;
-        descendants of the current ticket are not selectable.
+        {m.tktc_link_parent_desc()}
       </Dialog.Description>
     </Dialog.Header>
 
     <div class="space-y-3">
       <div class="space-y-1">
         <label for="parent-search" class="text-sm font-medium">
-          Search candidate parents
+          {m.tktc_search_candidate_parents()}
         </label>
         <input
           id="parent-search"
           type="text"
-          placeholder="Type a ticket name…"
+          placeholder={m.tktc_merge_search_placeholder()}
           class="w-full rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] px-3 py-2 text-sm"
           bind:value={query}
           autocomplete="off"
@@ -158,10 +158,10 @@
 
       {#if searching}
         <div class="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-          <Loader2 class="h-3.5 w-3.5 animate-spin" /> Searching…
+          <Loader2 class="h-3.5 w-3.5 animate-spin" /> {m.tktc_searching()}
         </div>
       {:else if candidates.length === 0 && query.length >= 2}
-        <p class="text-xs text-[var(--text-secondary)]">No matches.</p>
+        <p class="text-xs text-[var(--text-secondary)]">{m.tktc_no_matches()}</p>
       {:else if candidates.length > 0}
         <ul class="max-h-64 overflow-y-auto rounded border border-[var(--border-default)]">
           {#each candidates as c (c.id)}
@@ -189,7 +189,7 @@
         onclick={() => (open = false)}
         disabled={submitting}
       >
-        Cancel
+        {m.tktc_cancel()}
       </Button>
       <Button
         type="button"
@@ -197,7 +197,7 @@
         onclick={submit}
       >
         {#if submitting}<Loader2 class="mr-1 h-3.5 w-3.5 animate-spin" />{/if}
-        Link parent
+        {m.tktc_link_parent()}
       </Button>
     </Dialog.Footer>
   </Dialog.Content>

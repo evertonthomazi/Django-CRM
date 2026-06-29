@@ -59,6 +59,7 @@
   import { orgSettings } from '$lib/stores/org.js';
   import { ViewToggle } from '$lib/components/ui/view-toggle';
   import { LeadKanban } from '$lib/components/ui/lead-kanban';
+  import * as m from '$lib/paraglide/messages';
 
   // Column visibility configuration
   const STORAGE_KEY = 'leads-column-config';
@@ -72,16 +73,16 @@
   const columns = [
     {
       key: 'title',
-      label: 'Title',
+      label: m.leads_col_title(),
       type: 'text',
       width: 'w-[200px]',
       canHide: false,
       editable: false,
-      emptyText: 'Untitled'
+      emptyText: m.leads_untitled()
     },
     {
       key: 'name',
-      label: 'Name',
+      label: m.leads_col_name(),
       type: 'text',
       width: 'w-[180px]',
       editable: false,
@@ -91,7 +92,7 @@
     },
     {
       key: 'company',
-      label: 'Company',
+      label: m.leads_col_company(),
       type: 'relation',
       width: 'w-40',
       relationIcon: 'building',
@@ -100,7 +101,7 @@
     },
     {
       key: 'email',
-      label: 'Email',
+      label: m.leads_col_email(),
       type: 'email',
       width: 'w-52',
       editable: false,
@@ -108,21 +109,21 @@
     },
     {
       key: 'status',
-      label: 'Status',
+      label: m.leads_col_status(),
       type: 'select',
       width: 'w-36',
       options: leadStatusOptions
     },
     {
       key: 'rating',
-      label: 'Rating',
+      label: m.leads_col_rating(),
       type: 'select',
       width: 'w-28',
       options: leadRatingOptions
     },
     {
       key: 'createdAt',
-      label: 'Created',
+      label: m.leads_col_created(),
       type: 'date',
       width: 'w-36',
       editable: false
@@ -130,7 +131,7 @@
     // Hidden by default
     {
       key: 'phone',
-      label: 'Phone',
+      label: m.leads_col_phone(),
       type: 'text',
       width: 'w-36',
       canHide: true,
@@ -139,7 +140,7 @@
     },
     {
       key: 'jobTitle',
-      label: 'Job Title',
+      label: m.leads_col_job_title(),
       type: 'text',
       width: 'w-36',
       canHide: true,
@@ -148,14 +149,14 @@
     },
     {
       key: 'leadSource',
-      label: 'Source',
+      label: m.leads_col_source(),
       type: 'select',
       width: 'w-28',
       canHide: true
     },
     {
       key: 'industry',
-      label: 'Industry',
+      label: m.leads_col_industry(),
       type: 'select',
       width: 'w-32',
       canHide: true,
@@ -166,7 +167,7 @@
     },
     {
       key: 'owner',
-      label: 'Assigned',
+      label: m.leads_col_assigned(),
       type: 'relation',
       width: 'w-36',
       canHide: true,
@@ -192,43 +193,43 @@
   const sourceOptions = [
     {
       value: 'call',
-      label: 'Call',
+      label: m.leads_source_call(),
       color:
         'bg-[var(--activity-call)]/10 text-[var(--activity-call)] dark:bg-[var(--activity-call)]/15'
     },
     {
       value: 'email',
-      label: 'Email',
+      label: m.leads_source_email(),
       color:
         'bg-[var(--activity-email)]/10 text-[var(--activity-email)] dark:bg-[var(--activity-email)]/15'
     },
     {
       value: 'existing customer',
-      label: 'Existing Customer',
+      label: m.leads_source_existing_customer(),
       color:
         'bg-[var(--color-success-light)] text-[var(--color-success-default)] dark:bg-[var(--color-success-default)]/15'
     },
     {
       value: 'partner',
-      label: 'Partner',
+      label: m.leads_source_partner(),
       color:
         'bg-[var(--color-primary-light)] text-[var(--color-primary-default)] dark:bg-[var(--color-primary-default)]/15'
     },
     {
       value: 'public relations',
-      label: 'Public Relations',
+      label: m.leads_source_public_relations(),
       color:
         'bg-[var(--activity-meeting)]/10 text-[var(--activity-meeting)] dark:bg-[var(--activity-meeting)]/15'
     },
     {
       value: 'campaign',
-      label: 'Campaign',
+      label: m.leads_source_campaign(),
       color:
         'bg-[var(--stage-qualified)]/10 text-[var(--stage-qualified)] dark:bg-[var(--stage-qualified)]/15'
     },
     {
       value: 'other',
-      label: 'Other',
+      label: m.leads_source_other(),
       color:
         'bg-[var(--surface-sunken)] text-[var(--text-secondary)] dark:bg-[var(--surface-sunken)]'
     }
@@ -276,78 +277,78 @@
     // Contact Information
     {
       key: 'salutation',
-      label: 'Salutation',
+      label: m.leads_field_salutation(),
       type: 'select',
       icon: User,
       options: salutationOptions
     },
     {
       key: 'firstName',
-      label: 'First Name',
+      label: m.leads_field_first_name(),
       type: 'text',
       icon: User,
-      placeholder: 'First name',
+      placeholder: m.leads_ph_first_name(),
       essential: true
     },
     {
       key: 'lastName',
-      label: 'Last Name',
+      label: m.leads_field_last_name(),
       type: 'text',
       icon: User,
-      placeholder: 'Last name',
+      placeholder: m.leads_ph_last_name(),
       essential: true
     },
     {
       key: 'email',
-      label: 'Email',
+      label: m.leads_field_email(),
       type: 'email',
       icon: Mail,
-      placeholder: 'Add email',
+      placeholder: m.leads_ph_email(),
       essential: true
     },
     {
       key: 'phone',
-      label: 'Phone',
+      label: m.leads_field_phone(),
       type: 'text',
       icon: Phone,
-      placeholder: 'Add phone',
+      placeholder: m.leads_ph_phone(),
       essential: true
     },
     {
       key: 'jobTitle',
-      label: 'Job Title',
+      label: m.leads_field_job_title(),
       type: 'text',
       icon: Briefcase,
-      placeholder: 'Add job title'
+      placeholder: m.leads_ph_job_title()
     },
     {
       key: 'company',
-      label: 'Company',
+      label: m.leads_field_company(),
       type: 'text',
       icon: Building2,
       getValue: (/** @type {any} */ row) =>
         typeof row.company === 'object' ? row.company?.name : row.company,
-      placeholder: 'Add company',
+      placeholder: m.leads_ph_company(),
       essential: true
     },
     {
       key: 'website',
-      label: 'Website',
+      label: m.leads_field_website(),
       type: 'text',
       icon: Globe,
-      placeholder: 'Add website'
+      placeholder: m.leads_ph_website()
     },
     {
       key: 'linkedinUrl',
-      label: 'LinkedIn',
+      label: m.leads_field_linkedin(),
       type: 'text',
       icon: Linkedin,
-      placeholder: 'Add LinkedIn URL'
+      placeholder: m.leads_ph_linkedin()
     },
     // Lead Details
     {
       key: 'status',
-      label: 'Status',
+      label: m.leads_field_status(),
       type: 'select',
       icon: Briefcase,
       options: leadStatusOptions,
@@ -355,7 +356,7 @@
     },
     {
       key: 'rating',
-      label: 'Rating',
+      label: m.leads_field_rating(),
       type: 'select',
       icon: Star,
       options: leadRatingOptions
@@ -363,7 +364,7 @@
     // Metadata
     {
       key: 'createdAt',
-      label: 'Created',
+      label: m.leads_field_created(),
       type: 'date',
       icon: Calendar,
       editable: false,
@@ -371,14 +372,14 @@
     },
     {
       key: 'leadSource',
-      label: 'Source',
+      label: m.leads_field_source(),
       type: 'select',
       icon: Target,
       options: sourceOptions
     },
     {
       key: 'industry',
-      label: 'Industry',
+      label: m.leads_field_industry(),
       type: 'select',
       icon: Building2,
       options: INDUSTRIES.map((i) => ({
@@ -389,7 +390,7 @@
     // Deal Information
     {
       key: 'opportunityAmount',
-      label: 'Deal Value',
+      label: m.leads_field_deal_value(),
       type: 'number',
       icon: DollarSign,
       placeholder: '0',
@@ -397,76 +398,76 @@
     },
     {
       key: 'currency',
-      label: 'Currency',
+      label: m.leads_field_currency(),
       type: 'select',
       icon: Banknote,
       options: currencyOptions,
-      placeholder: 'Select currency',
+      placeholder: m.leads_ph_currency(),
       essential: true
     },
     {
       key: 'probability',
-      label: 'Probability',
+      label: m.leads_field_probability(),
       type: 'number',
       icon: Percent,
       placeholder: '0-100'
     },
     {
       key: 'closeDate',
-      label: 'Close Date',
+      label: m.leads_field_close_date(),
       type: 'date',
       icon: Calendar,
-      placeholder: 'Set date',
+      placeholder: m.leads_ph_set_date(),
       hideOnCreate: true
     },
     // Activity
     {
       key: 'lastContacted',
-      label: 'Last Contact',
+      label: m.leads_field_last_contact(),
       type: 'date',
       icon: Calendar,
-      placeholder: 'Set date',
+      placeholder: m.leads_ph_set_date(),
       hideOnCreate: true
     },
     {
       key: 'nextFollowUp',
-      label: 'Follow-up',
+      label: m.leads_field_follow_up(),
       type: 'date',
       icon: Calendar,
-      placeholder: 'Set date'
+      placeholder: m.leads_ph_set_date()
     },
     // Address
     {
       key: 'addressLine',
-      label: 'Address',
+      label: m.leads_field_address(),
       type: 'text',
       icon: MapPin,
-      placeholder: 'Street address'
+      placeholder: m.leads_ph_street_address()
     },
     {
       key: 'city',
-      label: 'City',
+      label: m.leads_field_city(),
       type: 'text',
       icon: MapPin,
-      placeholder: 'City'
+      placeholder: m.leads_ph_city()
     },
     {
       key: 'state',
-      label: 'State',
+      label: m.leads_field_state(),
       type: 'text',
       icon: MapPin,
-      placeholder: 'State/Province'
+      placeholder: m.leads_ph_state()
     },
     {
       key: 'postcode',
-      label: 'Postal Code',
+      label: m.leads_field_postal_code(),
       type: 'text',
       icon: MapPin,
-      placeholder: 'Postal code'
+      placeholder: m.leads_ph_postal_code()
     },
     {
       key: 'country',
-      label: 'Country',
+      label: m.leads_field_country(),
       type: 'select',
       icon: Globe,
       options: COUNTRIES.map((c) => ({
@@ -478,36 +479,36 @@
     // Notes
     {
       key: 'description',
-      label: 'Notes',
+      label: m.leads_field_notes(),
       type: 'textarea',
       icon: FileText,
-      placeholder: 'Add notes...'
+      placeholder: m.leads_ph_notes()
     },
     // Assignment (multi-select fields - options populated dynamically)
     {
       key: 'assignedTo',
-      label: 'Assigned To',
+      label: m.leads_field_assigned_to(),
       type: 'multiselect',
       icon: Users,
       options: []
     },
     {
       key: 'teams',
-      label: 'Teams',
+      label: m.leads_field_teams(),
       type: 'multiselect',
       icon: Users,
       options: []
     },
     {
       key: 'contacts',
-      label: 'Contacts',
+      label: m.leads_field_contacts(),
       type: 'multiselect',
       icon: UserPlus,
       options: []
     },
     {
       key: 'tags',
-      label: 'Tags',
+      label: m.leads_field_tags(),
       type: 'multiselect',
       icon: Tag,
       options: []
@@ -622,7 +623,7 @@
       formOptionsLoaded = true;
     } catch (err) {
       console.error('Failed to load form options:', err);
-      formOptionsError = 'Couldn’t load options';
+      formOptionsError = m.leads_options_load_error();
     } finally {
       formOptionsLoading = false;
     }
@@ -876,7 +877,7 @@
         }
       } catch (err) {
         console.error('Failed to fetch lead details:', err);
-        toast.error('Failed to load lead details');
+        toast.error(m.leads_toast_load_details_error());
         // Fall back to what we have (minimal kanban data transformed) and
         // surface a banner so the user knows fields below are incomplete
         drawerData = {
@@ -889,7 +890,7 @@
           currency: lead.currency,
           status: lead.status ? lead.status.toUpperCase().replace(/ /g, '_') : 'ASSIGNED'
         };
-        drawerLoadError = 'Couldn’t load full details. Showing limited data.';
+        drawerLoadError = m.leads_drawer_load_error();
         drawerLoadErrorLead = lead;
       } finally {
         drawerLoading = false;
@@ -1086,7 +1087,7 @@
    */
   async function handleCreateLead() {
     if (!createFormData.title?.trim()) {
-      toast.error('Lead title is required');
+      toast.error(m.leads_toast_title_required());
       return;
     }
 
@@ -1374,7 +1375,7 @@
    */
   async function handleDelete() {
     if (!drawerData) return;
-    if (!confirm(`Are you sure you want to delete ${getFullName(drawerData)}?`)) return;
+    if (!confirm(m.leads_confirm_delete({ name: getFullName(drawerData) }))) return;
 
     formState.leadId = drawerData.id;
     await tick();
@@ -1397,7 +1398,7 @@
    * @param {any} lead
    */
   async function handleRowDelete(lead) {
-    if (!confirm(`Are you sure you want to delete ${getFullName(lead)}?`)) return;
+    if (!confirm(m.leads_confirm_delete({ name: getFullName(lead) }))) return;
 
     formState.leadId = lead.id;
     await tick();
@@ -1480,9 +1481,9 @@
           }
           await invalidateAll();
         } else if (result.type === 'failure') {
-          toast.error(result.data?.error || 'Operation failed');
+          toast.error(result.data?.error || m.leads_toast_operation_failed());
         } else if (result.type === 'error') {
-          toast.error('An unexpected error occurred');
+          toast.error(m.leads_toast_unexpected_error());
         }
       };
     };
@@ -1490,7 +1491,7 @@
 </script>
 
 <svelte:head>
-  <title>Leads - BottleCRM</title>
+  <title>{m.leads_page_title()}</title>
 </svelte:head>
 
 <div
@@ -1499,10 +1500,11 @@
   class:overflow-hidden={viewMode === 'kanban'}
 >
   <PageHeader
-    title="Leads"
-    subtitle="{viewMode === 'kanban'
-      ? totalLeadCount
-      : filteredLeads.length} of {totalLeadCount} leads"
+    title={m.leads_header_title()}
+    subtitle={m.leads_count_summary({
+      shown: viewMode === 'kanban' ? totalLeadCount : filteredLeads.length,
+      total: totalLeadCount
+    })}
   >
     {#snippet actions()}
       <div class="flex items-center gap-2">
@@ -1521,7 +1523,7 @@
               ? 'bg-[var(--text-primary)] text-[var(--surface-default)]'
               : 'bg-[var(--surface-sunken)] text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'}"
           >
-            All
+            {m.leads_chip_all()}
             <span
               class="rounded-full px-1.5 py-0.5 text-xs {statusChipFilter === 'ALL'
                 ? 'bg-[var(--text-secondary)] text-[var(--surface-default)]'
@@ -1538,7 +1540,7 @@
               ? 'bg-[var(--color-primary-default)] text-white'
               : 'bg-[var(--surface-sunken)] text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'}"
           >
-            Open
+            {m.leads_chip_open()}
             <span
               class="rounded-full px-1.5 py-0.5 text-xs {statusChipFilter === 'open'
                 ? 'bg-[var(--color-primary-hover)] text-white/90'
@@ -1555,7 +1557,7 @@
               ? 'bg-[var(--stage-lost)] text-white'
               : 'bg-[var(--surface-sunken)] text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'}"
           >
-            Lost
+            {m.leads_chip_lost()}
             <span
               class="rounded-full px-1.5 py-0.5 text-xs {statusChipFilter === 'lost'
                 ? 'bg-[var(--stage-lost)]/80 text-white/90'
@@ -1575,7 +1577,7 @@
               {#snippet child({ props })}
                 <Button {...props} variant="outline" size="sm" class="gap-2">
                   <Eye class="h-4 w-4" />
-                  Columns
+                  {m.leads_columns_button()}
                   {#if visibleColumns.length < columns.length}
                     <span
                       class="rounded-full bg-[var(--color-primary-light)] px-1.5 py-0.5 text-xs font-medium text-[var(--color-primary-default)] dark:bg-[var(--color-primary-default)]/15"
@@ -1587,7 +1589,7 @@
               {/snippet}
             </DropdownMenu.Trigger>
             <DropdownMenu.Content align="end" class="w-48">
-              <DropdownMenu.Label>Toggle columns</DropdownMenu.Label>
+              <DropdownMenu.Label>{m.leads_toggle_columns()}</DropdownMenu.Label>
               <DropdownMenu.Separator />
               {#each columns as column (column.key)}
                 <DropdownMenu.CheckboxItem
@@ -1605,12 +1607,12 @@
 
         <Button onclick={openCreate}>
           <Plus class="mr-2 h-4 w-4" />
-          New Lead
+          {m.leads_new_lead()}
         </Button>
       </div>
     {/snippet}
     {#snippet tabs()}
-      <ViewTabs views={[{ id: 'all', label: 'All', count: totalLeadCount }]} active="all" />
+      <ViewTabs views={[{ id: 'all', label: m.leads_tab_all(), count: totalLeadCount }]} active="all" />
     {/snippet}
   </PageHeader>
 
@@ -1618,27 +1620,27 @@
     <FilterStrip>
       <SearchInput
         value={filters.search}
-        placeholder="Search leads..."
+        placeholder={m.leads_search_placeholder()}
         showLabel={false}
         onchange={(value) => updateFilters({ ...filters, search: value })}
         class="w-64"
       />
       <SelectFilter
-        label="Source"
+        label={m.leads_filter_source()}
         options={filterOptions.sources}
         value={filters.source || 'ALL'}
         onchange={(value) => updateFilters({ ...filters, source: value })}
         class="w-40"
       />
       <SelectFilter
-        label="Rating"
+        label={m.leads_filter_rating()}
         options={filterOptions.ratings}
         value={filters.rating || 'ALL'}
         onchange={(value) => updateFilters({ ...filters, rating: value })}
         class="w-32"
       />
       <DateRangeFilter
-        label="Created"
+        label={m.leads_filter_created()}
         startDate={filters.created_at_gte}
         endDate={filters.created_at_lte}
         onchange={(start, end) =>
@@ -1651,10 +1653,10 @@
         onchange={(ids) => updateFilters({ ...filters, tags: ids })}
       />
       {#if activeFiltersCount > 0}
-        <FilterPill label="Clear all" dashed onclick={clearFilters} />
+        <FilterPill label={m.leads_clear_all()} dashed onclick={clearFilters} />
       {/if}
       {#snippet meta()}
-        <span>{filteredLeads.length} of {pagination.total} leads</span>
+        <span>{m.leads_count_summary({ shown: filteredLeads.length, total: pagination.total })}</span>
       {/snippet}
     </FilterStrip>
 
@@ -1678,8 +1680,8 @@
           >
             <User class="size-8 text-[var(--text-tertiary)]" />
           </div>
-          <h3 class="text-lg font-medium text-[var(--text-primary)]">No leads found</h3>
-          <p class="mt-1 text-sm text-[var(--text-secondary)]">Create a new lead to get started</p>
+          <h3 class="text-lg font-medium text-[var(--text-primary)]">{m.leads_no_leads_found()}</h3>
+          <p class="mt-1 text-sm text-[var(--text-secondary)]">{m.leads_empty_helper()}</p>
         </div>
       {:else}
         <!-- Desktop Table using CrmTable -->
@@ -1699,7 +1701,7 @@
                 >
                   <User class="size-6 text-[var(--text-tertiary)]" />
                 </div>
-                <h3 class="text-lg font-medium text-[var(--text-primary)]">No leads found</h3>
+                <h3 class="text-lg font-medium text-[var(--text-primary)]">{m.leads_no_leads_found()}</h3>
               </div>
             {/snippet}
           </CrmTable>
@@ -1760,7 +1762,7 @@
             class="flex w-full items-center gap-2 px-4 py-3 text-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-raised)] hover:text-[var(--text-primary)]"
           >
             <Plus class="h-4 w-4" />
-            New
+            {m.leads_new()}
           </button>
         </div>
       {/if}
@@ -1784,8 +1786,8 @@
   data={currentDrawerData}
   columns={drawerColumnsWithOptions}
   titleKey="title"
-  titlePlaceholder={drawerMode === 'create' ? 'Lead Title' : 'Untitled Lead'}
-  headerLabel={drawerMode === 'create' ? 'New Lead' : 'Lead'}
+  titlePlaceholder={drawerMode === 'create' ? m.leads_drawer_title_placeholder() : m.leads_drawer_untitled()}
+  headerLabel={drawerMode === 'create' ? m.leads_new_lead() : m.leads_header_label()}
   mode={drawerMode}
   loading={drawerLoading}
   fullPageHref={drawerMode !== 'create' && drawerData?.id ? `/leads/${drawerData.id}` : ''}
@@ -1809,7 +1811,7 @@
               class="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold underline-offset-2 hover:underline"
             >
               <RotateCw class="size-3" aria-hidden="true" />
-              Retry
+              {m.leads_retry()}
             </button>
           {/if}
         </div>
@@ -1838,13 +1840,13 @@
         {#if drawerData.createdAt}
           <span aria-hidden="true">·</span>
           <span title={new Date(drawerData.createdAt).toLocaleString()}>
-            Created {formatDate(drawerData.createdAt)}
+            {m.leads_meta_created({ date: formatDate(drawerData.createdAt) })}
           </span>
         {/if}
         {#if drawerData.updatedAt && drawerData.updatedAt !== drawerData.createdAt}
           <span aria-hidden="true">·</span>
           <span title={new Date(drawerData.updatedAt).toLocaleString()}>
-            Updated {formatRelativeDate(drawerData.updatedAt)}
+            {m.leads_meta_updated({ date: formatRelativeDate(drawerData.updatedAt) })}
           </span>
         {/if}
       </div>
@@ -1865,29 +1867,29 @@
 
   {#snippet footerActions()}
     {#if drawerMode === 'create'}
-      <Button variant="outline" onclick={closeDrawer}>Cancel</Button>
+      <Button variant="outline" onclick={closeDrawer}>{m.leads_cancel()}</Button>
       <Button onclick={handleCreateLead} disabled={isSaving}>
         {#if isSaving}
           <Loader2 class="mr-2 h-4 w-4 animate-spin" />
-          Creating...
+          {m.leads_creating()}
         {:else}
-          Create Lead
+          {m.leads_create_lead()}
         {/if}
       </Button>
     {:else}
-      <Button variant="outline" onclick={closeDrawer} disabled={isSaving}>Cancel</Button>
+      <Button variant="outline" onclick={closeDrawer} disabled={isSaving}>{m.leads_cancel()}</Button>
       {#if drawerData?.status !== 'converted'}
         <Button variant="outline" onclick={handleDrawerConvert} disabled={isSaving}>
           <ArrowRightCircle class="mr-2 h-4 w-4" />
-          Convert
+          {m.leads_convert()}
         </Button>
       {/if}
       <Button onclick={handleDrawerUpdate} disabled={isSaving}>
         {#if isSaving}
           <Loader2 class="mr-2 h-4 w-4 animate-spin" />
-          Saving...
+          {m.leads_saving()}
         {:else}
-          Save
+          {m.leads_save()}
         {/if}
       </Button>
     {/if}
@@ -1899,7 +1901,7 @@
   method="POST"
   action="?/create"
   bind:this={createForm}
-  use:enhance={createEnhanceHandler('Lead created successfully')}
+  use:enhance={createEnhanceHandler(m.leads_toast_created())}
   class="hidden"
 >
   <!-- Core Information -->
@@ -1944,7 +1946,7 @@
   method="POST"
   action="?/update"
   bind:this={updateForm}
-  use:enhance={createEnhanceHandler('Lead updated successfully')}
+  use:enhance={createEnhanceHandler(m.leads_toast_updated())}
   class="hidden"
 >
   <input type="hidden" name="leadId" value={formState.leadId} />
@@ -1990,7 +1992,7 @@
   method="POST"
   action="?/delete"
   bind:this={deleteForm}
-  use:enhance={createEnhanceHandler('Lead deleted successfully')}
+  use:enhance={createEnhanceHandler(m.leads_toast_deleted())}
   class="hidden"
 >
   <input type="hidden" name="leadId" value={formState.leadId} />
@@ -2000,7 +2002,7 @@
   method="POST"
   action="?/convert"
   bind:this={convertForm}
-  use:enhance={createEnhanceHandler('Lead converted successfully')}
+  use:enhance={createEnhanceHandler(m.leads_toast_converted())}
   class="hidden"
 >
   <input type="hidden" name="leadId" value={formState.leadId} />
@@ -2010,7 +2012,7 @@
   method="POST"
   action="?/updateStatus"
   bind:this={updateStatusForm}
-  use:enhance={createEnhanceHandler('Lead status updated successfully', false)}
+  use:enhance={createEnhanceHandler(m.leads_toast_status_updated(), false)}
   class="hidden"
 >
   <input type="hidden" name="leadId" bind:value={kanbanFormState.leadId} />

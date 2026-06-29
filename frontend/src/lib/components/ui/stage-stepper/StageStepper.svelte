@@ -1,5 +1,6 @@
 <script>
   import { cn } from '$lib/utils.js';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @typedef {Object} Stage
@@ -34,7 +35,7 @@
 
 <div
   role="list"
-  aria-label="Stage progress"
+  aria-label={m.uib_stage_progress()}
   class={cn(
     'grid w-full gap-1.5',
     className

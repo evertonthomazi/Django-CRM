@@ -104,7 +104,7 @@ async function handleOAuthCallback(code, returnedState, cookies) {
   try {
     // Exchange code for tokens via Django backend
     // The backend handles the actual token exchange with Google using the client secret
-    const apiUrl = publicEnv.PUBLIC_DJANGO_API_URL;
+    const apiUrl = (env.INTERNAL_DJANGO_API_URL || publicEnv.PUBLIC_DJANGO_API_URL);
     console.log('Using API URL:', apiUrl);
     const response = await axios.post(
       `${apiUrl}/api/auth/google/callback/`,
@@ -189,7 +189,8 @@ async function generateOAuthUrl(cookies) {
 
 /** @type {import('@sveltejs/kit').Actions} */
 export const actions = {
-  default: async ({ request }) => {
+  // Magic-link request (passwordless)
+  magic: async ({ request }) => {
     const formData = await request.formData();
     const email = formData.get('email');
 
@@ -198,7 +199,7 @@ export const actions = {
     }
 
     try {
-      const apiUrl = publicEnv.PUBLIC_DJANGO_API_URL;
+      const apiUrl = (env.INTERNAL_DJANGO_API_URL || publicEnv.PUBLIC_DJANGO_API_URL);
       await axios.post(
         `${apiUrl}/api/auth/magic-link/request/`,
         { email },
@@ -209,5 +210,35 @@ export const actions = {
       // Always show success to user (backend also returns 200 always)
       return { success: true };
     }
+  },
+
+  // Email + password login
+  password: async ({ request, cookies }) => {
+    const formData = await request.formData();
+    const email = formData.get('email');
+    const password = formData.get('password');
+
+    if (!email || !password) {
+      return { success: false, error: 'Email and password are required' };
+    }
+
+    try {
+      // Server-side call: prefer the internal URL (container-to-container).
+      const apiUrl = env.INTERNAL_DJANGO_API_URL || (env.INTERNAL_DJANGO_API_URL || publicEnv.PUBLIC_DJANGO_API_URL);
+      const response = await axios.post(
+        `${apiUrl}/api/auth/login/`,
+        { email, password },
+        { headers: { 'Content-Type': 'application/json' }, timeout: 10000 }
+      );
+
+      const { access_token, refresh_token } = response.data;
+      cookies.set('jwt_access', access_token, getCookieOptions(60 * 60 * 24)); // 1 day
+      cookies.set('jwt_refresh', refresh_token, getCookieOptions(60 * 60 * 24 * 365)); // 1 year
+    } catch (error) {
+      return { success: false, error: 'Invalid email or password' };
+    }
+
+    // Success - redirect to organization selection
+    throw redirect(303, '/org');
   }
 };

@@ -6,6 +6,7 @@
   import { Separator } from '$lib/components/ui/separator/index.js';
   import { cn } from '$lib/utils.js';
   import CrmPropertyRow from './CrmPropertyRow.svelte';
+  import * as m from '$lib/paraglide/messages';
 
   /**
    * @type {{
@@ -36,9 +37,9 @@
     data = null,
     columns = [],
     titleKey = 'name',
-    titlePlaceholder = 'Untitled',
+    titlePlaceholder = m.uic_drawer_untitled(),
     titleEditable = true,
-    headerLabel = 'Item',
+    headerLabel = m.uic_drawer_item(),
     onFieldChange,
     onDelete,
     onClose,
@@ -173,15 +174,15 @@
                 {headerLabel}
               </span>
               {#if mode === 'create'}
-                <span class="text-muted-foreground text-xs">New</span>
+                <span class="text-muted-foreground text-xs">{m.uic_drawer_new()}</span>
               {/if}
             </div>
             <div class="flex items-center gap-1">
               {#if fullPageHref && mode !== 'create'}
                 <a
                   href={fullPageHref}
-                  aria-label="Open full page"
-                  title="Open full page"
+                  aria-label={m.uic_drawer_open_full()}
+                  title={m.uic_drawer_open_full()}
                   class="text-muted-foreground hover:bg-muted/60 hover:text-foreground flex h-8 w-8 items-center justify-center rounded-lg transition-all duration-150"
                 >
                   <Maximize2 class="h-3.5 w-3.5" aria-hidden="true" />
@@ -190,7 +191,7 @@
               <button
                 type="button"
                 onclick={closeDrawer}
-                aria-label="Close"
+                aria-label={m.uic_drawer_close()}
                 class="text-muted-foreground hover:bg-muted/60 hover:text-foreground flex h-8 w-8 items-center justify-center rounded-lg transition-all duration-150"
               >
                 <X class="h-4 w-4" aria-hidden="true" />
@@ -214,7 +215,7 @@
                 value={titleValue}
                 oninput={handleTitleChange}
                 placeholder={titlePlaceholder}
-                aria-label="{headerLabel} title"
+                aria-label={m.uic_drawer_title_label({ label: headerLabel })}
                 class="text-foreground placeholder:text-muted-foreground/30 hover:bg-muted/40 focus:bg-muted/40 focus:ring-primary/20 -mx-2 w-[calc(100%+1rem)] rounded-md border-0 bg-transparent px-2 py-1 text-2xl font-bold tracking-tight transition-colors outline-none focus:ring-1"
                 style="letter-spacing: -0.025em;"
               />
@@ -281,7 +282,7 @@
                 class="group text-destructive hover:bg-destructive/10 flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150"
               >
                 <Trash2 class="h-4 w-4 transition-transform group-hover:scale-110" />
-                Delete
+                {m.uic_drawer_delete()}
               </button>
             {:else}
               <div></div>

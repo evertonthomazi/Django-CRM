@@ -8,6 +8,7 @@
   import { Input } from '$lib/components/ui/input/index.js';
   import { Label } from '$lib/components/ui/label/index.js';
   import * as Dialog from '$lib/components/ui/dialog/index.js';
+  import * as m from '$lib/paraglide/messages';
 
   /** @type {{ data: any, form: any }} */
   let { data, form } = $props();
@@ -41,15 +42,15 @@
   async function copyToClipboard(value) {
     try {
       await navigator.clipboard.writeText(value);
-      toast.success('Copied');
+      toast.success(m.setb_ie_toast_copied());
     } catch {
-      toast.error('Copy failed');
+      toast.error(m.setb_ie_toast_copy_failed());
     }
   }
 
   $effect(() => {
     if (form?.success) {
-      toast.success('Mailbox saved');
+      toast.success(m.setb_ie_toast_mailbox_saved());
       dialogOpen = false;
       invalidateAll();
     } else if (form?.error) {
@@ -60,17 +61,17 @@
 </script>
 
 <svelte:head>
-  <title>Inbound Email - Settings - BottleCRM</title>
+  <title>{m.setb_ie_page_title()}</title>
 </svelte:head>
 
 <PageHeader
-  title="Inbound Email"
-  subtitle="Customers email these addresses; replies thread back to the same ticket automatically"
+  title={m.setb_ie_header_title()}
+  subtitle={m.setb_ie_header_subtitle()}
 >
   {#snippet actions()}
     <Button onclick={openCreate} class="gap-2">
       <Plus class="h-4 w-4" />
-      New mailbox
+      {m.setb_ie_new_mailbox()}
     </Button>
   {/snippet}
 </PageHeader>
@@ -83,14 +84,9 @@
       <div class="flex gap-2">
         <AlertTriangle class="h-4 w-4 flex-shrink-0" />
         <div>
-          <p class="font-medium">AWS SES setup required.</p>
+          <p class="font-medium">{m.setb_ie_ses_required()}</p>
           <p>
-            Create an SES Receipt Rule on a verified domain that publishes to an
-            SNS Topic with action <strong>"SNS Notification with full content"</strong>.
-            Subscribe the topic to the webhook URL shown below for each mailbox.
-            The first POST will be a <code>SubscriptionConfirmation</code> — we
-            confirm it automatically. Other providers (Mailgun, Postmark, IMAP)
-            will be enabled in a follow-up.
+            {m.setb_ie_ses_body_1()}<strong>{m.setb_ie_ses_action()}</strong>{m.setb_ie_ses_body_2()}<code>SubscriptionConfirmation</code>{m.setb_ie_ses_body_3()}
           </p>
         </div>
       </div>
@@ -101,8 +97,8 @@
         class="rounded-lg border border-[var(--border-default)] bg-[var(--surface-default)] p-8 text-center text-sm text-[var(--text-secondary)]"
       >
         <Mail class="mx-auto mb-3 h-10 w-10 text-[var(--text-tertiary)]" />
-        <p>No inbound mailboxes yet.</p>
-        <p class="mt-1">Click <strong>New mailbox</strong> to add one.</p>
+        <p>{m.setb_ie_empty_title()}</p>
+        <p class="mt-1">{m.setb_ie_empty_hint_1()}<strong>{m.setb_ie_new_mailbox()}</strong>{m.setb_ie_empty_hint_2()}</p>
       </section>
     {:else}
       <ul class="space-y-3">
@@ -133,21 +129,21 @@
                   </span>
                   {#if !mailbox.is_active}
                     <span class="rounded-full bg-slate-200 px-2 py-0.5 text-xs text-slate-700 dark:bg-slate-700 dark:text-slate-200">
-                      Inactive
+                      {m.setb_ie_inactive()}
                     </span>
                   {/if}
                 </div>
                 <div class="flex items-center gap-1">
                   <Button type="submit" size="sm" class="gap-1">
                     <Save class="h-3.5 w-3.5" />
-                    Save
+                    {m.setb_save()}
                   </Button>
                 </div>
               </header>
 
               <div class="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
                 <div class="space-y-1">
-                  <Label class="text-xs">Webhook URL</Label>
+                  <Label class="text-xs">{m.setb_ie_webhook_url()}</Label>
                   <div class="flex items-center gap-1">
                     <code class="flex-1 truncate rounded bg-[var(--surface-muted)] px-2 py-1 text-[11px]">
                       {webhookUrl(mailbox.id)}
@@ -157,14 +153,14 @@
                       variant="ghost"
                       size="sm"
                       onclick={() => copyToClipboard(webhookUrl(mailbox.id))}
-                      title="Copy URL"
+                      title={m.setb_ie_copy_url()}
                     >
                       <Copy class="h-3.5 w-3.5" />
                     </Button>
                   </div>
                 </div>
                 <div class="space-y-1">
-                  <Label class="text-xs">Webhook secret</Label>
+                  <Label class="text-xs">{m.setb_ie_webhook_secret()}</Label>
                   <div class="flex items-center gap-1">
                     <code class="flex-1 truncate rounded bg-[var(--surface-muted)] px-2 py-1 text-[11px]">
                       {mailbox.webhook_secret}
@@ -174,7 +170,7 @@
                       variant="ghost"
                       size="sm"
                       onclick={() => copyToClipboard(mailbox.webhook_secret)}
-                      title="Copy secret"
+                      title={m.setb_ie_copy_secret()}
                     >
                       <Copy class="h-3.5 w-3.5" />
                     </Button>
@@ -182,7 +178,7 @@
                 </div>
 
                 <div class="space-y-1">
-                  <Label class="text-xs">Default priority</Label>
+                  <Label class="text-xs">{m.setb_ie_default_priority()}</Label>
                   <select
                     name="default_priority"
                     value={mailbox.default_priority}
@@ -195,26 +191,26 @@
                 </div>
 
                 <div class="space-y-1">
-                  <Label class="text-xs">Default ticket type</Label>
+                  <Label class="text-xs">{m.setb_ie_default_ticket_type()}</Label>
                   <select
                     name="default_case_type"
                     value={mailbox.default_case_type || ''}
                     class="w-full rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] px-3 py-2 text-sm"
                   >
                     {#each ticketTypes as t (t)}
-                      <option value={t}>{t || '— None —'}</option>
+                      <option value={t}>{t || m.setb_ie_opt_none()}</option>
                     {/each}
                   </select>
                 </div>
 
                 <div class="space-y-1 sm:col-span-2">
-                  <Label class="text-xs">Default assignee</Label>
+                  <Label class="text-xs">{m.setb_ie_default_assignee()}</Label>
                   <select
                     name="default_assignee_id"
                     value={mailbox.default_assignee?.id || ''}
                     class="w-full rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] px-3 py-2 text-sm"
                   >
-                    <option value="">— Unassigned —</option>
+                    <option value="">{m.setb_ie_opt_unassigned()}</option>
                     {#each profiles as p (p.id)}
                       <option value={p.id}>{p.name}</option>
                     {/each}
@@ -245,7 +241,7 @@
                   class="gap-1 text-[var(--color-danger-default)]"
                 >
                   <Trash2 class="h-3.5 w-3.5" />
-                  Delete mailbox
+                  {m.setb_ie_delete_mailbox()}
                 </Button>
               </form>
             </div>
@@ -259,9 +255,9 @@
 <Dialog.Root bind:open={dialogOpen}>
   <Dialog.Content class="sm:max-w-md">
     <Dialog.Header>
-      <Dialog.Title>New inbound mailbox</Dialog.Title>
+      <Dialog.Title>{m.setb_ie_dialog_title()}</Dialog.Title>
       <Dialog.Description>
-        Configure an address customers can email to open tickets.
+        {m.setb_ie_dialog_desc()}
       </Dialog.Description>
     </Dialog.Header>
 
@@ -277,7 +273,7 @@
       <input type="hidden" name="is_active" value="true" />
 
       <div class="space-y-1.5">
-        <Label for="address">Email address *</Label>
+        <Label for="address">{m.setb_ie_email_address()}</Label>
         <Input
           id="address"
           name="address"
@@ -287,12 +283,12 @@
           bind:value={dialogAddress}
         />
         <p class="text-xs text-[var(--text-secondary)]">
-          Must match the domain configured in your SES Receipt Rule.
+          {m.setb_ie_email_address_help()}
         </p>
       </div>
 
       <div class="space-y-1.5">
-        <Label for="default_priority">Default priority</Label>
+        <Label for="default_priority">{m.setb_ie_default_priority()}</Label>
         <select
           id="default_priority"
           name="default_priority"
@@ -306,7 +302,7 @@
       </div>
 
       <div class="space-y-1.5">
-        <Label for="default_case_type">Default ticket type</Label>
+        <Label for="default_case_type">{m.setb_ie_default_ticket_type()}</Label>
         <select
           id="default_case_type"
           name="default_case_type"
@@ -314,20 +310,20 @@
           class="w-full rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] px-3 py-2 text-sm"
         >
           {#each ticketTypes as t (t)}
-            <option value={t}>{t || '— None —'}</option>
+            <option value={t}>{t || m.setb_ie_opt_none()}</option>
           {/each}
         </select>
       </div>
 
       <div class="space-y-1.5">
-        <Label for="default_assignee_id">Default assignee</Label>
+        <Label for="default_assignee_id">{m.setb_ie_default_assignee()}</Label>
         <select
           id="default_assignee_id"
           name="default_assignee_id"
           bind:value={dialogAssigneeId}
           class="w-full rounded-md border border-[var(--border-default)] bg-[var(--surface-default)] px-3 py-2 text-sm"
         >
-          <option value="">— Unassigned —</option>
+          <option value="">{m.setb_ie_opt_unassigned()}</option>
           {#each profiles as p (p.id)}
             <option value={p.id}>{p.name}</option>
           {/each}
@@ -336,9 +332,9 @@
 
       <Dialog.Footer>
         <Button type="button" variant="outline" onclick={() => (dialogOpen = false)}>
-          Cancel
+          {m.setb_cancel()}
         </Button>
-        <Button type="submit">Create</Button>
+        <Button type="submit">{m.setb_create()}</Button>
       </Dialog.Footer>
     </form>
   </Dialog.Content>

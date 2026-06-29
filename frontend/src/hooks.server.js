@@ -12,9 +12,11 @@ import * as Sentry from '@sentry/sveltekit';
 
 import { redirect } from '@sveltejs/kit';
 import axios from 'axios';
+import { paraglideMiddleware } from '$lib/paraglide/server';
 import { env } from '$env/dynamic/public';
+import { env as serverEnv } from '$env/dynamic/private';
 
-const API_BASE_URL = `${env.PUBLIC_DJANGO_API_URL}/api`;
+const API_BASE_URL = `${(serverEnv.INTERNAL_DJANGO_API_URL || env.PUBLIC_DJANGO_API_URL)}/api`;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -122,7 +124,18 @@ async function switchOrg(accessToken, orgId) {
 
 export const handleError = Sentry.handleErrorWithSentry();
 
-export const handle = sequence(Sentry.sentryHandle(), async function _handle({ event, resolve }) {
+// Paraglide i18n: resolve the request locale (cookie → browser preference →
+// base locale) and expose it to message functions for this request, plus set
+// the <html lang> attribute.
+const handleParaglide = ({ event, resolve }) =>
+  paraglideMiddleware(event.request, ({ request, locale }) => {
+    event.request = request;
+    return resolve(event, {
+      transformPageChunk: ({ html }) => html.replace('%paraglide.lang%', locale)
+    });
+  });
+
+export const handle = sequence(Sentry.sentryHandle(), handleParaglide, async function _handle({ event, resolve }) {
   // Get tokens from cookies
   /** @type {string | undefined} */
   let accessToken = event.cookies.get('jwt_access');

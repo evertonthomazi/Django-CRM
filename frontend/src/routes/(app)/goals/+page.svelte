@@ -18,46 +18,47 @@
   import { orgSettings } from '$lib/stores/org.js';
   import { getCurrentUser } from '$lib/api.js';
   import { getStatusColor, getProgressColor } from '$lib/utils/goals.js';
+  import * as m from '$lib/paraglide/messages';
 
   const goalTypeOptions = [
     {
       value: 'REVENUE',
-      label: 'Revenue',
+      label: m.work_goal_type_revenue(),
       color: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400'
     },
     {
       value: 'DEALS_CLOSED',
-      label: 'Deals Closed',
+      label: m.work_goal_type_deals_closed(),
       color: 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-400'
     }
   ];
 
   const periodTypeOptions = [
-    { value: 'MONTHLY', label: 'Monthly' },
-    { value: 'QUARTERLY', label: 'Quarterly' },
-    { value: 'YEARLY', label: 'Yearly' },
-    { value: 'CUSTOM', label: 'Custom' }
+    { value: 'MONTHLY', label: m.work_period_monthly() },
+    { value: 'QUARTERLY', label: m.work_period_quarterly() },
+    { value: 'YEARLY', label: m.work_period_yearly() },
+    { value: 'CUSTOM', label: m.work_period_custom() }
   ];
 
   const statusOptions = [
     {
       value: 'on_track',
-      label: 'On Track',
+      label: m.work_status_on_track(),
       color: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400'
     },
     {
       value: 'at_risk',
-      label: 'At Risk',
+      label: m.work_status_at_risk(),
       color: 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400'
     },
     {
       value: 'behind',
-      label: 'Behind',
+      label: m.work_status_behind(),
       color: 'bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-400'
     },
     {
       value: 'completed',
-      label: 'Completed',
+      label: m.work_status_completed(),
       color: 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-400'
     }
   ];
@@ -290,16 +291,16 @@
       const result = deserialize(await response.text());
 
       if (result.type === 'success') {
-        toast.success(isCreating ? 'Goal created successfully' : 'Goal updated successfully');
+        toast.success(isCreating ? m.work_toast_goal_created() : m.work_toast_goal_updated());
         drawerOpen = false;
         await invalidateAll();
       } else if (result.type === 'failure') {
-        toast.error(/** @type {string} */ (result.data?.message) || 'Failed to save goal');
+        toast.error(/** @type {string} */ (result.data?.message) || m.work_toast_goal_save_failed());
       } else {
-        toast.error('Failed to save goal');
+        toast.error(m.work_toast_goal_save_failed());
       }
     } catch (err) {
-      toast.error('Failed to save goal');
+      toast.error(m.work_toast_goal_save_failed());
     }
   }
 
@@ -320,18 +321,18 @@
       const result = deserialize(await response.text());
 
       if (result.type === 'success') {
-        toast.success('Goal deleted successfully');
+        toast.success(m.work_toast_goal_deleted());
         deleteDialogOpen = false;
         goalToDelete = null;
         drawerOpen = false;
         await invalidateAll();
       } else if (result.type === 'failure') {
-        toast.error(/** @type {string} */ (result.data?.message) || 'Failed to delete goal');
+        toast.error(/** @type {string} */ (result.data?.message) || m.work_toast_goal_delete_failed());
       } else {
-        toast.error('Failed to delete goal');
+        toast.error(m.work_toast_goal_delete_failed());
       }
     } catch (err) {
-      toast.error('Failed to delete goal');
+      toast.error(m.work_toast_goal_delete_failed());
     }
   }
 
@@ -357,12 +358,12 @@
 </script>
 
 <svelte:head>
-  <title>Sales Goals - BottleCRM</title>
+  <title>{m.work_goals_page_title()}</title>
 </svelte:head>
 
 <PageHeader
-  title="Sales Goals"
-  subtitle="Track targets and measure team performance"
+  title={m.work_goals_title()}
+  subtitle={m.work_goals_subtitle()}
 >
   {#snippet titleIcon()}
     <Trophy class="size-4" />
@@ -371,7 +372,7 @@
     {#if isAdmin}
       <Button onclick={openCreateDrawer} class="gap-2">
         <Plus class="size-4" />
-        New Goal
+        {m.work_goals_new_goal()}
       </Button>
     {/if}
   {/snippet}
@@ -381,10 +382,10 @@
   <!-- Filter Chips -->
   <div class="flex items-center gap-2">
     {#each [
-      { key: 'all', label: 'All' },
-      { key: 'active', label: 'Active' },
-      { key: 'completed', label: 'Completed' },
-      { key: 'behind', label: 'Needs Attention' }
+      { key: 'all', label: m.work_filter_all() },
+      { key: 'active', label: m.work_filter_active() },
+      { key: 'completed', label: m.work_filter_completed() },
+      { key: 'behind', label: m.work_filter_needs_attention() }
     ] as filter}
       <button
         class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors {activeFilter ===
@@ -398,7 +399,7 @@
     {/each}
 
     <div class="ml-auto w-64">
-      <SearchInput bind:value={searchValue} placeholder="Search goals..." />
+      <SearchInput bind:value={searchValue} placeholder={m.work_goals_search_placeholder()} />
     </div>
   </div>
 
@@ -412,14 +413,14 @@
       >
         <Target class="size-8 text-amber-500" />
       </div>
-      <h3 class="mb-1 text-lg font-semibold text-[var(--text-primary)]">No goals set yet</h3>
+      <h3 class="mb-1 text-lg font-semibold text-[var(--text-primary)]">{m.work_goals_empty_title()}</h3>
       <p class="mb-4 text-sm text-[var(--text-secondary)]">
-        Create your first sales goal to start tracking performance.
+        {m.work_goals_empty_subtitle()}
       </p>
       {#if isAdmin}
         <Button onclick={openCreateDrawer} variant="outline" class="gap-2">
           <Plus class="size-4" />
-          Create Goal
+          {m.work_goals_create_goal()}
         </Button>
       {/if}
     </div>
@@ -430,7 +431,7 @@
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-[var(--border-default)] bg-[var(--surface-sunken)]">
-            {#each ['Goal', 'Type', 'Target', 'Progress', 'Period', 'Assigned To', 'Status'] as label}
+            {#each [m.work_col_goal(), m.work_col_type(), m.work_col_target(), m.work_col_progress(), m.work_col_period(), m.work_col_assigned_to(), m.work_col_status()] as label}
               <th
                 class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-[var(--text-secondary)] uppercase"
               >
@@ -463,7 +464,7 @@
                 {#if goal.goalType === 'REVENUE'}
                   {formatCurrency(goal.targetValue, orgCurrency, true)}
                 {:else}
-                  {goal.targetValue} deals
+                  {m.work_deals_count({ count: goal.targetValue })}
                 {/if}
               </td>
               <!-- Progress -->
@@ -536,14 +537,14 @@
           <Trophy class="size-5 text-amber-500" />
         </div>
         <div class="flex-1">
-          <h2 class="text-base font-semibold text-[var(--text-primary)]">Leaderboard</h2>
-          <p class="text-xs text-[var(--text-tertiary)]">Current period top performers</p>
+          <h2 class="text-base font-semibold text-[var(--text-primary)]">{m.work_leaderboard_title()}</h2>
+          <p class="text-xs text-[var(--text-tertiary)]">{m.work_leaderboard_subtitle()}</p>
         </div>
         <div class="flex rounded-[var(--radius-md)] bg-[var(--surface-sunken)] p-0.5">
           {#each [
-            { value: 'MONTHLY', label: 'Month' },
-            { value: 'QUARTERLY', label: 'Quarter' },
-            { value: 'YEARLY', label: 'Year' }
+            { value: 'MONTHLY', label: m.work_leaderboard_month() },
+            { value: 'QUARTERLY', label: m.work_leaderboard_quarter() },
+            { value: 'YEARLY', label: m.work_leaderboard_year() }
           ] as opt}
             <button
               type="button"
@@ -562,7 +563,7 @@
       <div class="space-y-3">
         {#if data.leaderboard.length === 0}
           <p class="py-6 text-center text-sm text-[var(--text-tertiary)]">
-            No active goals for this period.
+            {m.work_leaderboard_empty()}
           </p>
         {/if}
         {#each data.leaderboard as entry (entry.goalId)}
@@ -615,10 +616,10 @@
       <div class="flex items-center justify-between border-b border-[var(--border-default)] px-6 py-4">
         <div class="flex items-center gap-2">
           <span class="rounded-md bg-[var(--color-primary-default)]/10 px-2 py-1 text-xs font-semibold uppercase text-[var(--color-primary-default)]">
-            Goal
+            {m.work_goal_badge()}
           </span>
           {#if isCreating}
-            <span class="text-xs text-[var(--text-tertiary)]">New</span>
+            <span class="text-xs text-[var(--text-tertiary)]">{m.work_goal_new_badge()}</span>
           {/if}
         </div>
         <button
@@ -633,15 +634,15 @@
       <!-- Name -->
       <div>
         <label for="goal-name" class="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
-          >Goal Name</label
+          >{m.work_form_goal_name()}</label
         >
-        <Input id="goal-name" bind:value={formData.name} placeholder="e.g., Q1 Revenue Target" required />
+        <Input id="goal-name" bind:value={formData.name} placeholder={m.work_form_goal_name_placeholder()} required />
       </div>
 
       <!-- Goal Type -->
       <div>
         <label for="goal-type" class="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
-          >Goal Type</label
+          >{m.work_form_goal_type()}</label
         >
         <Select.Root
           type="single"
@@ -649,7 +650,7 @@
           onValueChange={(v) => (formData.goalType = v)}
         >
           <Select.Trigger class="w-full">
-            {goalTypeOptions.find((o) => o.value === formData.goalType)?.label || 'Select type'}
+            {goalTypeOptions.find((o) => o.value === formData.goalType)?.label || m.work_form_select_type()}
           </Select.Trigger>
           <Select.Content>
             {#each goalTypeOptions as opt}
@@ -665,7 +666,7 @@
           for="target-value"
           class="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
         >
-          Target {formData.goalType === 'REVENUE' ? 'Amount' : 'Count'}
+          {formData.goalType === 'REVENUE' ? m.work_form_target_amount() : m.work_form_target_count()}
         </label>
         <Input
           id="target-value"
@@ -681,7 +682,7 @@
       <!-- Period Type -->
       <div>
         <span class="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
-          >Period Type</span
+          >{m.work_form_period_type()}</span
         >
         <Select.Root
           type="single"
@@ -689,7 +690,7 @@
           onValueChange={(v) => handlePeriodTypeChange(v)}
         >
           <Select.Trigger class="w-full">
-            {periodTypeOptions.find((o) => o.value === formData.periodType)?.label || 'Select period'}
+            {periodTypeOptions.find((o) => o.value === formData.periodType)?.label || m.work_form_select_period()}
           </Select.Trigger>
           <Select.Content>
             {#each periodTypeOptions as opt}
@@ -704,7 +705,7 @@
         <div>
           <label
             for="period-start"
-            class="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">Start Date</label
+            class="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">{m.work_form_start_date()}</label
           >
           <Input
             id="period-start"
@@ -717,7 +718,7 @@
         <div>
           <label
             for="period-end"
-            class="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">End Date</label
+            class="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">{m.work_form_end_date()}</label
           >
           <Input
             id="period-end"
@@ -732,7 +733,7 @@
       <!-- Assigned To -->
       <div>
         <span class="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
-          >Assign to User</span
+          >{m.work_form_assign_user()}</span
         >
         <Select.Root
           type="single"
@@ -743,10 +744,10 @@
           }}
         >
           <Select.Trigger class="w-full">
-            {userOptions.find((u) => u.id === formData.assignedTo)?.name || 'Select user (optional)'}
+            {userOptions.find((u) => u.id === formData.assignedTo)?.name || m.work_form_select_user()}
           </Select.Trigger>
           <Select.Content>
-            <Select.Item value="">None</Select.Item>
+            <Select.Item value="">{m.work_form_none()}</Select.Item>
             {#each userOptions as user}
               <Select.Item value={user.id}>{user.name}</Select.Item>
             {/each}
@@ -757,7 +758,7 @@
       <!-- Team -->
       <div>
         <span class="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
-          >Assign to Team</span
+          >{m.work_form_assign_team()}</span
         >
         <Select.Root
           type="single"
@@ -768,10 +769,10 @@
           }}
         >
           <Select.Trigger class="w-full">
-            {teamOptions.find((t) => t.id === formData.team)?.name || 'Select team (optional)'}
+            {teamOptions.find((t) => t.id === formData.team)?.name || m.work_form_select_team()}
           </Select.Trigger>
           <Select.Content>
-            <Select.Item value="">None</Select.Item>
+            <Select.Item value="">{m.work_form_none()}</Select.Item>
             {#each teamOptions as team}
               <Select.Item value={team.id}>{team.name}</Select.Item>
             {/each}
@@ -784,10 +785,10 @@
         <div
           class="rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-sunken)] p-4"
         >
-          <h3 class="mb-3 text-sm font-semibold text-[var(--text-primary)]">Current Progress</h3>
+          <h3 class="mb-3 text-sm font-semibold text-[var(--text-primary)]">{m.work_current_progress()}</h3>
           <div class="space-y-2">
             <div class="flex items-center justify-between text-sm">
-              <span class="text-[var(--text-secondary)]">Progress</span>
+              <span class="text-[var(--text-secondary)]">{m.work_progress_label()}</span>
               <span class="font-medium {getStatusColor(selectedGoal.status)}">
                 {selectedGoal.progressPercent}%
               </span>
@@ -799,14 +800,14 @@
             />
             <div class="flex items-center justify-between text-xs text-[var(--text-tertiary)]">
               <span>
-                Achieved: {selectedGoal.goalType === 'REVENUE'
+                {m.work_achieved_label()}: {selectedGoal.goalType === 'REVENUE'
                   ? formatCurrency(selectedGoal.progressValue, orgCurrency, true)
-                  : `${selectedGoal.progressValue} deals`}
+                  : m.work_deals_count({ count: selectedGoal.progressValue })}
               </span>
               <span>
-                Target: {selectedGoal.goalType === 'REVENUE'
+                {m.work_target_label()}: {selectedGoal.goalType === 'REVENUE'
                   ? formatCurrency(selectedGoal.targetValue, orgCurrency, true)
-                  : `${selectedGoal.targetValue} deals`}
+                  : m.work_deals_count({ count: selectedGoal.targetValue })}
               </span>
             </div>
           </div>
@@ -827,17 +828,17 @@
             onclick={() => confirmDelete(selectedGoal)}
           >
             <Trash2 class="mr-1.5 size-4" />
-            Delete
+            {m.work_delete()}
           </Button>
         {/if}
       </div>
       <div class="flex gap-2">
         <Button type="button" variant="outline" onclick={() => (drawerOpen = false)}>
-          Cancel
+          {m.work_cancel()}
         </Button>
         {#if isAdmin}
           <Button type="submit">
-            {isCreating ? 'Create Goal' : 'Save Changes'}
+            {isCreating ? m.work_goals_create_goal() : m.work_save_changes()}
           </Button>
         {/if}
       </div>
@@ -850,18 +851,18 @@
 <AlertDialog.Root bind:open={deleteDialogOpen}>
   <AlertDialog.Content>
     <AlertDialog.Header>
-      <AlertDialog.Title>Delete Goal</AlertDialog.Title>
+      <AlertDialog.Title>{m.work_delete_goal_title()}</AlertDialog.Title>
       <AlertDialog.Description>
-        Are you sure you want to delete "{goalToDelete?.name}"? This action cannot be undone.
+        {m.work_delete_goal_confirm({ name: goalToDelete?.name })}
       </AlertDialog.Description>
     </AlertDialog.Header>
     <AlertDialog.Footer>
-      <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+      <AlertDialog.Cancel>{m.work_cancel()}</AlertDialog.Cancel>
       <AlertDialog.Action
         class="bg-red-600 text-white hover:bg-red-700"
         onclick={handleDelete}
       >
-        Delete
+        {m.work_delete()}
       </AlertDialog.Action>
     </AlertDialog.Footer>
   </AlertDialog.Content>
